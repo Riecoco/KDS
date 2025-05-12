@@ -1,0 +1,17 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Chapeau.ViewModels
+{
+    public class OrderSummary
+    {
+        public int TableID { get; set; }
+        public List<OrderItemSummary> Items { get; set; }
+
+        public decimal TotalAmount => Items.Sum(i => i.TotalPrice);
+        public decimal LowVAT => Items.Where(i => i.VATRate == 0.09m).Sum(i => i.TotalPrice * i.VATRate);
+        public decimal HighVAT => Items.Where(i => i.VATRate == 0.21m).Sum(i => i.TotalPrice * i.VATRate);
+    }
+}

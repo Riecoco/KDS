@@ -6,4 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="Repositories\Orders\" />
+    <Folder Include="Services\" />
+    <Folder Include="ViewModels\Orders\" />
+  </ItemGroup>
+
 </Project>

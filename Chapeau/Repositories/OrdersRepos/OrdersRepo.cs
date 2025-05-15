@@ -11,7 +11,7 @@ namespace Chapeau.Repositories.OrdersRepos
             //get (database) connectionstring from appsettings
             _connectionString = configuration.GetConnectionString("Chapeau");
         }
-        
+
         private Orders ReadOrders(SqlDataReader reader)
         {
             int orderID = (int)reader["OrderID"];
@@ -26,10 +26,30 @@ namespace Chapeau.Repositories.OrdersRepos
         public List<Orders> GetAll()
         {
             List<Orders> orders = new List<Orders>();
-            using(SqlConnection connection = new SqlConnection(_connectionString))
+            using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 string query = "SELECT OrderID, TableID, OrderStatus, OrderedAt, Feedback FROM ORDERS ORDER BY OrderedAt DESC";
                 SqlCommand command = new SqlCommand(query, connection);
+                command.Connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    Orders order = ReadOrders(reader);
+                    orders.Add(order);
+                }
+            }
+            return orders;
+        }
+
+        public List<Orders>GetOrdersByStatus(OrderStatus orderStatus)
+        {
+            List<Orders> orders = new List<Orders>();
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string query = $"SELECT OrderID, TableID, OrderStatus, OrderedAt, Feedback FROM ORDERS WHERE OrderStatus = @OrderStatus ORDER BY OrderedAt DESC"; //@parameter
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@OrderStatus", orderStatus);
                 command.Connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
 

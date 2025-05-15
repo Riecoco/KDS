@@ -7,6 +7,12 @@
         public DateTime OrderedAt { get; set; }
         public OrderStatus Status { get; }
         public string? Feedback { get; set; }
+        public string WaitingTime { get
+            {
+                TimeSpan waitingTime = OrderedAt - DateTime.Now;
+                return waitingTime.ToString(@"hh\:mm\:ss");//converts timespan to hh:mm:ss format
+            } 
+        }
 
         public Orders(int orderID, int tableID, OrderStatus status, DateTime orderedAt, string? feedback)
         {

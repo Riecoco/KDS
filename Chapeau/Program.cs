@@ -1,3 +1,6 @@
+using Chapeau.Repositories.OrdersRepos;
+using Chapeau.Services.OrdersServices;
+
 namespace Chapeau
 {
     public class Program
@@ -5,6 +8,10 @@ namespace Chapeau
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
+            builder.Services.AddSingleton<IOrdersRepo, OrdersRepo>();
+            builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
+            builder.Services.AddSingleton<IOrdersService, OrdersService>();
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();

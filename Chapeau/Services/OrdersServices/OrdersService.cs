@@ -15,5 +15,16 @@ namespace Chapeau.Services.OrdersServices
         {
             return _ordersRepo.GetAll();
         }
+
+        public List<Orders> GetRunning()
+        {
+            return _ordersRepo.GetOrdersByStatus(OrderStatus.Uncompleted);
+        }
+
+        public List<Orders> GetCompleted()
+        {
+            return _ordersRepo.GetOrdersByStatus(OrderStatus.Completed);
+        }
+
     }
 }

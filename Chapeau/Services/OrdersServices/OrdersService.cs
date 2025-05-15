@@ -1,6 +1,7 @@
-﻿using Chapeau.Repositories.Orders;
+﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Repositories.OrdersRepos;
 
-namespace Chapeau.Services.Orders
+namespace Chapeau.Services.OrdersServices
 {
     public class OrdersService : IOrdersService
     {
@@ -8,6 +9,11 @@ namespace Chapeau.Services.Orders
         public OrdersService(IOrdersRepo ordersRepo)
         {
             _ordersRepo = ordersRepo;
+        }
+
+        public List<Orders> GetAll()
+        {
+            return _ordersRepo.GetAll();
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace Chapeau.Models.Orders
+﻿namespace Chapeau.Models.OrdersModels
 {
     public class StaffOrders
     {

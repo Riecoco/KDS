@@ -1,0 +1,43 @@
+﻿@model IEnumerable<Chapeau.Models.User>
+
+@{
+    ViewData["Title"] = "Users";
+    User? loggedInUser = (User?)ViewData["LoggedInUser"];
+}
+
+<div class="text-center">
+    <h1 class="display-4">Staff Overview</h1>
+    
+</div>
+<table class="table mt-4">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>First name</th>
+            <th>Last name</th>
+            <th>Role</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @{
+            foreach (var user in Model)
+            {
+                var rowStyle = "";
+                if (loggedInUser != null && user.StaffID == loggedInUser.StaffID)
+                {
+                    rowStyle = "class=table-info";
+                }
+                <tr @rowStyle>
+                    <td>@user.StaffID</td>
+                    <td>@user.Firstname</td>
+                    <td>@user.Lastname</td>
+                    <td>@user.Role</td>
+                    
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+

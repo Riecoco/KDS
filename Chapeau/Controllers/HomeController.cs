@@ -24,9 +24,8 @@ namespace Chapeau.Controllers
         {
             return View();
         }
-        public IActionResult GetAllStudents()
+        public IActionResult GetAllTables()
         {
-            //return "Here are all students:";
             return View();
         }
 

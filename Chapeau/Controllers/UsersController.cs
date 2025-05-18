@@ -89,7 +89,7 @@ namespace Chapeau.Controllers
             // Sign out the user
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 
-            // Redirect to home or login page
+            // Redirect to home or login 
             return RedirectToAction("Login", "Users");
         }
     }

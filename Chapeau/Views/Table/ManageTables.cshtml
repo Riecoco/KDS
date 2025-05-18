@@ -1,0 +1,74 @@
+﻿@model Chapeau.Models.ManageTablesViewModel
+<div class="container mt-4">
+    <h2 class="text-center">Tables Overview @* @Model.Table.TableID*@ </h2>
+    <div class="card my-4">
+        <div class="card-header">
+            <h3>Unavailable tables</h3>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Table ID</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var table in @Model?.UnavailableTables)
+                    {
+                        <tr>
+                            <td>@table.TableID @table.Status</td>
+                            <td>
+                                <form asp-action="RemoveTable" method="post" style="display:inline;">
+                                    <input type="hidden" name="TableID" value="@table.TableID" />
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-x-circle"></i> Unavailable
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card my-4">
+        <div class="card-header">
+            <h3>Available tables</h3>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Table ID</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var table in @Model?.AvailableTables)
+                    {
+                        <tr>
+                            <td>@table.TableID @table.Status</td>
+                            <td>
+                                <form asp-action="AddTable" method="post" style="display:inline;">
+                                    <input type="hidden" name="TableID" value="@table.TableID" />
+                                    @* <input type="hidden" name="TableNr" value="@Model.Table.TableNr" /> *@
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="bi bi-plus-circle"></i> Available
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a asp-action="ManageTables" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i> Refresh
+        </a>
+    </div>
+</div>

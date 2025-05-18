@@ -23,30 +23,5 @@ namespace Chapeau.Services
         {
             return _tableRepository.GetTableById(id);
         }
-
-        public void CreateTable(Tables table)
-        {
-            _tableRepository.CreateTable(table);
-        }
-
-        public void UpdateTable(Tables table)
-        {
-            _tableRepository.UpdateTable(table);
-        }
-
-        public void DeleteTable(int id)
-        {
-            _tableRepository.DeleteTable(id);
-        }
-
-        public void OpenTable(Tables table)
-        {
-            _tableRepository.OpenTable(table);
-        }
-
-        public void CloseTable(Tables table)
-        {
-            _tableRepository.CloseTable(table);
-        }
     }
 }

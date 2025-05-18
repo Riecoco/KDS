@@ -1,104 +1,76 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Chapeau.Models;
-using Chapeau.Repositories;
 using Chapeau.Services;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
 
 namespace Chapeau.Controllers
 {
     public class TableController : Controller
     {
         private readonly ITableServices _tableServices;
+        private const string UnavailableSessionKey = "UnavailableTableIDs";
 
         public TableController(ITableServices tableServices)
         {
             _tableServices = tableServices;
         }
 
-        // GET: Table
         public IActionResult Index()
         {
             List<Tables> tables = _tableServices.GetAllTables();
             return View(tables);
         }
-
-        // GET: Table/Details/5
-        public IActionResult Details(int id)
+        public IActionResult ManageTables()
         {
-            var table = _tableServices.GetTableById(id);
-            if (table == null)
+            var allTables = _tableServices.GetAllTables() ?? new List<Tables>();
+
+            // Get unavailable table IDs from session
+            var unavailableIds = GetUnavailableTableIdsFromSession();
+
+            var viewModel = new ManageTablesViewModel
             {
-                return NotFound();
-            }
-            return View(table);
+                AvailableTables = allTables.Where(t => !unavailableIds.Contains(t.TableID)).ToList(),
+                UnavailableTables = allTables.Where(t => unavailableIds.Contains(t.TableID)).ToList(),
+                Table = allTables.FirstOrDefault()
+            };
+
+            return View(viewModel);
         }
 
-        // GET: Table/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: Table/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(Tables table)
+        public IActionResult RemoveTable(int TableID)
         {
-            if (ModelState.IsValid)
-            {
-                _tableServices.CreateTable(table);
-                return RedirectToAction(nameof(Index));
-            }
-            return View(table);
+            // Move from Unavailable to Available (remove from session)
+            var unavailableIds = GetUnavailableTableIdsFromSession();
+            unavailableIds.Remove(TableID);
+            SaveUnavailableTableIdsToSession(unavailableIds);
+            return RedirectToAction(nameof(ManageTables));
         }
 
-        // GET: Table/Edit/5
-        public IActionResult Edit(int id)
-        {
-            var table = _tableServices.GetTableById(id);
-            if (table == null)
-            {
-                return NotFound();
-            }
-            return View(table);
-        }
-
-        // POST: Table/Edit/
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, Tables table)
+        public IActionResult AddTable(int TableID)
         {
-            if (id != table.TableID)
-            {
-                return BadRequest();
-            }
-
-            if (ModelState.IsValid)
-            {
-                _tableServices.UpdateTable(table);
-                return RedirectToAction(nameof(Index));
-            }
-            return View(table);
+            // Move from Available to Unavailable (add to session)
+            var unavailableIds = GetUnavailableTableIdsFromSession();
+            if (!unavailableIds.Contains(TableID))
+                unavailableIds.Add(TableID);
+            SaveUnavailableTableIdsToSession(unavailableIds);
+            return RedirectToAction(nameof(ManageTables));
         }
 
-        // GET: Table/Delete/5
-        public IActionResult Delete(int id)
+        private List<int> GetUnavailableTableIdsFromSession()
         {
-            var table = _tableServices.GetTableById(id);
-            if (table == null)
-            {
-                return NotFound();
-            }
-            return View(table);
+            var json = HttpContext.Session.GetString(UnavailableSessionKey);
+            return string.IsNullOrEmpty(json) ? new List<int>() : JsonSerializer.Deserialize<List<int>>(json);
         }
 
-        // POST: Table/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int id)
+        private void SaveUnavailableTableIdsToSession(List<int> ids)
         {
-            _tableServices.DeleteTable(id);
-            return RedirectToAction(nameof(Index));
+            HttpContext.Session.SetString(UnavailableSessionKey, JsonSerializer.Serialize(ids));
         }
     }
 }

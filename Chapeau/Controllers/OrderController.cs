@@ -67,10 +67,9 @@ namespace Chapeau.Controllers
             Console.WriteLine($"TipAmount: {payment.TipAmount}");
             Console.WriteLine($"PaymentDatetime: {payment.PaymentDatetime}");
 
-            // Simulated order (this might eventually come from a real source)
             var order = new OrderSummary
             {
-                TableID = payment.BillID, // Simulate mapping BillID as TableID (you might want to clarify this logic)
+                TableID = payment.BillID, // consider verifying this logic
                 Items = new List<OrderItemSummary>
                 {
                     new OrderItemSummary { ItemName = "Pasta", Quantity = 2, UnitPrice = 10m, VATRate = 0.09m },
@@ -78,18 +77,13 @@ namespace Chapeau.Controllers
                 }
             };
 
-            // Update payment info
             payment.TableID = order.TableID;
             payment.VATLow = order.LowVAT;
             payment.VATHigh = order.HighVAT;
             payment.PaymentDatetime = DateTime.Now;
 
-            
             bool success = _paymentService.FinishPayment(payment);
             Console.WriteLine($"Payment processed: {success}");
-
-            // Log the result of the repository method
-            Console.WriteLine($"FinishPayment result: {success}");
 
             TempData["Message"] = success
                 ? "✅ Payment processed successfully."

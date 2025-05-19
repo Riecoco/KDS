@@ -1,5 +1,8 @@
 using Chapeau.Services;
 using Chapeau.Repositories;
+using Chapeau.Repositories.OrdersRepos;
+using Chapeau.Services.OrdersServices;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace Chapeau
 {
@@ -9,37 +12,71 @@ namespace Chapeau
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-            builder.Services.AddControllersWithViews();
-            // Ensure DbOrderRepository exists and is implemented
+            // Load custom configuration
             builder.Configuration.AddJsonFile("appsettings.Development.json", optional: false, reloadOnChange: true);
 
-            
+            // Register repositories and services
+            builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
+            builder.Services.AddSingleton<IOrdersRepo, OrdersRepo>();
+            builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
+            builder.Services.AddSingleton<IOrdersService, OrdersService>();
+            builder.Services.AddScoped<IPaymentService, PaymentService>();
             builder.Services.AddScoped<IDbOrderRepository>(provider =>
                 new DbOrdersRepository(builder.Configuration.GetConnectionString("DefaultConnection")));
-           
-            builder.Services.AddScoped<IPaymentService, PaymentService>();
+
+            builder.Services.AddSingleton<IUsersRepository, DbUsersRepository>();
+            builder.Services.AddSingleton<IUsersService, UsersService>();
+            builder.Services.AddScoped<ITableRepository, DbTableRepository>();
+            builder.Services.AddScoped<ITableServices, TableServices>();
+
+            // Add authentication
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+                {
+                    options.LoginPath = "/User/Login";
+                    options.LogoutPath = "/User/Logout";
+                    options.AccessDeniedPath = "/User/Login";
+                });
+
+            // Enable session
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(30);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
+
+            builder.Services.AddControllersWithViews();
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // Configure HTTP request pipeline
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 
-            app.UseRouting();
+            // Disable browser caching
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+                context.Response.Headers["Pragma"] = "no-cache";
+                context.Response.Headers["Expires"] = "0";
+                await next();
+            });
 
+            app.UseSession();
+            app.UseRouting();
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}");
+                pattern: "{controller=Users}/{action=Login}/{id?}");
 
             app.Run();
         }

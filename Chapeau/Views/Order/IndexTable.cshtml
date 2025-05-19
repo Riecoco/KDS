@@ -1,0 +1,55 @@
+﻿@* @page
+@model TablesModel
+@{
+    ViewData["Title"] = "Tables";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/tables.css" />
+
+<div class="tables-container">
+    <div class="tables-list">
+        @for (int i = 1; i <= 10; i++)
+        {
+            <button class="table-button" onclick="showOrder(@i)">
+                <div class="table-box">
+                    <div class="seats top"></div>
+                    <div class="seats left"></div>
+                    <div class="table-number">@i</div>
+                    <div class="seats right"></div>
+                    <div class="seats bottom"></div>
+                </div>
+            </button>
+        }
+    </div>
+    <div class="order-panel" id="orderPanel">
+        <h2 id="orderTitle">Select a table</h2>
+        <div id="orderContent">
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showOrder(tableNumber) {
+            const panel = document.getElementById("orderPanel");
+            const title = document.getElementById("orderTitle");
+            const content = document.getElementById("orderContent");
+
+ 
+
+            content.innerHTML = `
+                <p><strong>Status:</strong> No active order</p>
+                <button onclick="createOrder(${tableNumber})">Create New Order</button>
+            `;
+        }
+
+        function createOrder(tableNumber) {
+            alert("Creating order for Table " + tableNumber);
+
+        }
+    </script>
+}
+
+ *@

@@ -1,3 +1,5 @@
+using Chapeau.Repositories.OrdersRepos;
+using Chapeau.Services.OrdersServices;
 using Chapeau.Repositories;
 using Chapeau.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -10,6 +12,10 @@ namespace Chapeau
         {
             var builder = WebApplication.CreateBuilder(args);
             builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
+
+            builder.Services.AddSingleton<IOrdersRepo, OrdersRepo>();
+            builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
+            builder.Services.AddSingleton<IOrdersService, OrdersService>();
 
             builder.Services.AddControllersWithViews();
           

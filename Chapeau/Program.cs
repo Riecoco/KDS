@@ -1,3 +1,6 @@
+using Chapeau.Services;
+using Chapeau.Repositories;
+
 namespace Chapeau
 {
     public class Program
@@ -8,6 +11,14 @@ namespace Chapeau
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            // Ensure DbOrderRepository exists and is implemented
+            builder.Configuration.AddJsonFile("appsettings.Development.json", optional: false, reloadOnChange: true);
+
+            
+            builder.Services.AddScoped<IDbOrderRepository>(provider =>
+                new DbOrdersRepository(builder.Configuration.GetConnectionString("DefaultConnection")));
+           
+            builder.Services.AddScoped<IOrderService, OrderService>();
 
             var app = builder.Build();
 

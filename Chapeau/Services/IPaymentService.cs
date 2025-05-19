@@ -6,8 +6,8 @@ using Chapeau.Models;
 
 namespace Chapeau.Services
 {
-    public interface IOrderService
+    public interface IPaymentService
     {
-        bool FinishOrder(PaymentInfo payment);
+        bool FinishPayment(PaymentInfo payment);
     }
 }

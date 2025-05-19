@@ -9,7 +9,7 @@ namespace Chapeau.Repositories
 {
     public interface IDbOrderRepository
     {
-        bool FinishOrder(PaymentInfo payment);
+        bool FinishPayment(PaymentInfo payment);
         OrderSummary GetOrderSummary(int tableId);
        
     }

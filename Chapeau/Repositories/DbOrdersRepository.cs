@@ -68,7 +68,7 @@ namespace Chapeau.Repositories
             };
 
         }
-        public bool FinishOrder(PaymentInfo payment)
+        public bool FinishPayment(PaymentInfo payment)
         {
             try
             {
@@ -131,7 +131,7 @@ namespace Chapeau.Repositories
             }
             catch (Exception ex)
             {
-                Console.WriteLine("❌ DB ERROR in FinishOrder: " + ex.Message);
+                Console.WriteLine("❌ DB ERROR in FinishPayment: " + ex.Message);
                 Console.WriteLine("Stack Trace: " + ex.StackTrace);
                 return false;
             }

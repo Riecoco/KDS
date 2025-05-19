@@ -13,11 +13,11 @@ namespace Chapeau.Controllers
 {
     public class OrderController : Controller
     {
-        private readonly IOrderService _orderService;
+        private readonly IPaymentService _paymentService;
 
-        public OrderController(IOrderService orderService)
+        public OrderController(IPaymentService paymentService)
         {
-            _orderService = orderService;
+            _paymentService = paymentService;
         }
 
         // Dummy data for testing
@@ -56,7 +56,7 @@ namespace Chapeau.Controllers
         }
 
         [HttpPost]
-        public IActionResult FinishOrder(PaymentInfo payment)
+        public IActionResult FinishPayment(PaymentInfo payment)
         {
             Console.WriteLine("Payment Info:");
             Console.WriteLine($"TableID: {payment.TableID}");
@@ -85,11 +85,11 @@ namespace Chapeau.Controllers
             payment.PaymentDatetime = DateTime.Now;
 
             
-            bool success = _orderService.FinishOrder(payment);
+            bool success = _paymentService.FinishPayment(payment);
             Console.WriteLine($"Payment processed: {success}");
 
             // Log the result of the repository method
-            Console.WriteLine($"FinishOrder result: {success}");
+            Console.WriteLine($"FinishPayment result: {success}");
 
             TempData["Message"] = success
                 ? "✅ Payment processed successfully."

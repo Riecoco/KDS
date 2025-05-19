@@ -18,7 +18,7 @@ namespace Chapeau
             builder.Services.AddScoped<IDbOrderRepository>(provider =>
                 new DbOrdersRepository(builder.Configuration.GetConnectionString("DefaultConnection")));
            
-            builder.Services.AddScoped<IOrderService, OrderService>();
+            builder.Services.AddScoped<IPaymentService, PaymentService>();
 
             var app = builder.Build();
 

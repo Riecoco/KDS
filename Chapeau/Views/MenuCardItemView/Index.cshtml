@@ -1,0 +1,72 @@
+﻿
+
+
+@model Chapeau.Views.Model.MenuModel
+@{
+    ViewData["Title"] = "Menu";
+}
+
+<link rel="stylesheet" href="~/css/menu.css" />
+
+<div class="menu-container">
+   
+
+    <h1 class="menu-title">MENU</h1>
+
+    
+
+        <form method="get" class="filter-form">
+            <div class="filters-container">
+            <div class="Card-buttons">
+                <label class="subtitle">Cards:</label>
+                <button type="submit" name="cardId" value="1" class="@(Model.SelectedCardID == 1 ? "active" : "")">Lunch</button>
+                <button type="submit" name="cardId" value="2" class="@(Model.SelectedCardID == 2 ? "active" : "")">Dinner</button>
+                <button type="submit" name="cardId" value="3" class="@(Model.SelectedCardID == 3 ? "active" : "")">Drink</button>
+            </div>
+
+            <div class="category-buttons">
+                <label class="subtitle">Categories:</label>
+                <button type="submit" name="category" value="0" class="@(Model.SelectedCategory == (Category?)0 ? "active" : "")">Soft Drinks</button>
+                <button type="submit" name="category" value="1" class="@(Model.SelectedCategory == (Category?)1 ? "active" : "")">Coffee or Tea</button>
+                <button type="submit" name="category" value="2" class="@(Model.SelectedCategory == (Category?)2 ? "active" : "")">Spirit</button>
+                <button type="submit" name="category" value="3" class="@(Model.SelectedCategory == (Category?)3 ? "active" : "")">Wines</button>
+                <button type="submit" name="category" value="4" class="@(Model.SelectedCategory == (Category?)4 ? "active" : "")">Beers</button>
+                <button type="submit" name="category" value="5" class="@(Model.SelectedCategory == (Category?)5 ? "active" : "")">Entremet</button>
+                <button type="submit" name="category" value="6" class="@(Model.SelectedCategory == (Category?)6 ? "active" : "")">Dessert</button>
+                <button type="submit" name="category" value="7" class="@(Model.SelectedCategory == (Category?)7 ? "active" : "")">Main</button>
+                <button type="submit" name="category" value="8" class="@(Model.SelectedCategory == (Category?)8 ? "active" : "")">Starter</button>
+            </div>
+            <input type="hidden" id="cardIdInput" name="cardId" value="@(Model.SelectedCardID?.ToString() ?? "")" />
+        <input type="hidden" id="categoryInput" name="category" value="@(Model.SelectedCategory?.GetHashCode().ToString() ?? "")" />
+
+
+            </div>
+            <div style="margin-top: 1rem;">
+                <a href="/MenuCardItemView" class="btn btn-outline-secondary">Clear Filters</a>
+            </div>
+
+            <input type="hidden" name="selectedCardId" value="@Model.SelectedCardID" />
+    <input type="hidden" name="selectedCategory" value="@Model.SelectedCategory" />
+        </form>
+
+
+        <div class="items">
+            <h3>Items</h3>
+            <ul>
+                @foreach (var item in Model.MenuItems)
+                {
+                    <li>
+                        <strong>@item.Name</strong> - €@item.Price.ToString("F2")<br />
+                        <small>Stock: @item.Stock</small>
+                    </li>
+                }
+            </ul>
+        </div>
+
+  
+    
+
+
+    <footer class="menu-footer">
+    </footer>
+</div>

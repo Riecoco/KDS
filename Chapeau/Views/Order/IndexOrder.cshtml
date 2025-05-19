@@ -1,0 +1,80 @@
+﻿@* @model Chapeau.Views.Model.OrderModel
+@{
+    ViewData["Title"] = "Order";
+}
+
+<link rel="stylesheet" href="~/css/menu.css" />
+
+<div class="menu-container">
+    <h1 class="menu-title">MENU</h1>
+
+    <form method="get" class="filter-form">
+        <div class="filters-container">
+            <div class="Card-buttons">
+                <label class="subtitle">Cards:</label>
+                <button type="submit" name="cardId" value="1" class="@(Model.SelectedCardID == 1 ? "active" : "")">Lunch</button>
+                <button type="submit" name="cardId" value="2" class="@(Model.SelectedCardID == 2 ? "active" : "")">Dinner</button>
+                <button type="submit" name="cardId" value="3" class="@(Model.SelectedCardID == 3 ? "active" : "")">Drink</button>
+            </div>
+
+            <div class="category-buttons">
+                <label class="subtitle">Categories:</label>
+                <button type="submit" name="category" value="0" class="@(Model.SelectedCategory == (Category?)0 ? "active" : "")">Soft Drinks</button>
+                <button type="submit" name="category" value="1" class="@(Model.SelectedCategory == (Category?)1 ? "active" : "")">Coffee or Tea</button>
+                <button type="submit" name="category" value="2" class="@(Model.SelectedCategory == (Category?)2 ? "active" : "")">Spirit</button>
+                <button type="submit" name="category" value="3" class="@(Model.SelectedCategory == (Category?)3 ? "active" : "")">Wines</button>
+                <button type="submit" name="category" value="4" class="@(Model.SelectedCategory == (Category?)4 ? "active" : "")">Beers</button>
+                <button type="submit" name="category" value="5" class="@(Model.SelectedCategory == (Category?)5 ? "active" : "")">Entremet</button>
+                <button type="submit" name="category" value="6" class="@(Model.SelectedCategory == (Category?)6 ? "active" : "")">Dessert</button>
+                <button type="submit" name="category" value="7" class="@(Model.SelectedCategory == (Category?)7 ? "active" : "")">Main</button>
+                <button type="submit" name="category" value="8" class="@(Model.SelectedCategory == (Category?)8 ? "active" : "")">Starter</button>
+                @for (int i = 0; i <= 8; i++)
+                {
+                    <button type="submit" name="category" value="@i" class="@(Model.SelectedCategory == (Category?)i ? "active" : "")">@((Category)i)</button>
+                }
+            </div>
+        </div>
+
+        <div style="margin-top: 1rem;">
+            <a href="/MenuCardItemView" class="btn btn-outline-secondary">Clear Filters</a>
+        </div>
+    </form>
+
+    <div class="menu-content">
+        <div class="items">
+            <h3>Items</h3>
+            <ul>
+                @foreach (var item in Model.MenuItems)
+                {
+                    <li>
+                        <form method="post" asp-controller="Order" asp-action="AddItem">
+                            <input type="hidden" name="ItemId" value="@item.ItemID" />
+                            <input type="hidden" name="Name" value="@item.Name" />
+                            <input type="hidden" name="Price" value="@item.Price" />
+                            <strong>@item.Name</strong> - €@item.Price.ToString("F2")<br />
+                            <small>Stock: @item.Stock</small><br />
+                            <input type="number" name="Quantity" value="1" min="1" max="@item.Stock" />
+                            <button type="submit">Add to Order</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div class="order-summary">
+            <h3>Order</h3>
+            <ul>
+                @foreach (var orderItem in Model.OrderItems)
+                {
+                    <li>
+                        @orderItem.Name (x@orderItem.Quantity) - €@(orderItem.Price * orderItem.Quantity).ToString("F2")
+                    </li>
+                }
+            </ul>
+            <p><strong>Total: €@Model.OrderItems.Sum(i => i.Price * i.Quantity).ToString("F2")</strong></p>
+        </div>
+    </div>
+
+    <footer class="menu-footer"></footer>
+</div>
+ *@

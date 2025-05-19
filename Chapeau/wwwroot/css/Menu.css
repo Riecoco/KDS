@@ -1,0 +1,176 @@
+﻿
+.subtitle {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: larger;
+    text-align: center;
+}
+
+.menu-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    padding: 2rem;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.menu-header {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.nav-btn {
+    background: #f5f5f5;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 1.2rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .nav-btn:hover,
+    .nav-btn.active {
+        background: #e0e0e0;
+    }
+
+    .nav-btn.urgent {
+        color: #fff;
+        background: #e74c3c;
+    }
+
+    .nav-btn.user {
+        background: #3498db;
+        color: #fff;
+    }
+
+.menu-title {
+    text-align: center;
+    font-size: 2.2rem;
+    margin-bottom: 1.5rem;
+    letter-spacing: 2px;
+    color: #333;
+}
+
+.menu-categories {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.Card-buttons button {
+    background: #f0f0f0;
+    border: none;
+    border-radius: 5px;
+    margin: 0.5rem 0; 
+    padding: 1rem 1.5rem; 
+    font-size: 1.1rem;
+    font-weight: 600; 
+    width: 100%; 
+    transition: background 0.2s, color 0.2s;
+}
+
+    .Card-buttons button.active,
+    .Card-buttons button:hover {
+        background: #3498db;
+        color: #fff;
+    }
+
+.menu-content {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.filters {
+    flex: 1 1 220px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.category-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 
+}
+
+    .category-buttons button {
+        background: #f0f0f0;
+        border: none;
+        border-radius: 5px;
+        padding: 0.4rem 1rem;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+    }
+
+        .category-buttons button.active,
+        .category-buttons button:hover {
+            background: #27ae60;
+            color: #fff;
+        }
+
+.items {
+    flex: 2 1 400px;
+    background: #fafbfc;
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+}
+
+    .items h3 {
+        margin-top: 0;
+        color: #444;
+    }
+
+    .items ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .items li {
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #ececec;
+    }
+
+        .items li:last-child {
+            border-bottom: none;
+        }
+
+    .items strong {
+        font-size: 1.1rem;
+        color: #222;
+    }
+
+    .items small {
+        color: #888;
+    }
+
+.menu-footer {
+    margin-top: 2rem;
+    text-align: center;
+    color: #aaa;
+    font-size: 0.95rem;
+}
+
+.filters-container {
+    display: flex;
+    gap: 2rem; 
+}
+
+.Card-buttons, .category-buttons {
+    flex: 1; 
+    display: flex;
+    flex-direction: column;
+}
+
+    .Card-buttons button, .category-buttons button {
+        margin-bottom: 0.5rem; 
+        width: 100%; 
+    }
+

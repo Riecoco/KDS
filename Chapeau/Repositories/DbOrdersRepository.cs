@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Chapeau.ViewModels;
-using Microsoft.Data.SqlClient;
+using System.Data.SqlClient;
 using Chapeau.Models;
 
 namespace Chapeau.Repositories

@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
+
+
 namespace Chapeau.Controllers
 {
     public class TableController : Controller
@@ -22,6 +24,7 @@ namespace Chapeau.Controllers
             List<Tables> tables = _tableServices.GetAllTables();
             return View(tables);
         }
+
         public IActionResult ManageTables()
         {
             var allTables = _tableServices.GetAllTables() ?? new List<Tables>();
@@ -74,3 +77,4 @@ namespace Chapeau.Controllers
         }
     }
 }
+

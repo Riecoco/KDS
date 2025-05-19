@@ -9,13 +9,15 @@ namespace Chapeau
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
 
             builder.Services.AddControllersWithViews();
-            // ...
+          
             builder.Services.AddSingleton<IUsersRepository, DbUsersRepository>();
             builder.Services.AddSingleton<IUsersService, UsersService>();
             builder.Services.AddScoped<ITableRepository, DbTableRepository>();
             builder.Services.AddScoped<ITableServices, TableServices>();
+            builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
 
             // Add cookie authentication with paths
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

@@ -1,3 +1,5 @@
+using Chapeau.Repositories;
+
 namespace Chapeau
 {
     public class Program
@@ -5,6 +7,8 @@ namespace Chapeau
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
+
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();

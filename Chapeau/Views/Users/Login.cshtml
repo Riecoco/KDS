@@ -1,0 +1,26 @@
+﻿@model Chapeau.Models.LoginModel
+@{
+    ViewData["Title"] = "Login";
+}
+<h1>Ready for the shift? Log in now!</h1>
+@if (ViewBag.ErrorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">@ViewBag.ErrorMessage</div>
+}
+<form asp-controller="Users" asp-action="Login" method="post">
+    <div class="form-group py-2">
+        <label for="staffid">Staff ID:</label>
+        <input type="text" id="staffid" name="StaffID" class="form-control" required value="@Model?.StaffID" />
+    </div>
+    <div class="form-group py-2">
+        <label for="Password">Password:</label>
+        <input type="password" id="Password" name="Password" class="form-control" required value="@Model?.Password" />
+        <small><a href="/Users/ForgotPassword" class="forgot-password">Forgot Password? Reach out to your manager.</a></small>
+    </div>
+
+    <button type="submit" class="btn btn-dark">Login</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

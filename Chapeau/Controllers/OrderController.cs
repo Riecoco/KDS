@@ -1,10 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.AccessControl;
-using System.Threading.Tasks;
 using Chapeau.Models;
-using Chapeau.Repositories;
 using Chapeau.Services;
 using Chapeau.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -20,40 +14,50 @@ namespace Chapeau.Controllers
             _paymentService = paymentService;
         }
 
-        // Dummy data for testing
-        public IActionResult ViewTableOrder(int tableId)
-        {
-            var dummyOrder = new OrderSummary
-            {
-                TableID = tableId,
-                Items = new List<OrderItemSummary>
-            {
-                new OrderItemSummary
-                {
-                    ItemName = "Pasta Carbonara",
-                    Quantity = 2,
-                    UnitPrice = 11.00m,
-                    VATRate = 0.09m
-                },
-                new OrderItemSummary
-                {
-                    ItemName = "Grilled Salmon",
-                    Quantity = 1,
-                    UnitPrice = 18.00m,
-                    VATRate = 0.21m
-                },
-                new OrderItemSummary
-                {
-                    ItemName = "Soft Drink",
-                    Quantity = 2,
-                    UnitPrice = 2.50m,
-                    VATRate = 0.09m
-                }
-            }
-            };
+        // // Dummy data for testing
+        // public IActionResult ViewTableOrder(int tableId)
+        // {
+        //     var dummyOrder = new OrderSummary
+        //     {
+        //         TableID = tableId,
+        //         Items = new List<OrderItemSummary>
+        //     {
+        //         new OrderItemSummary
+        //         {
+        //             ItemName = "Pasta Carbonara",
+        //             Quantity = 2,
+        //             UnitPrice = 11.00m,
+        //             VATRate = 0.09m
+        //         },
+        //         new OrderItemSummary
+        //         {
+        //             ItemName = "Grilled Salmon",
+        //             Quantity = 1,
+        //             UnitPrice = 18.00m,
+        //             VATRate = 0.21m
+        //         },
+        //         new OrderItemSummary
+        //         {
+        //             ItemName = "Soft Drink",
+        //             Quantity = 2,
+        //             UnitPrice = 2.50m,
+        //             VATRate = 0.09m
+        //         }
+        //     }
+        //     };
 
-            return View(dummyOrder);
+        //     return View(dummyOrder);
+        // }
+         public IActionResult ViewTableOrder(int tableId)
+        {
+            OrderSummary summary = _paymentService.GetOrderSummary(tableId);
+
+            if (summary.Items == null || !summary.Items.Any())
+                return NotFound("No orders found for this table.");
+
+            return View(summary);
         }
+    
 
         [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
@@ -67,9 +71,10 @@ namespace Chapeau.Controllers
             Console.WriteLine($"TipAmount: {payment.TipAmount}");
             Console.WriteLine($"PaymentDatetime: {payment.PaymentDatetime}");
 
+            // Simulated order (this might eventually come from a real source)
             var order = new OrderSummary
             {
-                TableID = payment.BillID, // consider verifying this logic
+                TableID = payment.BillID, // Simulate mapping BillID as TableID (you might want to clarify this logic)
                 Items = new List<OrderItemSummary>
                 {
                     new OrderItemSummary { ItemName = "Pasta", Quantity = 2, UnitPrice = 10m, VATRate = 0.09m },
@@ -77,13 +82,18 @@ namespace Chapeau.Controllers
                 }
             };
 
+            // Update payment info
             payment.TableID = order.TableID;
             payment.VATLow = order.LowVAT;
             payment.VATHigh = order.HighVAT;
             payment.PaymentDatetime = DateTime.Now;
 
+            
             bool success = _paymentService.FinishPayment(payment);
             Console.WriteLine($"Payment processed: {success}");
+
+            // Log the result of the repository method
+            Console.WriteLine($"FinishPayment result: {success}");
 
             TempData["Message"] = success
                 ? "✅ Payment processed successfully."

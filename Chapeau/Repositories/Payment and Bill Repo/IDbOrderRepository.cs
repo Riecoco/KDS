@@ -5,12 +5,11 @@ using System.Threading.Tasks;
 using Chapeau.Models;
 using Chapeau.ViewModels;
 
-namespace Chapeau.Repositories
+
+namespace Chapeau.Repositories.Payment_and_Bill_Repo
 {
     public interface IDbOrderRepository
     {
-        bool FinishPayment(PaymentInfo payment);
         OrderSummary GetOrderSummary(int tableId);
-       
     }
 }

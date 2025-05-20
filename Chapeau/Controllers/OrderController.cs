@@ -48,16 +48,18 @@ namespace Chapeau.Controllers
 
         //     return View(dummyOrder);
         // }
-         public IActionResult ViewTableOrder(int tableId)
+        public IActionResult ViewTableOrder(int tableId)
         {
-            OrderSummary summary = _paymentService.GetOrderSummary(tableId);
+            var summary = _paymentService.GetOrderSummary(tableId);
+
+            Console.WriteLine($"DEBUG: Got summary for table {tableId}, item count = {summary.Items?.Count}");
 
             if (summary.Items == null || !summary.Items.Any())
                 return NotFound("No orders found for this table.");
 
             return View(summary);
         }
-    
+
 
         [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
@@ -88,7 +90,7 @@ namespace Chapeau.Controllers
             payment.VATHigh = order.HighVAT;
             payment.PaymentDatetime = DateTime.Now;
 
-            
+
             bool success = _paymentService.FinishPayment(payment);
             Console.WriteLine($"Payment processed: {success}");
 

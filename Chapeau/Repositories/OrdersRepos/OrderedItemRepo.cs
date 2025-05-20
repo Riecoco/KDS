@@ -1,4 +1,6 @@
 ﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Services;
+using Chapeau.ViewModels.OrdersViewModels;
 using Microsoft.Data.SqlClient;
 
 namespace Chapeau.Repositories.OrdersRepos
@@ -9,7 +11,7 @@ namespace Chapeau.Repositories.OrdersRepos
         public OrderedItemRepo(IConfiguration configuration)
         {
             //get (database) connectionstring from appsettings
-            _connectionString = configuration.GetConnectionString("Chapeau");
+            _connectionString = configuration.GetConnectionString("g3project");
         }
 
         private OrderedItem ReadOrderedItems(SqlDataReader reader)
@@ -18,8 +20,20 @@ namespace Chapeau.Repositories.OrdersRepos
             int orderID = (int)reader["OrderID"];
             int itemID = (int)reader["ItemID"];
             int quantity = (int)reader["Quantity"];
+            PrepStatus status;
+            Enum.TryParse(reader["PrepStatus"].ToString(), out status);
             DateTime createdAt = (DateTime)reader["CreatedAt"];
-            return new OrderedItem(orderedItemID, orderID, itemID, createdAt, quantity);
+            return new OrderedItem(orderedItemID, orderID, itemID, status, createdAt, quantity);
+        }        
+        private OrderedItemsDisplayViewModel ReadDisplayItem(SqlDataReader reader)
+        {
+            string name = (string)reader["Name"];
+            int quantity = (int)reader["Quantity"];
+            PrepStatus status;
+            Enum.TryParse(reader["PrepStatus"].ToString(), out status);
+
+
+            return new OrderedItemsDisplayViewModel(name, quantity, status);
         }
 
         public List<OrderedItem> GetAll()
@@ -40,6 +54,46 @@ namespace Chapeau.Repositories.OrdersRepos
                 }
             }
             return orderedItems;
+        }
+
+        // if the user is a bartender select items that only belong to CARD = "DRINKS" otherwise select the items that are lunch and dinner
+        string QueryByRole(string role)
+        {
+            //select and join as one string
+            string q = @"SELECT DISTINCT [Name], Quantity, PrepStatus FROM ORDERED_ITEM AS O 
+                         JOIN MENU_ITEM AS M ON O.ItemID = M.ItemID 
+                         JOIN MENU_CARD_ITEM AS MCI ON MCI.ItemID = M.ItemID ";
+            string query;
+
+            //the query + the card = drinks or lunch/dinner conditions (concatenation)
+            if (role == "Bartender")
+            {
+                query = q + "WHERE MCI.CardID = 3;";
+            }
+            else
+            {
+                query = q + "WHERE MCI.CardID IN(1,2);";
+            }
+            return query;
+        }
+
+        public List<OrderedItemsDisplayViewModel>GetItemsByRole (string role)  
+        {
+            List<OrderedItemsDisplayViewModel> items = new List<OrderedItemsDisplayViewModel>();
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand command = new SqlCommand(QueryByRole(role), conn);
+                command.Connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    OrderedItemsDisplayViewModel item = ReadDisplayItem(reader);
+                    items.Add(item);
+                }
+            }
+            return items;
         }
     }
 }

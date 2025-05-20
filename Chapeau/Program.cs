@@ -11,11 +11,16 @@ namespace Chapeau
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
+            string connectionString = builder.Configuration.GetConnectionString("g3project");
+
+            // 🔽 Leave your classmates' original registrations untouched
             builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
 
             builder.Services.AddSingleton<IOrdersRepo, OrdersRepo>();
             builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
             builder.Services.AddSingleton<IOrdersService, OrdersService>();
+            builder.Services.AddSingleton<IOrderedItemService, OrderedItemService>();
 
             builder.Services.AddControllersWithViews();
           

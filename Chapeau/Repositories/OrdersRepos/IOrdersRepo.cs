@@ -4,6 +4,6 @@ namespace Chapeau.Repositories.OrdersRepos
     public interface IOrdersRepo
     {
         List<Orders> GetAll();
-        List<Orders> GetOrdersByStatus(OrderStatus orderStatus);
+        List<Orders> GetOrdersByStatusAndRole(OrderStatus orderStatus, string role);
     }
 }

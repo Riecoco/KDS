@@ -3,6 +3,7 @@ using Chapeau.Repositories;
 using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Services.OrdersServices;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Chapeau.Repositories.Payment_and_Bill_Repo;
 
 namespace Chapeau
 {
@@ -20,9 +21,17 @@ namespace Chapeau
             builder.Services.AddSingleton<IOrdersRepo, OrdersRepo>();
             builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
             builder.Services.AddSingleton<IOrdersService, OrdersService>();
-            builder.Services.AddScoped<IPaymentService, PaymentService>();
-            builder.Services.AddScoped<IDbOrderRepository>(provider =>
-                new DbOrdersRepository(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddSingleton<IPaymentService, PaymentService>();
+            builder.Services.AddSingleton<IPaymentRepository>(provider =>
+                new DbPaymentRepository(
+                    builder.Configuration.GetConnectionString("DefaultConnection"),
+                    provider.GetRequiredService<IBillRepository>()
+                ));
+            builder.Services.AddSingleton<IBillRepository>(provider =>
+                new DbBillRepository(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddSingleton<IDbOrderRepository, DbOrdersRepository>();
+            
+
 
             builder.Services.AddSingleton<IUsersRepository, DbUsersRepository>();
             builder.Services.AddSingleton<IUsersService, UsersService>();

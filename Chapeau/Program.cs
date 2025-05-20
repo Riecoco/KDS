@@ -24,6 +24,9 @@ namespace Chapeau
                     options.LoginPath = "/User/Login";
                     options.LogoutPath = "/User/Logout";
                     options.AccessDeniedPath = "/User/Login";
+                    options.Cookie.Expiration = null; // Session cookie
+                    options.ExpireTimeSpan = TimeSpan.FromMinutes(30); // Optional
+                    options.SlidingExpiration = false;
                 });
 
             //enable session
@@ -64,8 +67,6 @@ namespace Chapeau
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Users}/{action=Login}/{id?}");
-            //pattern: "{controller=Home}/{action=Index}/{id?}");
-
             app.Run();
         }
     }

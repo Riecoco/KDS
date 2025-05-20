@@ -25,11 +25,26 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Index">Staff overview</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Expediter" asp-action="Index">Expediter</a>
+                        </li>
                         @* <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Table" asp-action="Index">See Tables</a>
                         </li> *@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Table" asp-action="ManageTables">Manage Tables</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="MenuCardItemView" asp-action="Index">Menu</a>
+
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="MenuCardItemView" asp-action="IndexOrder">Order</a>
+
+                        </li>
+                        <li class="nav-item"></li>
+                            @* <a class="nav-link text-dark" asp-area="" asp-controller="Order" asp-action="ViewTableOrder">Order Summary</a> *@
+                            <a class="nav-link text-dark" asp-controller="Order" asp-action="ViewTableOrder" asp-route-tableId="10">Order Summary</a>
                         </li>
                     </ul>
 

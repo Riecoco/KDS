@@ -1,4 +1,9 @@
+using Chapeau.Services;
 using Chapeau.Repositories;
+using Chapeau.Repositories.OrdersRepos;
+using Chapeau.Services.OrdersServices;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Chapeau.Repositories.Payment_and_Bill_Repo;
 using Chapeau.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -10,14 +15,34 @@ namespace Chapeau
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddControllersWithViews();
-            // ...
+            // Load custom configuration
+            builder.Configuration.AddJsonFile("appsettings.Development.json", optional: false, reloadOnChange: true);
+
+            string connectionString = builder.Configuration.GetConnectionString("g3project");
+
+            // 🔽 Leave your classmates' original registrations untouched
+            builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
+            builder.Services.AddSingleton<IOrdersRepo, OrdersRepo>();
+            builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
+            builder.Services.AddSingleton<IOrdersService, OrdersService>();
+
+            // ✅ YOUR CODE — Corrected to Scoped
+            builder.Services.AddScoped<IPaymentService, PaymentService>();
+            builder.Services.AddScoped<IPaymentRepository>(provider =>
+                new DbPaymentRepository(
+                    connectionString,
+                    provider.GetRequiredService<IBillRepository>()
+                ));
+            builder.Services.AddScoped<IBillRepository>(provider =>
+                new DbBillRepository(connectionString));
+            builder.Services.AddScoped<IDbOrderRepository, DbOrdersRepository>();
+
+            // 🔽 Keep classmates' code as-is
             builder.Services.AddSingleton<IUsersRepository, DbUsersRepository>();
             builder.Services.AddSingleton<IUsersService, UsersService>();
             builder.Services.AddScoped<ITableRepository, DbTableRepository>();
             builder.Services.AddScoped<ITableServices, TableServices>();
 
-            // Add cookie authentication with paths
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
                 {
@@ -29,7 +54,6 @@ namespace Chapeau
                     options.SlidingExpiration = false;
                 });
 
-            //enable session
             builder.Services.AddSession(options =>
             {
                 options.IdleTimeout = TimeSpan.FromMinutes(30);
@@ -37,11 +61,11 @@ namespace Chapeau
                 options.Cookie.IsEssential = true;
             });
 
+            builder.Services.AddControllersWithViews();
             builder.Services.AddSession();
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
@@ -51,6 +75,7 @@ namespace Chapeau
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 
+            // Disable browser caching
             app.Use(async (context, next) =>
             {
                 context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
@@ -67,6 +92,10 @@ namespace Chapeau
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Users}/{action=Login}/{id?}");
+// <<<<<<< Fer/RestaurantOverview WHY IS THIS HERE? NOT SURE BUT KEPT IT TO RESOLVE THE CONFLICT
+// =======
+
+// >>>>>>> development
             app.Run();
         }
     }

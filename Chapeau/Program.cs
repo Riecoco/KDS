@@ -16,29 +16,31 @@ namespace Chapeau
             // Load custom configuration
             builder.Configuration.AddJsonFile("appsettings.Development.json", optional: false, reloadOnChange: true);
 
-            // Register repositories and services
+            string connectionString = builder.Configuration.GetConnectionString("g3project");
+
+            // 🔽 Leave your classmates' original registrations untouched
             builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
             builder.Services.AddSingleton<IOrdersRepo, OrdersRepo>();
             builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
             builder.Services.AddSingleton<IOrdersService, OrdersService>();
-            builder.Services.AddSingleton<IPaymentService, PaymentService>();
-            builder.Services.AddSingleton<IPaymentRepository>(provider =>
+
+            // ✅ YOUR CODE — Corrected to Scoped
+            builder.Services.AddScoped<IPaymentService, PaymentService>();
+            builder.Services.AddScoped<IPaymentRepository>(provider =>
                 new DbPaymentRepository(
-                    builder.Configuration.GetConnectionString("DefaultConnection"),
+                    connectionString,
                     provider.GetRequiredService<IBillRepository>()
                 ));
-            builder.Services.AddSingleton<IBillRepository>(provider =>
-                new DbBillRepository(builder.Configuration.GetConnectionString("DefaultConnection")));
-            builder.Services.AddSingleton<IDbOrderRepository, DbOrdersRepository>();
-            
+            builder.Services.AddScoped<IBillRepository>(provider =>
+                new DbBillRepository(connectionString));
+            builder.Services.AddScoped<IDbOrderRepository, DbOrdersRepository>();
 
-
+            // 🔽 Keep classmates' code as-is
             builder.Services.AddSingleton<IUsersRepository, DbUsersRepository>();
             builder.Services.AddSingleton<IUsersService, UsersService>();
             builder.Services.AddScoped<ITableRepository, DbTableRepository>();
             builder.Services.AddScoped<ITableServices, TableServices>();
 
-            // Add authentication
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
                 {
@@ -47,7 +49,6 @@ namespace Chapeau
                     options.AccessDeniedPath = "/User/Login";
                 });
 
-            // Enable session
             builder.Services.AddSession(options =>
             {
                 options.IdleTimeout = TimeSpan.FromMinutes(30);
@@ -59,7 +60,6 @@ namespace Chapeau
 
             var app = builder.Build();
 
-            // Configure HTTP request pipeline
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");

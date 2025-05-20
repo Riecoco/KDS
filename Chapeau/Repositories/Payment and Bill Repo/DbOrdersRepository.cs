@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
-using Chapeau.ViewModels;
 using System.Data.SqlClient;
+using Chapeau.ViewModels;
+using Microsoft.Extensions.Configuration;
 
 namespace Chapeau.Repositories.Payment_and_Bill_Repo
 {
-
     public class DbOrdersRepository : IDbOrderRepository
     {
-
         private readonly string _connectionString;
 
         public DbOrdersRepository(IConfiguration configuration)
@@ -25,17 +24,22 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
                 string query = @"
                     SELECT 
                         mi.Name,
-                        COUNT(*) AS Quantity,
+                        oi.Quantity,
                         mi.Price,
-                        at.VATRate
+                        COALESCE(at.VATRate, 0.00) AS VATRate
                     FROM ORDERS o
                     JOIN ORDERED_ITEM oi ON o.OrderID = oi.OrderID
                     JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
-                    JOIN ALCOHOL_TAX at ON mi.IsAlcoholic = at.IsAlcoholic
-                    WHERE o.TableID = @TableID
-                    GROUP BY mi.Name, mi.Price, at.VATRate";
+                    LEFT JOIN DRINK_DETAILS dd ON mi.ItemID = dd.MenuItemID
+                    LEFT JOIN ALCOHOL_TAX at ON dd.IsAlcoholic = at.IsAlcoholic
+                    WHERE o.OrderID = (
+                        SELECT TOP 1 OrderID
+                        FROM ORDERS
+                        WHERE TableID = @TableID AND OrderStatus = 'Uncompleted'
+                        ORDER BY OrderedAt DESC
+                    );";
 
-                SqlCommand command = new SqlCommand(query, connection);
+                using SqlCommand command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@TableID", tableId);
 
                 connection.Open();
@@ -60,5 +64,3 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
         }
     }
 }
-
-

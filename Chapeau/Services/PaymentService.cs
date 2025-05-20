@@ -1,22 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using Chapeau.Models;
 using Chapeau.Repositories;
 using Chapeau.Repositories.Payment_and_Bill_Repo;
 using Chapeau.ViewModels;
-
 
 namespace Chapeau.Services
 {
     public class PaymentService : IPaymentService
     {
         private readonly IPaymentRepository _paymentRepo;
+        private readonly IDbOrderRepository _orderRepo;
 
-        public PaymentService(IPaymentRepository orderRepo)
+        public PaymentService(IPaymentRepository paymentRepo, IDbOrderRepository orderRepo)
         {
-            _paymentRepo = orderRepo;
+            _paymentRepo = paymentRepo;
+            _orderRepo = orderRepo;
         }
 
         public bool FinishPayment(PaymentInfo payment)
@@ -25,14 +25,9 @@ namespace Chapeau.Services
             return _paymentRepo.FinishPayment(payment);
         }
 
-        public OrderSummary? GetOrderSummary(int tableId)
+        public OrderSummary GetOrderSummary(int tableId)
         {
-            return new OrderSummary
-            {
-                TableID = tableId,
-                Items = new List<OrderItemSummary>()
-            };
-
+            return _orderRepo.GetOrderSummary(tableId);
         }
     }
 }

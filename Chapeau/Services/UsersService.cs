@@ -49,5 +49,10 @@ namespace Chapeau.Services
             }
         }
 
+        public string? GetRoleById(int staffId)
+        {
+            return _usersRepository.GetRoleById(staffId);
+        }
+
     }
 }

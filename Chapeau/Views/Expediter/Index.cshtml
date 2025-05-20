@@ -1,6 +1,7 @@
 ﻿@model Chapeau.ViewModels.OrdersViewModels.OrdersNItemsViewModel
 @{
-    ViewData["Title"] = "Orders";
+    ViewData["Title"] = "Expediter";
+    User? loggedInUser = (User?)ViewData["loggedInUser"]; // make details of the user that is logged in available as a user object
 }
 @*Fiters + Heading*@
 <div class="d-flex justify-content-between">
@@ -11,7 +12,6 @@
             <div id="myDropdown" class="dropdown-content">
                 <a href="#">Lunch</a> @*Links with query*@
                 <a href="#">Dinner</a>
-                <a href="#"></a>
             </div>
         </div>
         <button class="btn btn-primary me-2">COMPLETED</button>
@@ -22,18 +22,54 @@
 @*OrdersDisplay*@
 <div class="container">
     <div class="row">
-        @foreach (var order in Model.Orders)
-        {
-            <div class="col-md-4 mb-3">
-                <div class="card p-3">
-                    <div class="d-flex justify-content-between">
-                        <p>Order #@order.OrderID</p>
-                        <p>Table #@order.TableID</p>
-                        <p>@order.WaitingTime</p>
+        @{
+            if (Model.Orders != null)
+            {
+                foreach (var order in Model.Orders)
+                {
+                    <div class="col-md-4 mb-3">
+                        <div class="card p-3">
+                            <div class="d-flex justify-content-between">
+                                <p>Order #@order.OrderID</p>
+                                <p>Table #@order.TableID</p>
+                                <p>@order.WaitingTime</p>
+                            </div>
+                            <p>Ordered At: @order.OrderedAt</p>
+
+                            @if (Model.OrderedItems != null)
+                            {
+                                foreach (var item in Model.OrderedItems)
+                                {
+                                    <div class="row align-items-start mb-2">
+                                        <div class="col-auto">
+                                            <p>@item.Quantity</p>
+                                        </div>
+                                        <div class="col">
+                                            <p class="mb-1">@item.Name</p>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <form>
+                                                    <input type="hidden" value="Ordered" />
+                                                    <button class="btn btn-outline-primary" type="submit">👁</button>
+                                                </form>
+                                                <form>
+                                                    <input type="hidden" value="Preparing" />
+                                                    <button class="btn btn-outline-primary" type="submit">👩‍🍳🍳</button>
+                                                </form>
+                                                <form>
+                                                    <input type="hidden" value="Ready_to_serve" />
+                                                    <button class="btn btn-outline-primary" type="submit">🍽</button>
+                                                </form>
+                                            </div>
+                                            <p>Status: @item.Status</p>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
                     </div>
-                    <p>Ordered At: @order.OrderedAt</p>
-                </div>
-            </div>
+                }
+            }
         }
+
     </div>
 </div>

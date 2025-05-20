@@ -15,9 +15,6 @@ namespace Chapeau
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Load custom configuration
-            builder.Configuration.AddJsonFile("appsettings.Development.json", optional: false, reloadOnChange: true);
-
             string connectionString = builder.Configuration.GetConnectionString("g3project");
 
             // 🔽 Leave your classmates' original registrations untouched
@@ -25,6 +22,7 @@ namespace Chapeau
             builder.Services.AddSingleton<IOrdersRepo, OrdersRepo>();
             builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
             builder.Services.AddSingleton<IOrdersService, OrdersService>();
+            builder.Services.AddSingleton<IOrderedItemService, OrderedItemService>();
 
             // ✅ YOUR CODE — Corrected to Scoped
             builder.Services.AddScoped<IPaymentService, PaymentService>();

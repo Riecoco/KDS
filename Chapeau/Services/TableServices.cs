@@ -23,5 +23,10 @@ namespace Chapeau.Services
         {
             return _tableRepository.GetTableById(id);
         }
+
+        public void SetTableStatus(int tableId, Status status)
+        {
+            _tableRepository.SetTableStatus(tableId, status);
+        }
     }
 }

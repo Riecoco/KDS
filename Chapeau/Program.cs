@@ -4,6 +4,8 @@ using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Services.OrdersServices;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Chapeau.Repositories.Payment_and_Bill_Repo;
+using Chapeau.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace Chapeau
 {
@@ -47,6 +49,9 @@ namespace Chapeau
                     options.LoginPath = "/User/Login";
                     options.LogoutPath = "/User/Logout";
                     options.AccessDeniedPath = "/User/Login";
+                    options.Cookie.Expiration = null; // Session cookie
+                    options.ExpireTimeSpan = TimeSpan.FromMinutes(30); // Optional
+                    options.SlidingExpiration = false;
                 });
 
             builder.Services.AddSession(options =>
@@ -57,6 +62,7 @@ namespace Chapeau
             });
 
             builder.Services.AddControllersWithViews();
+            builder.Services.AddSession();
 
             var app = builder.Build();
 
@@ -86,7 +92,10 @@ namespace Chapeau
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Users}/{action=Login}/{id?}");
+// <<<<<<< Fer/RestaurantOverview WHY IS THIS HERE? NOT SURE BUT KEPT IT TO RESOLVE THE CONFLICT
+// =======
 
+// >>>>>>> development
             app.Run();
         }
     }

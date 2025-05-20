@@ -1,69 +1,40 @@
 ﻿@model Chapeau.Models.ManageTablesViewModel
 <div class="container mt-4">
-    <h2 class="text-center">Tables Overview @* @Model.Table.TableID*@ </h2>
-    <div class="card my-4">
-        <div class="card-header">
-            <h3>Unavailable tables</h3>
-        </div>
-        <div class="card-body">
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Table ID</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var table in @Model?.UnavailableTables)
-                    {
-                        <tr>
-                            <td>@table.TableID @table.Status</td>
-                            <td>
-                                <form asp-action="RemoveTable" method="post" style="display:inline;">
-                                    <input type="hidden" name="TableID" value="@table.TableID" />
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        <i class="bi bi-x-circle"></i> Unavailable
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
+    <h2 class="text-center">Tables Overview</h2>
 
     <div class="card my-4">
-        <div class="card-header">
-            <h3>Available tables</h3>
-        </div>
-        <div class="card-body">
-            <table class="table table-striped">
-                <thead>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Table Number</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var table in @Model?.AvailableTables)
+                {
                     <tr>
-                        <th>Table ID</th>
-                        <th>Status</th>
+                        <td>@table.TableNr</td>
+                        <td>@table.Status</td>
+                        <td>
+                            <form asp-action="SetStatus" asp-controller="Table" method="post" style="display:inline;">
+                                <input type="hidden" name="tableId" value="@table.TableID" />
+                                <input type="hidden" name="status" value="Occupied" />
+                                <button type="submit" class="btn btn-warning">Set Occupied</button>
+                            </form>
+                            <form asp-action="SetStatus" asp-controller="Table" method="post" style="display:inline;">
+                                <input type="hidden" name="tableId" value="@table.TableID" />
+                                <input type="hidden" name="status" value="Free" />
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-plus-circle"></i> Set Free
+                                </button>
+                            </form>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var table in @Model?.AvailableTables)
-                    {
-                        <tr>
-                            <td>@table.TableID @table.Status</td>
-                            <td>
-                                <form asp-action="AddTable" method="post" style="display:inline;">
-                                    <input type="hidden" name="TableID" value="@table.TableID" />
-                                    @* <input type="hidden" name="TableNr" value="@Model.Table.TableNr" /> *@
-                                    <button type="submit" class="btn btn-success btn-sm">
-                                        <i class="bi bi-plus-circle"></i> Available
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
     </div>
 
     <div class="text-center">

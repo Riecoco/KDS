@@ -65,6 +65,15 @@ namespace Chapeau.Controllers
             return RedirectToAction(nameof(ManageTables));
         }
 
+        [HttpPost]
+        public IActionResult SetStatus(int tableId, Status status)
+        {
+            _tableServices.SetTableStatus(tableId, status);
+            return RedirectToAction("ManageTables");
+        }
+
+        
+
         private List<int> GetUnavailableTableIdsFromSession()
         {
             var json = HttpContext.Session.GetString(UnavailableSessionKey);

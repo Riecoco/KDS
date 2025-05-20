@@ -1,5 +1,8 @@
-﻿using Microsoft.Data.SqlClient;
-using Chapeau.Models;
+﻿using Chapeau.Models;
+using Microsoft.Data.SqlClient;
+using Microsoft.AspNetCore.Mvc;
+using System.Data;
+
 namespace Chapeau.Repositories
 {
     public class DbTableRepository : ITableRepository
@@ -11,52 +14,104 @@ namespace Chapeau.Repositories
             _connectionString = configuration.GetConnectionString("g3project");
         }
 
+        public Tables? ReadTable(SqlDataReader reader)
+        {
+            int tableID = (int)reader["TableID"];
+            int tableNr = (int)reader["TableNr"];
+            Status status;
+
+            var statusObj = reader["Status"];
+            if (statusObj == DBNull.Value || string.IsNullOrWhiteSpace(statusObj.ToString()))
+            {
+                status = Status.Free; // Default value
+            }
+            else if (!Enum.TryParse<Status>(statusObj.ToString(), out status))
+            {
+                status = Status.Free; // Fallback value
+            }
+
+            return new Tables(tableID, tableNr, status);
+        }
+
         public List<Tables> GetAllTables()
         {
-            var tables = new List<Tables>();
-            using (var connection = new SqlConnection(_connectionString))
+            List<Tables> tables = new();
+
+            using SqlConnection conn = new(_connectionString);
+            SqlCommand cmd = new("SELECT TableID, TableNr, Status FROM TABLES", conn);
+            conn.Open();
+            using SqlDataReader reader = cmd.ExecuteReader();
+            while (reader.Read())
             {
-                string query = @"SELECT TableID, TableNr, Status FROM TABLES";
-                var command = new SqlCommand(query, connection);
-                connection.Open();
-                using (var reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        tables.Add(ReadTable(reader));
-                    }
-                }
+                var table = ReadTable(reader);
+                if (table != null)
+                    tables.Add(table);
             }
             return tables;
         }
 
-        public Tables GetTableById(int id)
+        public Tables? GetTableById(int id)
         {
-            Tables table = null;
-            using (var connection = new SqlConnection(_connectionString))
+            using SqlConnection conn = new(_connectionString);
+            SqlCommand cmd = new("SELECT TableID, TableNr, Status FROM TABLES WHERE TableID = @TableID", conn);
+            cmd.Parameters.AddWithValue("@TableID", id);
+
+            conn.Open();
+            using SqlDataReader reader = cmd.ExecuteReader();
+            if (reader.Read())
             {
-                string query = @"SELECT TableID, TableNr, Status FROM TABLES WHERE TableID = @TableID";
-                var command = new SqlCommand(query, connection);
-                command.Parameters.AddWithValue("@TableID", id);
-                connection.Open();
-                using (var reader = command.ExecuteReader())
-                {
-                    if (reader.Read())
-                    {
-                        table = ReadTable(reader);
-                    }
-                }
+                return ReadTable(reader);
             }
-            return table;
-        }
-        private Tables ReadTable(SqlDataReader reader)
-        {
-            return new Tables(
-                tableId: reader.GetInt32(reader.GetOrdinal("TableID")),
-                tableNr: reader.GetInt32(reader.GetOrdinal("TableNr")),
-                status: reader.IsDBNull(reader.GetOrdinal("Status")) ? null : reader.GetString(reader.GetOrdinal("Status"))
-            );
+
+            return null;
         }
 
+        public void Update(Tables table)
+        {
+            using SqlConnection conn = new(_connectionString);
+            SqlCommand cmd = new("UPDATE TABLES SET TableNr = @TableNr, Status = @Status WHERE TableID = @TableID", conn);
+            cmd.Parameters.AddWithValue("@TableNr", table.TableNr);
+            cmd.Parameters.AddWithValue("@Status", table.Status.ToString());
+            cmd.Parameters.AddWithValue("@TableID", table.TableID);
+
+            conn.Open();
+            cmd.ExecuteNonQuery();
+        }
+
+        public void Delete(Tables table)
+        {
+            using SqlConnection conn = new(_connectionString);
+            SqlCommand cmd = new("DELETE FROM TABLES WHERE TableID = @TableID", conn);
+            cmd.Parameters.AddWithValue("@TableID", table.TableID);
+
+            conn.Open();
+            cmd.ExecuteNonQuery();
+        }
+
+        public void Add(Tables table)
+        {
+            using SqlConnection conn = new(_connectionString);
+            SqlCommand cmd = new("INSERT INTO TABLES (TableNr, Status) VALUES (@TableNr, @Status)", conn);
+            cmd.Parameters.AddWithValue("@TableNr", table.TableNr);
+            cmd.Parameters.AddWithValue("@Status", table.Status.ToString());
+
+            conn.Open();
+            cmd.ExecuteNonQuery();
+        }
+
+        public bool Cansit(int currentAmountPeople)
+        {
+            return currentAmountPeople <= 4;
+        }
+
+        public void SetTableStatus(int tableId, Status status)
+        {
+            var table = GetTableById(tableId);
+            if (table != null)
+            {
+                table.Status = status;
+                Update(table);
+            }
+        }
     }
 }

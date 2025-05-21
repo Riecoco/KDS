@@ -32,7 +32,6 @@ namespace Chapeau.Repositories.OrdersRepos
             PrepStatus status;
             Enum.TryParse(reader["PrepStatus"].ToString(), out status);
 
-
             return new OrderedItemsDisplayViewModel(name, quantity, status);
         }
 
@@ -56,25 +55,30 @@ namespace Chapeau.Repositories.OrdersRepos
             return orderedItems;
         }
 
+        string GetBaseQuery()
+        {
+            return @"SELECT DISTINCT [Name], Quantity, PrepStatus FROM ORDERED_ITEM AS O 
+                         JOIN MENU_ITEM AS M ON O.ItemID = M.ItemID 
+                         JOIN MENU_CARD_ITEM AS MCI ON MCI.ItemID = M.ItemID ";
+        }
+
+        string? GetCardFilterForRole(string role)
+        {
+            return role switch
+            {
+                "Bartender" => "WHERE MCI.CardID = 3;",
+                "Chef" => "WHERE MCI.CardID IN(1,2);",
+                _ => null
+            };
+        }
+
         // if the user is a bartender select items that only belong to CARD = "DRINKS" otherwise select the items that are lunch and dinner
         string QueryByRole(string role)
         {
-            //select and join as one string
-            string q = @"SELECT DISTINCT [Name], Quantity, PrepStatus FROM ORDERED_ITEM AS O 
-                         JOIN MENU_ITEM AS M ON O.ItemID = M.ItemID 
-                         JOIN MENU_CARD_ITEM AS MCI ON MCI.ItemID = M.ItemID ";
-            string query;
+            string? cardFilter = GetCardFilterForRole(role);
 
-            //the query + the card = drinks or lunch/dinner conditions (concatenation)
-            if (role == "Bartender")
-            {
-                query = q + "WHERE MCI.CardID = 3;";
-            }
-            else
-            {
-                query = q + "WHERE MCI.CardID IN(1,2);";
-            }
-            return query;
+            if (cardFilter == null) return string.Empty;
+            return GetBaseQuery() + cardFilter;
         }
 
         public List<OrderedItemsDisplayViewModel>GetItemsByRole (string role)  

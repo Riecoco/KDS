@@ -44,28 +44,35 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //orders that have lunch or dinner items should not be shown
+        string GetBaseQuery()
+        {
+            return @"SELECT DISTINCT O.OrderID, O.TableID, O.OrderStatus, O.OrderedAt, O.Feedback 
+             FROM ORDERS AS O 
+             JOIN ORDERED_ITEM AS OI ON O.OrderID = OI.OrderID
+             JOIN MENU_ITEM AS M ON OI.ItemID = M.ItemID
+             JOIN MENU_CARD_ITEM AS MCI ON M.ItemID = MCI.ItemID ";
+        }
+
+        //mordern version of a switch-case block, maps the role to the condition. last line means everything else returns null.
+        string? GetCardFilterForRole(string role)
+        {
+            return role switch
+            {
+                "Bartender" => "WHERE MCI.CardID = 3",
+                "Chef" => "WHERE MCI.CardID IN(1,2)",
+                _ => null
+            };
+        }
+
         string QueryByRoleAndStatus(string role)
         {
-            //select and join as one string
-            string q = @"SELECT DISTINCT O.OrderID, O.TableID, O.OrderStatus, O.OrderedAt, O.Feedback 
-                         FROM ORDERS AS O 
-                         JOIN ORDERED_ITEM AS OI ON O.OrderID = OI.OrderID
-                         JOIN MENU_ITEM AS M ON OI.ItemID = M.ItemID
-                         JOIN MENU_CARD_ITEM AS MCI ON M.ItemID = MCI.ItemID
-                         WHERE OrderStatus = @OrderStatus AND ";
-            string o = "ORDER BY OrderedAt DESC;";
-            string query;
+            string baseQuery = GetBaseQuery();
+            string? cardFilter = GetCardFilterForRole(role);
+            string orderClause = " ORDER BY OrderedAt DESC;";
 
-            //the query + the card = drinks or lunch/dinner conditions (concatenation)
-            if (role == "Bartender")
-            {
-                query = q + "MCI.CardID = 3" + o;
-            }
-            else
-            {
-                query = q + "MCI.CardID IN(1,2)" + o;
-            }
-            return query;
+            if (cardFilter == null) return string.Empty;
+
+            return baseQuery + cardFilter + orderClause;
         }
 
         public List<Orders>GetOrdersByStatusAndRole(OrderStatus orderStatus, string role)

@@ -9,7 +9,6 @@ namespace Chapeau.Services
 {
     public interface IPaymentService
     {
-        public OrderSummary GetOrderSummary(int tableId);
         bool FinishPayment(PaymentInfo payment);
 
     }

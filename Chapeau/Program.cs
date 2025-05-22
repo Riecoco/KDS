@@ -33,7 +33,6 @@ namespace Chapeau
                 ));
             builder.Services.AddScoped<IBillRepository>(provider =>
                 new DbBillRepository(connectionString));
-            builder.Services.AddScoped<IDbOrderRepository, DbOrdersRepository>();
 
             // 🔽 Keep classmates' code as-is
             builder.Services.AddSingleton<IUsersRepository, DbUsersRepository>();

@@ -2,17 +2,21 @@ using Chapeau.Models;
 using Chapeau.Services;
 using Chapeau.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Chapeau.Services.OrdersServices;
 
 namespace Chapeau.Controllers
 {
     public class OrderController : Controller
     {
         private readonly IPaymentService _paymentService;
+        private readonly IOrdersService _ordersService;
 
-        public OrderController(IPaymentService paymentService)
+        public OrderController(IPaymentService paymentService, IOrdersService ordersService)
         {
+            _ordersService = ordersService;
             _paymentService = paymentService;
         }
+   
 
         // // Dummy data for testing
         // public IActionResult ViewTableOrder(int tableId)
@@ -50,7 +54,7 @@ namespace Chapeau.Controllers
         // }
         public IActionResult ViewTableOrder(int tableId)
         {
-            var summary = _paymentService.GetOrderSummary(tableId);
+            var summary = _ordersService.GetOrderSummary(tableId);
 
             Console.WriteLine($"DEBUG: Got summary for table {tableId}, item count = {summary.Items?.Count}");
 
@@ -61,47 +65,75 @@ namespace Chapeau.Controllers
         }
 
 
+       
         [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
         {
-            Console.WriteLine("Payment Info:");
-            Console.WriteLine($"TableID: {payment.TableID}");
-            Console.WriteLine($"BillID: {payment.BillID}");
-            Console.WriteLine($"TotalAmount: {payment.TotalAmount}");
-            Console.WriteLine($"VATLow: {payment.VATLow}");
-            Console.WriteLine($"VATHigh: {payment.VATHigh}");
-            Console.WriteLine($"TipAmount: {payment.TipAmount}");
-            Console.WriteLine($"PaymentDatetime: {payment.PaymentDatetime}");
+            var order = _ordersService.GetOrderSummary(payment.TableID);
 
-            // Simulated order (this might eventually come from a real source)
-            var order = new OrderSummary
+            if (order == null || order.Items == null || !order.Items.Any())
             {
-                TableID = payment.BillID, // Simulate mapping BillID as TableID (you might want to clarify this logic)
-                Items = new List<OrderItemSummary>
-                {
-                    new OrderItemSummary { ItemName = "Pasta", Quantity = 2, UnitPrice = 10m, VATRate = 0.09m },
-                    new OrderItemSummary { ItemName = "Salmon", Quantity = 1, UnitPrice = 20m, VATRate = 0.21m }
-                }
-            };
+                TempData["Message"] = "❌ No active order found.";
+                return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
+            }
 
-            // Update payment info
-            payment.TableID = order.TableID;
+            // Use order data to calculate actual VATs
             payment.VATLow = order.LowVAT;
             payment.VATHigh = order.HighVAT;
             payment.PaymentDatetime = DateTime.Now;
 
-
+            // Store payment and update related order
             bool success = _paymentService.FinishPayment(payment);
-            Console.WriteLine($"Payment processed: {success}");
 
-            // Log the result of the repository method
-            Console.WriteLine($"FinishPayment result: {success}");
 
+            TempData["OrderFinished"] = success;
             TempData["Message"] = success
-                ? "✅ Payment processed successfully."
+                ? "✅ Payment completed and table marked as free."
                 : "❌ Payment failed.";
 
             return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
         }
+
+        // public IActionResult FinishPayment(PaymentInfo payment)
+        // {
+        //     Console.WriteLine("Payment Info:");
+        //     Console.WriteLine($"TableID: {payment.TableID}");
+        //     Console.WriteLine($"BillID: {payment.BillID}");
+        //     Console.WriteLine($"TotalAmount: {payment.TotalAmount}");
+        //     Console.WriteLine($"VATLow: {payment.VATLow}");
+        // Console.WriteLine($"VATHigh: {payment.VATHigh}");
+        // Console.WriteLine($"TipAmount: {payment.TipAmount}");
+        // Console.WriteLine($"PaymentDatetime: {payment.PaymentDatetime}");
+
+        // // Simulated order (this might eventually come from a real source)
+        // var order = new OrderSummary
+        // {
+        //     TableID = payment.BillID, // Simulate mapping BillID as TableID (you might want to clarify this logic)
+        //     Items = new List<OrderItemSummary>
+        //     {
+        //         new OrderItemSummary { ItemName = "Pasta", Quantity = 2, UnitPrice = 10m, VATRate = 0.09m },
+        //         new OrderItemSummary { ItemName = "Salmon", Quantity = 1, UnitPrice = 20m, VATRate = 0.21m }
+        //     }
+        // };
+
+        // // Update payment info
+        // payment.TableID = order.TableID;
+        // payment.VATLow = order.LowVAT;
+        // payment.VATHigh = order.HighVAT;
+        //     payment.PaymentDatetime = DateTime.Now;
+
+
+        //     bool success = _paymentService.FinishPayment(payment);
+        //     Console.WriteLine($"Payment processed: {success}");
+
+        //     // Log the result of the repository method
+        //     Console.WriteLine($"FinishPayment result: {success}");
+
+        //     TempData["Message"] = success
+        //         ? "✅ Payment processed successfully."
+        //         : "❌ Payment failed.";
+
+        //     return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
+        // }
     }
 }

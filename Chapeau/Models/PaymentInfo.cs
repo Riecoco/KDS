@@ -9,7 +9,7 @@ namespace Chapeau.Models
     {
         public int BillID { get; set; }
         public decimal? TipAmount { get; set; }
-        public string PaymentMethod { get; set; }
+        public PaymentMethod PaymentMethod { get; set; } // Enum
         public DateTime PaymentDatetime { get; set; } = DateTime.Now;
 
         public decimal TotalAmount { get; set; }
@@ -17,17 +17,23 @@ namespace Chapeau.Models
         public decimal VATHigh { get; set; }
         public string? Feedback { get; set; }
         public int TableID { get; set; }
-        
-//creates an instance of PaymentInfo during form submission (model binding)
+
+        //creates an instance of PaymentInfo during form submission (model binding)
         public PaymentInfo() { }
 
-        public PaymentInfo(int billID, decimal? tipAmount, string paymentMethod, DateTime paymentDatetime, decimal totalAmount, decimal vatLow, decimal vatHigh, string feedback)
+        public PaymentInfo(
+           int tableID,
+           decimal totalAmount,
+           decimal? tipAmount,
+           DateTime paymentDatetime,
+           decimal vatLow,
+           decimal vatHigh,
+           string? feedback)
         {
-            BillID = billID;
-            TipAmount = tipAmount;
-            PaymentMethod = paymentMethod;
-            PaymentDatetime = paymentDatetime;
+            TableID = tableID;
             TotalAmount = totalAmount;
+            TipAmount = tipAmount;
+            PaymentDatetime = paymentDatetime;
             VATLow = vatLow;
             VATHigh = vatHigh;
             Feedback = feedback;
@@ -35,4 +41,3 @@ namespace Chapeau.Models
     }
 }
 
-    

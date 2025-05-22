@@ -1,5 +1,7 @@
 ﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Repositories;
 using Chapeau.Repositories.OrdersRepos;
+using Chapeau.ViewModels;
 
 namespace Chapeau.Services.OrdersServices
 {
@@ -24,6 +26,10 @@ namespace Chapeau.Services.OrdersServices
         public List<Orders> GetCompleted(string role)
         {
             return _ordersRepo.GetOrdersByStatusAndRole(OrderStatus.Completed, role);
+        }
+        public OrderSummary GetOrderSummary(int tableId)
+        {
+            return _ordersRepo.GetOrderSummary(tableId);
         }
 
     }

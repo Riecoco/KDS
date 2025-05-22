@@ -1,16 +1,11 @@
 ﻿using Chapeau.Models.OrdersModels;
 using Microsoft.Data.SqlClient;
-namespace Chapeau.Repositories.OrdersRepos;
-
 using Chapeau.ViewModels;
 
-public class OrdersRepo : IOrdersRepo
+namespace Chapeau.Repositories.OrdersRepos
 {
-    private readonly string? _connectionString;
-
-    public OrdersRepo(IConfiguration configuration)
+    public class OrdersRepo : IOrdersRepo
     {
-<<<<<<< Updated upstream
         private readonly string? _connectionString;
 
         public OrdersRepo(IConfiguration configuration)
@@ -26,7 +21,7 @@ public class OrdersRepo : IOrdersRepo
             OrderStatus status;
             Enum.TryParse(reader["OrderStatus"].ToString(), out status);
             DateTime orderedAt = (DateTime)reader["OrderedAt"];
-            string? feedback = (string)reader["Feedback"];
+            string? feedback = reader["Feedback"] as string;
 
             return new Orders(orderID, tableID, status, orderedAt, feedback);
         }
@@ -38,7 +33,7 @@ public class OrdersRepo : IOrdersRepo
             {
                 string query = "SELECT OrderID, TableID, OrderStatus, OrderedAt, Feedback FROM ORDERS ORDER BY OrderedAt DESC";
                 SqlCommand command = new SqlCommand(query, connection);
-                command.Connection.Open();
+                connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
 
                 while (reader.Read())
@@ -51,7 +46,7 @@ public class OrdersRepo : IOrdersRepo
         }
 
         //orders that have lunch or dinner items should not be shown
-        string GetBaseQuery()
+        private string GetBaseQuery()
         {
             return @"SELECT DISTINCT O.OrderID, O.TableID, O.OrderStatus, O.OrderedAt, O.Feedback 
              FROM ORDERS AS O 
@@ -60,8 +55,8 @@ public class OrdersRepo : IOrdersRepo
              JOIN MENU_CARD_ITEM AS MCI ON M.ItemID = MCI.ItemID ";
         }
 
-        //mordern version of a switch-case block, maps the role to the condition. last line means everything else returns null.
-        string? GetCardFilterForRole(string role)
+        //modern version of a switch-case block, maps the role to the condition. last line means everything else returns null.
+        private string? GetCardFilterForRole(string role)
         {
             return role switch
             {
@@ -71,7 +66,7 @@ public class OrdersRepo : IOrdersRepo
             };
         }
 
-        string QueryByRoleAndStatus(string role)
+        private string QueryByRoleAndStatus(string role)
         {
             string baseQuery = GetBaseQuery();
             string? cardFilter = GetCardFilterForRole(role);
@@ -82,14 +77,18 @@ public class OrdersRepo : IOrdersRepo
             return baseQuery + cardFilter + orderClause;
         }
 
-        public List<Orders>GetOrdersByStatusAndRole(OrderStatus orderStatus, string role)
+        public List<Orders> GetOrdersByStatusAndRole(OrderStatus orderStatus, string role)
         {
             List<Orders> orders = new List<Orders>();
+            string query = QueryByRoleAndStatus(role);
+            if (string.IsNullOrEmpty(query))
+                return orders;
+
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                SqlCommand command = new SqlCommand(QueryByRoleAndStatus(role), connection);
+                SqlCommand command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@OrderStatus", orderStatus.ToString()); //convert enum to string
-                command.Connection.Open();
+                connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
 
                 while (reader.Read())
@@ -100,70 +99,35 @@ public class OrdersRepo : IOrdersRepo
             }
             return orders;
         }
-=======
-        //get (database) connectionstring from appsettings
-        _connectionString = configuration.GetConnectionString("Chapeau");
->>>>>>> Stashed changes
-    }
 
-    private Orders ReadOrders(SqlDataReader reader)
-    {
-        int orderID = (int)reader["OrderID"];
-        int tableID = (int)reader["TableID"];
-        OrderStatus status = (OrderStatus)reader["OrderStatus"];
-        DateTime orderedAt = (DateTime)reader["OrderedAt"];
-        string? feedback = (string)reader["Feedback"];
-
-        return new Orders(orderID, tableID, status, orderedAt, feedback);
-    }
-
-    public List<Orders> GetAll()
-    {
-        List<Orders> orders = new List<Orders>();
-        using (SqlConnection connection = new SqlConnection(_connectionString))
+        public List<Orders> GetOrdersByStatus(OrderStatus orderStatus)
         {
-            string query = "SELECT OrderID, TableID, OrderStatus, OrderedAt, Feedback FROM ORDERS ORDER BY OrderedAt DESC";
-            SqlCommand command = new SqlCommand(query, connection);
-            command.Connection.Open();
-            SqlDataReader reader = command.ExecuteReader();
-
-            while (reader.Read())
+            List<Orders> orders = new List<Orders>();
+            using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                Orders order = ReadOrders(reader);
-                orders.Add(order);
+                string query = $"SELECT OrderID, TableID, OrderStatus, OrderedAt, Feedback FROM ORDERS WHERE OrderStatus = @OrderStatus ORDER BY OrderedAt DESC";
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@OrderStatus", orderStatus.ToString());
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    Orders order = ReadOrders(reader);
+                    orders.Add(order);
+                }
             }
+            return orders;
         }
-        return orders;
-    }
 
-    public List<Orders> GetOrdersByStatus(OrderStatus orderStatus)
-    {
-        List<Orders> orders = new List<Orders>();
-        using (SqlConnection connection = new SqlConnection(_connectionString))
+        //Hanieh Method
+        public OrderSummary GetOrderSummary(int tableId)
         {
-            string query = $"SELECT OrderID, TableID, OrderStatus, OrderedAt, Feedback FROM ORDERS WHERE OrderStatus = @OrderStatus ORDER BY OrderedAt DESC"; //@parameter
-            SqlCommand command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@OrderStatus", orderStatus);
-            command.Connection.Open();
-            SqlDataReader reader = command.ExecuteReader();
+            var items = new List<OrderItemSummary>();
 
-            while (reader.Read())
+            using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                Orders order = ReadOrders(reader);
-                orders.Add(order);
-            }
-        }
-        return orders;
-    }
-
-    //Hanieh Method
-    public OrderSummary GetOrderSummary(int tableId)
-    {
-        var items = new List<OrderItemSummary>();
-
-        using (SqlConnection connection = new SqlConnection(_connectionString))
-        {
-            string query = @"
+                string query = @"
                     SELECT 
                         mi.Name,
                         oi.Quantity,
@@ -181,29 +145,29 @@ public class OrdersRepo : IOrdersRepo
                         ORDER BY OrderedAt DESC
                     );";
 
-            using SqlCommand command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@TableID", tableId);
+                using SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@TableID", tableId);
 
-            connection.Open();
-            using SqlDataReader reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                items.Add(new OrderItemSummary
+                connection.Open();
+                using SqlDataReader reader = command.ExecuteReader();
+                while (reader.Read())
                 {
-                    ItemName = reader.GetString(0),
-                    Quantity = reader.GetInt32(1),
-                    UnitPrice = reader.GetDecimal(2),
-                    VATRate = reader.GetDecimal(3)
-                });
+                    items.Add(new OrderItemSummary
+                    {
+                        ItemName = reader.GetString(0),
+                        Quantity = reader.GetInt32(1),
+                        UnitPrice = reader.GetDecimal(2),
+                        VATRate = reader.GetDecimal(3)
+                    });
+                }
             }
+
+            return new OrderSummary
+            {
+                TableID = tableId,
+                Items = items
+            };
         }
-
-        return new OrderSummary
-        {
-            TableID = tableId,
-            Items = items
-        };
     }
-
 }
 

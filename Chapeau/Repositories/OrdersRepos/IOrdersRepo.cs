@@ -1,19 +1,13 @@
 ﻿using Chapeau.Models.OrdersModels;
 namespace Chapeau.Repositories.OrdersRepos;
+
 using Chapeau.ViewModels;
 
-    public interface IOrdersRepo
-<<<<<<< Updated upstream
-    {
-        List<Orders> GetAll();
-        List<Orders> GetOrdersByStatusAndRole(OrderStatus orderStatus, string role);
-    }
-=======
+public interface IOrdersRepo
 {
     List<Orders> GetAll();
-    List<Orders> GetOrdersByStatus(OrderStatus orderStatus);
+    List<Orders> GetOrdersByStatusAndRole(OrderStatus orderStatus, string role);
     OrderSummary GetOrderSummary(int tableId);
 
->>>>>>> Stashed changes
 }
 

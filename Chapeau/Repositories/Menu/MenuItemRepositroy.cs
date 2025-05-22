@@ -13,7 +13,7 @@ namespace Chapeau.Repositories
 
         public MenuItemRepositroy(IConfiguration configuration)
         {
-            _connectionString = configuration.GetConnectionString("Chapeau");
+            _connectionString = configuration.GetConnectionString("g3project");
         }
 
         public MenuItemModel ReadMenuItem(SqlDataReader reader)
@@ -21,7 +21,7 @@ namespace Chapeau.Repositories
             int ItemID = (int)reader["ItemID"];
             string Name = (string)reader["Name"];
             int Stock = (int)reader["Stock"];
-            Category Category = Enum.Parse<Category>(reader["Category"].ToString().Replace("/", "_or_"));
+            Category Category = Enum.Parse<Category>(reader["Category"].ToString());
             int ServingType = (int)reader["ServingType"];
             decimal Price = (decimal)reader["Price"];
             int IsAlcoholic = (int)reader["IsAlcoholic"];

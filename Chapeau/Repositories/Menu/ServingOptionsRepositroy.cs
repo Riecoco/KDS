@@ -1,7 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using Chapeau.Models;
 
-namespace Chapeau.Repositories
+namespace Chapeau.Repositories.Menu
 {
     public class ServingOptionsRepository : IServingOptions
     {
@@ -9,7 +9,7 @@ namespace Chapeau.Repositories
 
         public ServingOptionsRepository(IConfiguration configuration)
         {
-            _connectionString = configuration.GetConnectionString("Chapeau");
+            _connectionString = configuration.GetConnectionString("g3project");
         }
 
         public ServingOptionsModel? ReadServingOption(SqlDataReader reader)

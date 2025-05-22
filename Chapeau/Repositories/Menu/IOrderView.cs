@@ -15,6 +15,6 @@ namespace Chapeau.Repositories
         void Add(OrderViewModel orderView);
         void Update(OrderViewModel orderView);
 
-        OrderViewModel? ReadOrderVire(SqlDataReader reader);
+        OrderViewModel? ReadOrderView(SqlDataReader reader);
     }
 }

@@ -27,6 +27,27 @@ namespace Chapeau.Services.OrdersServices
         {
             return _ordersRepo.GetOrdersByStatusAndRole(true, role);
         }
+
+        //Micaela's methods
+        public Orders? GetByID(int tableId)
+        {
+            return _ordersRepo.GetByID(tableId);
+        }
+
+        public void Add(Orders order)
+        {
+            _ordersRepo.Add(order);
+        }
+        public void Update(Orders order)
+        {
+            _ordersRepo.Update(order);
+        }
+        public void Delete(Orders order)
+        {
+            _ordersRepo.Delete(order);
+        }
+
+        //Hanieh's methods
         public OrderSummary GetOrderSummary(int tableId)
         {
             return _ordersRepo.GetOrderSummary(tableId);

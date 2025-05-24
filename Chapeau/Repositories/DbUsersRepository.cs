@@ -127,23 +127,5 @@ namespace Chapeau.Repositories
                 }
             }
         }
-
-        public string? GetRoleById(int staffId)
-        {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                string query = "SELECT Role FROM STAFF WHERE StaffID = @StaffId";
-                SqlCommand command = new SqlCommand(query, conn);
-                command.Parameters.AddWithValue("@StaffId", staffId);
-                command.Connection.Open();
-                SqlDataReader reader = command.ExecuteReader();
-
-                if (reader.Read())
-                {
-                    return (string)reader["Role"];
-                }
-                else return null;
-            }
-        }
     }
 }

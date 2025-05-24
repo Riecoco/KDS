@@ -19,7 +19,7 @@ namespace Chapeau.Repositories
             string FeedBack = (string)reader["Feedback"];
             DateTime OrderAt = (DateTime)reader["OrderedAt"];
             bool isCompleted = (bool)reader["IsCompleted"];
-            //OrderedStatus Orderstatus = Enum.Parse<OrderedStatus>(reader["OrderStatus"].ToString());
+            //OrderedStatus Orderstatus = Enum.Parse<OrderedStatus>(reader["IsCompleted"].ToString());
 
             //return new Orders(OrderID, TableId, FeedBack, OrderAt, Orderstatus );
             return new Orders(OrderID, TableId, isCompleted, OrderAt, FeedBack);
@@ -52,7 +52,7 @@ namespace Chapeau.Repositories
         {
             using (SqlConnection conn = new(_connectionString))
             {
-                string query = "SELECT * FROM [Order] WHERE TableID = @TableID AND OrderStatus = 'Uncomplete'";
+                string query = "SELECT * FROM [Order] WHERE TableID = @TableID AND IsCompleted = 'Uncomplete'";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@TableID", tableId);
                 conn.Open();
@@ -73,13 +73,13 @@ namespace Chapeau.Repositories
         {
             using (SqlConnection conn = new(_connectionString))
             {
-                string query = @"INSERT INTO [Order] (TableID, Feedback, OrderedAt, OrderStatus)
-                                 VALUES (@TableID, @Feedback, @OrderedAt, @OrderStatus)";
+                string query = @"INSERT INTO [Order] (TableID, Feedback, OrderedAt, IsCompleted)
+                                 VALUES (@TableID, @Feedback, @OrderedAt, @IsCompleted)";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@TableID", order.TableID);
                 cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
                 cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                //cmd.Parameters.AddWithValue("@OrderStatus", order.OrderSatus.ToString());
+                //cmd.Parameters.AddWithValue("@IsCompleted", order.OrderSatus.ToString());
                 cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
 
                 conn.Open();
@@ -92,13 +92,13 @@ namespace Chapeau.Repositories
             using (SqlConnection conn = new(_connectionString))
             {
                 string query = @"UPDATE [Order] 
-                                 SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, OrderStatus = @status 
+                                 SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, IsCompleted = @status 
                                  WHERE OrderID = @OrderID";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@TableID", order.TableID);
                 cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
                 cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                //cmd.Parameters.AddWithValue("@OrderStatus", order.OrderSatus.ToString());
+                //cmd.Parameters.AddWithValue("@IsCompleted", order.OrderSatus.ToString());
                 cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
                 cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
 

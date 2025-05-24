@@ -100,26 +100,6 @@ namespace Chapeau.Repositories.OrdersRepos
             return orders;
         }
 
-        public List<Orders> GetOrdersByStatus(OrderStatus orderStatus)
-        {
-            List<Orders> orders = new List<Orders>();
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                string query = $"SELECT OrderID, TableID, OrderStatus, OrderedAt, Feedback FROM ORDERS WHERE OrderStatus = @OrderStatus ORDER BY OrderedAt DESC";
-                SqlCommand command = new SqlCommand(query, connection);
-                command.Parameters.AddWithValue("@OrderStatus", orderStatus.ToString());
-                connection.Open();
-                SqlDataReader reader = command.ExecuteReader();
-
-                while (reader.Read())
-                {
-                    Orders order = ReadOrders(reader);
-                    orders.Add(order);
-                }
-            }
-            return orders;
-        }
-
         //Hanieh Method
         public OrderSummary GetOrderSummary(int tableId)
         {

@@ -9,8 +9,5 @@ namespace Chapeau.Repositories
         User? GetByLoginCredentials(string staffId, string password);
         public void UpdatePassword(int staffid, string newPassword);
         void UpdatePasswords();
-
-        //added by Nana Yaa, uses the logged in user's id to lookup the person's corresponding role in the database
-        string? GetRoleById(int staffId);
     }
 }

@@ -7,6 +7,14 @@ namespace Chapeau.Services.OrdersServices
         List<Orders> GetAll();
         List<Orders> GetRunning(string role);
         List<Orders> GetCompleted(string role);
+
+        //Micaela's methods
+        Orders? GetByID(int tableId);
+        void Add(Orders order);
+        void Update(Orders order);
+        void Delete(Orders order);
+
+        //Hanieh's methods
         OrderSummary GetOrderSummary(int tableId);
     }
 }

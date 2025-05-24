@@ -25,6 +25,7 @@ namespace Chapeau.Repositories.OrdersRepos
             return new Orders(orderID, tableID, isCompleted, orderedAt, feedback);
         }
 
+        //Nana Yaa's Methods
         public List<Orders> GetAll()
         {
             List<Orders> orders = new List<Orders>();
@@ -146,6 +147,78 @@ namespace Chapeau.Repositories.OrdersRepos
                 TableID = tableId,
                 Items = items
             };
+        }
+
+        //Micaela's methods
+        public Orders? GetByID(int tableId)
+        {
+            using (SqlConnection conn = new(_connectionString))
+            {
+                string query = "SELECT * FROM [Order] WHERE TableID = @TableID AND OrderStatus = 'Uncomplete'";
+                SqlCommand cmd = new(query, conn);
+                cmd.Parameters.AddWithValue("@TableID", tableId);
+                conn.Open();
+
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        return ReadOrders(reader);
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        public void Add(Orders order)
+        {
+            using (SqlConnection conn = new(_connectionString))
+            {
+                string query = @"INSERT INTO [Order] (TableID, Feedback, OrderedAt, OrderStatus)
+                                 VALUES (@TableID, @Feedback, @OrderedAt, @OrderStatus)";
+                SqlCommand cmd = new(query, conn);
+                cmd.Parameters.AddWithValue("@TableID", order.TableID);
+                cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
+                cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
+                //cmd.Parameters.AddWithValue("@OrderStatus", order.OrderSatus.ToString());
+                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
+
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public void Update(Orders order)
+        {
+            using (SqlConnection conn = new(_connectionString))
+            {
+                string query = @"UPDATE [Order] 
+                                 SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, OrderStatus = @status 
+                                 WHERE OrderID = @OrderID";
+                SqlCommand cmd = new(query, conn);
+                cmd.Parameters.AddWithValue("@TableID", order.TableID);
+                cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
+                cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
+                //cmd.Parameters.AddWithValue("@OrderStatus", order.OrderSatus.ToString());
+                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
+                cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
+
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public void Delete(Orders order)
+        {
+            using (SqlConnection conn = new(_connectionString))
+            {
+                string query = "DELETE FROM [Order] WHERE OrderID = @orderID";
+                SqlCommand cmd = new(query, conn);
+                cmd.Parameters.AddWithValue("@orderID", order.OrderID);
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
         }
     }
 }

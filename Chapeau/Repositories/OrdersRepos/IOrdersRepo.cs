@@ -5,8 +5,17 @@ using Chapeau.ViewModels;
 
 public interface IOrdersRepo
 {
+    //Nana Yaa's methods
     List<Orders> GetAll();
     List<Orders> GetOrdersByStatusAndRole(bool IsCompleted, string role);
+
+    //Micaela's methods
+    Orders? GetByID(int tableId);
+    void Add(Orders order);
+    void Update(Orders order);
+    void Delete(Orders order);
+
+    //Hanieh's methods
     OrderSummary GetOrderSummary(int tableId);
 
 }

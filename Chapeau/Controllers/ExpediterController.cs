@@ -38,8 +38,8 @@ namespace Chapeau.Controllers
             // Mock running orders for demonstration purposes
             //List<Orders> runningOrders = new List<Orders>()
             //{
-            //    new Orders(1, 1, OrderStatus.Uncompleted, new DateTime(2025, 5, 15, 23, 4, 20), "I want curry"),
-            //    new Orders(2, 3, OrderStatus.Uncompleted, new DateTime(2025, 5, 15, 23, 17, 20), "I want curry")
+            //    new Orders(1, 1, IsCompleted.Uncompleted, new DateTime(2025, 5, 15, 23, 4, 20), "I want curry"),
+            //    new Orders(2, 3, IsCompleted.Uncompleted, new DateTime(2025, 5, 15, 23, 17, 20), "I want curry")
             //};
 
             List<Orders> runningOrders = _ordersService.GetRunning(loggedInUser.Role);

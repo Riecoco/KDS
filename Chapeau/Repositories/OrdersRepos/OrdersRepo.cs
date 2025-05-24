@@ -18,12 +18,11 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             int orderID = (int)reader["OrderID"];
             int tableID = (int)reader["TableID"];
-            OrderStatus status;
-            Enum.TryParse(reader["OrderStatus"].ToString(), out status);
+            bool isCompleted = (bool)reader["IsCompleted"];
             DateTime orderedAt = (DateTime)reader["OrderedAt"];
             string? feedback = reader["Feedback"] as string;
 
-            return new Orders(orderID, tableID, status, orderedAt, feedback);
+            return new Orders(orderID, tableID, isCompleted, orderedAt, feedback);
         }
 
         public List<Orders> GetAll()
@@ -31,7 +30,7 @@ namespace Chapeau.Repositories.OrdersRepos
             List<Orders> orders = new List<Orders>();
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                string query = "SELECT OrderID, TableID, OrderStatus, OrderedAt, Feedback FROM ORDERS ORDER BY OrderedAt DESC";
+                string query = "SELECT OrderID, TableID, IsCompleted, OrderedAt, Feedback FROM ORDERS ORDER BY OrderedAt DESC";
                 SqlCommand command = new SqlCommand(query, connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
@@ -48,7 +47,7 @@ namespace Chapeau.Repositories.OrdersRepos
         //orders that have lunch or dinner items should not be shown
         private string GetBaseQuery()
         {
-            return @"SELECT DISTINCT O.OrderID, O.TableID, O.OrderStatus, O.OrderedAt, O.Feedback 
+            return @"SELECT DISTINCT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback 
              FROM ORDERS AS O 
              JOIN ORDERED_ITEM AS OI ON O.OrderID = OI.OrderID
              JOIN MENU_ITEM AS M ON OI.ItemID = M.ItemID
@@ -77,7 +76,7 @@ namespace Chapeau.Repositories.OrdersRepos
             return baseQuery + cardFilter + orderClause;
         }
 
-        public List<Orders> GetOrdersByStatusAndRole(OrderStatus orderStatus, string role)
+        public List<Orders> GetOrdersByStatusAndRole(bool isCompleted, string role)
         {
             List<Orders> orders = new List<Orders>();
             string query = QueryByRoleAndStatus(role);
@@ -87,7 +86,7 @@ namespace Chapeau.Repositories.OrdersRepos
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 SqlCommand command = new SqlCommand(query, connection);
-                command.Parameters.AddWithValue("@OrderStatus", orderStatus.ToString()); //convert enum to string
+                command.Parameters.AddWithValue("@IsCompleted", isCompleted);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
 
@@ -121,7 +120,7 @@ namespace Chapeau.Repositories.OrdersRepos
                     WHERE o.OrderID = (
                         SELECT TOP 1 OrderID
                         FROM ORDERS
-                        WHERE TableID = @TableID AND OrderStatus = 'Uncompleted'
+                        WHERE TableID = @TableID AND IsCompleted = 0
                         ORDER BY OrderedAt DESC
                     );";
 

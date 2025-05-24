@@ -1,5 +1,7 @@
 ﻿using Chapeau.Models.OrdersModels;
 using Microsoft.Data.SqlClient;
+using Chapeau.ViewModels;
+
 namespace Chapeau.Repositories.OrdersRepos
 {
     public class OrdersRepo : IOrdersRepo
@@ -19,7 +21,7 @@ namespace Chapeau.Repositories.OrdersRepos
             OrderStatus status;
             Enum.TryParse(reader["OrderStatus"].ToString(), out status);
             DateTime orderedAt = (DateTime)reader["OrderedAt"];
-            string? feedback = (string)reader["Feedback"];
+            string? feedback = reader["Feedback"] as string;
 
             return new Orders(orderID, tableID, status, orderedAt, feedback);
         }
@@ -31,7 +33,7 @@ namespace Chapeau.Repositories.OrdersRepos
             {
                 string query = "SELECT OrderID, TableID, OrderStatus, OrderedAt, Feedback FROM ORDERS ORDER BY OrderedAt DESC";
                 SqlCommand command = new SqlCommand(query, connection);
-                command.Connection.Open();
+                connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
 
                 while (reader.Read())
@@ -44,7 +46,7 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //orders that have lunch or dinner items should not be shown
-        string GetBaseQuery()
+        private string GetBaseQuery()
         {
             return @"SELECT DISTINCT O.OrderID, O.TableID, O.OrderStatus, O.OrderedAt, O.Feedback 
              FROM ORDERS AS O 
@@ -53,8 +55,8 @@ namespace Chapeau.Repositories.OrdersRepos
              JOIN MENU_CARD_ITEM AS MCI ON M.ItemID = MCI.ItemID ";
         }
 
-        //mordern version of a switch-case block, maps the role to the condition. last line means everything else returns null.
-        string? GetCardFilterForRole(string role)
+        //modern version of a switch-case block, maps the role to the condition. last line means everything else returns null.
+        private string? GetCardFilterForRole(string role)
         {
             return role switch
             {
@@ -64,7 +66,7 @@ namespace Chapeau.Repositories.OrdersRepos
             };
         }
 
-        string QueryByRoleAndStatus(string role)
+        private string QueryByRoleAndStatus(string role)
         {
             string baseQuery = GetBaseQuery();
             string? cardFilter = GetCardFilterForRole(role);
@@ -75,14 +77,18 @@ namespace Chapeau.Repositories.OrdersRepos
             return baseQuery + cardFilter + orderClause;
         }
 
-        public List<Orders>GetOrdersByStatusAndRole(OrderStatus orderStatus, string role)
+        public List<Orders> GetOrdersByStatusAndRole(OrderStatus orderStatus, string role)
         {
             List<Orders> orders = new List<Orders>();
+            string query = QueryByRoleAndStatus(role);
+            if (string.IsNullOrEmpty(query))
+                return orders;
+
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                SqlCommand command = new SqlCommand(QueryByRoleAndStatus(role), connection);
+                SqlCommand command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@OrderStatus", orderStatus.ToString()); //convert enum to string
-                command.Connection.Open();
+                connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
 
                 while (reader.Read())
@@ -93,5 +99,55 @@ namespace Chapeau.Repositories.OrdersRepos
             }
             return orders;
         }
+
+        //Hanieh Method
+        public OrderSummary GetOrderSummary(int tableId)
+        {
+            var items = new List<OrderItemSummary>();
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string query = @"
+                    SELECT 
+                        mi.Name,
+                        oi.Quantity,
+                        mi.Price,
+                        COALESCE(at.VATRate, 0.00) AS VATRate
+                    FROM ORDERS o
+                    JOIN ORDERED_ITEM oi ON o.OrderID = oi.OrderID
+                    JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
+                    LEFT JOIN DRINK_DETAILS dd ON mi.ItemID = dd.MenuItemID
+                    LEFT JOIN ALCOHOL_TAX at ON dd.IsAlcoholic = at.IsAlcoholic
+                    WHERE o.OrderID = (
+                        SELECT TOP 1 OrderID
+                        FROM ORDERS
+                        WHERE TableID = @TableID AND OrderStatus = 'Uncompleted'
+                        ORDER BY OrderedAt DESC
+                    );";
+
+                using SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@TableID", tableId);
+
+                connection.Open();
+                using SqlDataReader reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+                    items.Add(new OrderItemSummary
+                    {
+                        ItemName = reader.GetString(0),
+                        Quantity = reader.GetInt32(1),
+                        UnitPrice = reader.GetDecimal(2),
+                        VATRate = reader.GetDecimal(3)
+                    });
+                }
+            }
+
+            return new OrderSummary
+            {
+                TableID = tableId,
+                Items = items
+            };
+        }
     }
 }
+

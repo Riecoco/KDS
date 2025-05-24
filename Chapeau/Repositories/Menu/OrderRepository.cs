@@ -9,7 +9,7 @@ namespace Chapeau.Repositories
 
         public OrderRepository(IConfiguration configuration)
         {
-            _connectionString = configuration.GetConnectionString("Chapeau");
+            _connectionString = configuration.GetConnectionString("g3project");
         }
 
         public OrderModel ReadOrder(SqlDataReader reader)

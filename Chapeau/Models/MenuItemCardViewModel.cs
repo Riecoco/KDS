@@ -39,21 +39,16 @@
 
         public MenuItemModel CurrentAmount { get; set; }
 
-        
-        public bool IsStock( int stock)
-        {
 
-            if (stock == 10)
-            {
-                throw new Exception("Stock is exactly 10, is low.");
-            }
-            if (CurrentAmount.Stock <= 10)
-            {
-                throw new Exception("Stock is low.");
-            }
-            return true;
+        public bool OutOfStock()
+        {
+            return Stock == 0;
         }
 
-       
+        public bool LowStock()
+        {
+            return Stock > 0 && Stock <= 10;
+        }
+
     }
 }

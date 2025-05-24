@@ -11,29 +11,32 @@ namespace Chapeau.Repositories
 
         public OrderView(IConfiguration configuration)
         {
-            _connectionString = configuration.GetConnectionString("Chapeau");
+            _connectionString = configuration.GetConnectionString("g3project");
         }
 
-        public OrderViewModel? ReadOrderVire(SqlDataReader reader)
+        public OrderViewModel? ReadOrderView(SqlDataReader reader)
         {
-
             int ItemID = (int)reader["ItemID"];
             string Name = (string)reader["Name"];
             int Stock = (int)reader["Stock"];
-            Category Category = Enum.Parse<Category>(reader["Category"].ToString().Replace("/", "_or_"));
+
+            var categoryValue = reader["Category"].ToString()?.Replace("/", "_or_");
+            Category Category = Enum.TryParse(categoryValue, out Category parsedCategory)
+                ? parsedCategory
+                : throw new InvalidOperationException("Invalid category");
+
             Serving_Type ServingType = Enum.Parse<Serving_Type>(reader["ServingType"].ToString());
             decimal Price = (decimal)reader["Price"];
             int TableID = (int)reader["TableID"];
             int TableNr = (int)reader["TableNr"];
+
             Status Status = Enum.Parse<Status>(reader["Status"]?.ToString() ?? throw new InvalidOperationException("Status cannot be null"));
             int OrderID = (int)reader["OrderID"];
             DateTime OrderAt = (DateTime)reader["OrderedAt"];
             int OrderedItemId = (int)reader["OrderedItemID"];
             int Quantity = (int)reader["Quantity"];
 
-
             return new OrderViewModel(ItemID, Name, Stock, Category, ServingType, Price, TableID, TableNr, Status, OrderID, OrderAt, OrderedItemId, Quantity);
-
         }
 
         public List<OrderViewModel> GetAll()
@@ -50,10 +53,9 @@ namespace Chapeau.Repositories
                 {
                     while (reader.Read())
                     {
-                        viewModel.Add(ReadOrderVire(reader));
+                        viewModel.Add(ReadOrderView(reader));
                     }
                 }
-
             }
 
             return viewModel;
@@ -83,8 +85,6 @@ namespace Chapeau.Repositories
                 }
             }
         }
-
-
 
         public void Add(OrderViewModel orderView)
         {
@@ -134,7 +134,6 @@ namespace Chapeau.Repositories
                             insertCmd.ExecuteNonQuery();
                         }
                     }
-                    connection.Close();
                 }
             }
         }
@@ -197,6 +196,4 @@ namespace Chapeau.Repositories
             return total;
         }
     }
-
-    
 }

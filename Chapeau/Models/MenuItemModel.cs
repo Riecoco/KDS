@@ -30,7 +30,7 @@ namespace Chapeau.Models
     public enum Category
     {
         Soft = 0,
-        Coffee_or_Tea =1,
+        Coffee_or_tea =1,
         Spirit= 2,
         Wines = 3,
         Beers = 4,

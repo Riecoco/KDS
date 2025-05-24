@@ -11,7 +11,7 @@ namespace Chapeau.Repositories
 
         public OrderItemRepository(IConfiguration configuration)
         {
-            _connectionString = configuration.GetConnectionString("Chapeau");
+            _connectionString = configuration.GetConnectionString("g3project");
         }
 
         public OrderedItem ReadOrderItem(SqlDataReader reader)

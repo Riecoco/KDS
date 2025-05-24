@@ -5,7 +5,7 @@
         public int OrderID { get; set; }
         public int TableID { get; set; }
         public DateTime OrderedAt { get; set; }
-        public OrderStatus Status { get; }
+        public bool IsCompleted { get; set; }
         public string? Feedback { get; set; }
         public string WaitingTime { get
             {
@@ -14,11 +14,11 @@
             } 
         }
 
-        public Orders(int orderID, int tableID, OrderStatus status, DateTime orderedAt, string? feedback)
+        public Orders(int orderID, int tableID, bool isCompleted, DateTime orderedAt, string? feedback)
         {
             OrderID = orderID;
             TableID = tableID;
-            Status = status;
+            IsCompleted = isCompleted;
             OrderedAt = orderedAt;
             Feedback = feedback;
         }

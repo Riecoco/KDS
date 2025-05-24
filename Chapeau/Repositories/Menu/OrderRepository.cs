@@ -1,4 +1,4 @@
-﻿using Chapeau.Models;
+﻿using Chapeau.Models.OrdersModels;
 using Microsoft.Data.SqlClient;
 
 namespace Chapeau.Repositories
@@ -12,21 +12,23 @@ namespace Chapeau.Repositories
             _connectionString = configuration.GetConnectionString("g3project");
         }
 
-        public OrderModel ReadOrder(SqlDataReader reader)
+        public Orders ReadOrder(SqlDataReader reader)
         {
             int OrderID = (int)reader["OrderID"];
             int TableId = (int)reader["TableID"];
             string FeedBack = (string)reader["Feedback"];
             DateTime OrderAt = (DateTime)reader["OrderedAt"];
-            OrderedStatus Orderstatus = Enum.Parse<OrderedStatus>(reader["OrderStatus"].ToString());
+            bool isCompleted = (bool)reader["IsCompleted"];
+            //OrderedStatus Orderstatus = Enum.Parse<OrderedStatus>(reader["OrderStatus"].ToString());
 
-            return new OrderModel(OrderID, TableId, FeedBack, OrderAt, Orderstatus );
+            //return new Orders(OrderID, TableId, FeedBack, OrderAt, Orderstatus );
+            return new Orders(OrderID, TableId, isCompleted, OrderAt, FeedBack);
         }
 
 
-        public List<OrderModel> GetAll()
+        public List<Orders> GetAll()
         {
-            List<OrderModel> orders = new();
+            List<Orders> orders = new();
 
             using (SqlConnection conn = new(_connectionString))
             {
@@ -46,7 +48,7 @@ namespace Chapeau.Repositories
             return orders;
         }
 
-        public OrderModel? GetByID(int tableId)
+        public Orders? GetByID(int tableId)
         {
             using (SqlConnection conn = new(_connectionString))
             {
@@ -67,7 +69,7 @@ namespace Chapeau.Repositories
             return null;
         }
 
-        public void Add(OrderModel order)
+        public void Add(Orders order)
         {
             using (SqlConnection conn = new(_connectionString))
             {
@@ -77,14 +79,15 @@ namespace Chapeau.Repositories
                 cmd.Parameters.AddWithValue("@TableID", order.TableID);
                 cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
                 cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                cmd.Parameters.AddWithValue("@OrderStatus", order.OrderSatus.ToString());
+                //cmd.Parameters.AddWithValue("@OrderStatus", order.OrderSatus.ToString());
+                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
 
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
         }
 
-        public void Update(OrderModel order)
+        public void Update(Orders order)
         {
             using (SqlConnection conn = new(_connectionString))
             {
@@ -95,7 +98,8 @@ namespace Chapeau.Repositories
                 cmd.Parameters.AddWithValue("@TableID", order.TableID);
                 cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
                 cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                cmd.Parameters.AddWithValue("@OrderStatus", order.OrderSatus.ToString());
+                //cmd.Parameters.AddWithValue("@OrderStatus", order.OrderSatus.ToString());
+                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
                 cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
 
                 conn.Open();
@@ -103,7 +107,7 @@ namespace Chapeau.Repositories
             }
         }
 
-        public void Delete(OrderModel order)
+        public void Delete(Orders order)
         {
             using (SqlConnection conn = new(_connectionString))
             {
@@ -115,10 +119,10 @@ namespace Chapeau.Repositories
             }
         }
 
-        public bool ReadyToserve(OrderedStatus status)
-        {
-            return status == OrderedStatus.Ready;
-        }
+        //public bool ReadyToserve(OrderedStatus status)
+        //{
+        //    return status == OrderedStatus.Ready;
+        //}
     }
 
 

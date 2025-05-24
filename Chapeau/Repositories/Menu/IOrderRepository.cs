@@ -1,20 +1,20 @@
-﻿using Chapeau.Models;
+﻿using Chapeau.Models.OrdersModels;
 using Microsoft.Data.SqlClient;
 
 namespace Chapeau.Repositories
 {
     public interface IOrderRepository
     {
-        List<OrderModel> GetAll();
+        List<Orders> GetAll();
 
-        OrderModel? GetByID(int tableId);
+        Orders? GetByID(int tableId);
 
-        void Add(OrderModel order);
-        void Update(OrderModel order);
-        void Delete(OrderModel order);
+        void Add(Orders order);
+        void Update(Orders order);
+        void Delete(Orders order);
 
-        bool ReadyToserve(OrderedStatus orderedStatus);
+        //bool ReadyToserve(OrderedStatus orderedStatus);
 
-        OrderModel? ReadOrder(SqlDataReader reader);
+        Orders? ReadOrder(SqlDataReader reader);
     }
 }

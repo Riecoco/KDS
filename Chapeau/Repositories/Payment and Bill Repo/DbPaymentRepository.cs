@@ -65,8 +65,8 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
                     // Update ORDER to 'Completed' and set Feedback
                     using (SqlCommand cmd = new SqlCommand(@"
                 UPDATE ORDERS
-                SET OrderStatus = 'Completed', Feedback = @Feedback
-                WHERE TableID = @TableID AND OrderStatus = 'Uncompleted';", conn, transaction))
+                SET IsCompleted = 0, Feedback = @Feedback
+                WHERE TableID = @TableID AND IsCompleted = 0;", conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@TableID", payment.TableID);
                         cmd.Parameters.AddWithValue("@Feedback", payment.Feedback ?? (object)DBNull.Value);

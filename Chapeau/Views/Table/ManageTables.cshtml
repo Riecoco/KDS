@@ -1,4 +1,6 @@
 ﻿@model Chapeau.Models.ManageTablesViewModel
+@using Chapeau.Models
+
 <div class="container mt-4">
     <h2 class="text-center">Tables Overview</h2>
 
@@ -6,28 +8,32 @@
         <table class="table table-striped">
             <thead>
                 <tr>
-                    <th>Table Number</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th class="text-center">Table Number</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Actions</th>
+                    <th class="text-center">Order</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var table in @Model?.AvailableTables)
                 {
                     <tr>
-                        <td>@table.TableNr</td>
-                        <td>@table.Status</td>
-                        <td>
+                        <td class="text-center">@table.TableNr</td>
+                        <td class="text-center">@table.Status</td>
+                        <td class="text-center">
                             <form asp-action="SetStatus" asp-controller="Table" method="post" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />
-                                <input type="hidden" name="status" value="Occupied" />
-                                <button type="submit" class="btn btn-warning">Set Occupied</button>
+                                <input type="hidden" name="status" value="@(table.Status == Status.Occupied ? "Free" : "Occupied")" />
+                                <button type="submit" class="btn @(table.Status == Status.Occupied ? "btn-success" : "btn-warning")">
+                                    @(table.Status == Status.Occupied ? "Set Free" : "Set Occupied")
+                                </button>
                             </form>
-                            <form asp-action="SetStatus" asp-controller="Table" method="post" style="display:inline;">
+                        </td>
+                        <td class="text-center">
+                            <form asp-page="/Order/ViewTableOrder" method="get" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />
-                                <input type="hidden" name="status" value="Free" />
-                                <button type="submit" class="btn btn-success">
-                                    <i class="bi bi-plus-circle"></i> Set Free
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-receipt"></i> See order
                                 </button>
                             </form>
                         </td>

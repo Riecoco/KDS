@@ -13,13 +13,11 @@ namespace Chapeau.Controllers
     {
         private readonly IOrdersService _ordersService;
         private readonly IOrderedItemService _orderedItemService;
-        private readonly IUsersService _usersService;
 
-        public ExpediterController(IOrdersService ordersService, IOrderedItemService orderedItemService, IUsersService usersService)
+        public ExpediterController(IOrdersService ordersService, IOrderedItemService orderedItemService)
         {
             _ordersService = ordersService;
             _orderedItemService = orderedItemService;
-            _usersService = usersService;
         }
         [HttpGet("")]
         public IActionResult Index()
@@ -35,26 +33,16 @@ namespace Chapeau.Controllers
                 return RedirectToAction("Login", "Users");
             }
 
-            string? role = _usersService.GetRoleById(loggedInUser.StaffID);
-
-            // Check if role is null to avoid passing a null argument
-            if (string.IsNullOrEmpty(role))
-            {
-                // Handle the case where the role is not found (e.g., show an error message)
-                //return View("Error", new ErrorViewModel { Message = "User role not found." });
-                throw new Exception("User role not found");
-            }
-
-            List<ViewModels.OrdersViewModels.OrderedItemsDisplayViewModel> items = _orderedItemService.GetItemsByRole(role);
+            List<ViewModels.OrdersViewModels.OrderedItemsDisplayViewModel> items = _orderedItemService.GetItemsByRole(loggedInUser.Role);
 
             // Mock running orders for demonstration purposes
             //List<Orders> runningOrders = new List<Orders>()
             //{
-            //    new Orders(1, 1, OrderStatus.Uncompleted, new DateTime(2025, 5, 15, 23, 4, 20), "I want curry"),
-            //    new Orders(2, 3, OrderStatus.Uncompleted, new DateTime(2025, 5, 15, 23, 17, 20), "I want curry")
+            //    new Orders(1, 1, IsCompleted.Uncompleted, new DateTime(2025, 5, 15, 23, 4, 20), "I want curry"),
+            //    new Orders(2, 3, IsCompleted.Uncompleted, new DateTime(2025, 5, 15, 23, 17, 20), "I want curry")
             //};
 
-            List<Orders> runningOrders = _ordersService.GetRunning(role);
+            List<Orders> runningOrders = _ordersService.GetRunning(loggedInUser.Role);
 
             OrdersNItemsViewModel ordersNItemsViewModel = new OrdersNItemsViewModel(runningOrders, items);
             return View(ordersNItemsViewModel);

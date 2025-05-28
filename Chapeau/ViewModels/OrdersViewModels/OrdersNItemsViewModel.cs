@@ -1,5 +1,4 @@
 ﻿using Chapeau.Models.OrdersModels;
-using Chapeau.Services.OrdersServices;
 namespace Chapeau.ViewModels.OrdersViewModels
 {
     public class OrdersNItemsViewModel

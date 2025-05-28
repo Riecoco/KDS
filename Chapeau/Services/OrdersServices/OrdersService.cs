@@ -20,13 +20,34 @@ namespace Chapeau.Services.OrdersServices
 
         public List<Orders> GetRunning(string role)
         {
-            return _ordersRepo.GetOrdersByStatusAndRole(OrderStatus.Uncompleted, role);
+            return _ordersRepo.GetOrdersByStatusAndRole(false, role);
         }
 
         public List<Orders> GetCompleted(string role)
         {
-            return _ordersRepo.GetOrdersByStatusAndRole(OrderStatus.Completed, role);
+            return _ordersRepo.GetOrdersByStatusAndRole(true, role);
         }
+
+        //Micaela's methods
+        public Orders? GetByID(int tableId)
+        {
+            return _ordersRepo.GetByID(tableId);
+        }
+
+        public void Add(Orders order)
+        {
+            _ordersRepo.Add(order);
+        }
+        public void Update(Orders order)
+        {
+            _ordersRepo.Update(order);
+        }
+        public void Delete(Orders order)
+        {
+            _ordersRepo.Delete(order);
+        }
+
+        //Hanieh's methods
         public OrderSummary GetOrderSummary(int tableId)
         {
             return _ordersRepo.GetOrderSummary(tableId);

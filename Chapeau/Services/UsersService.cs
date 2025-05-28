@@ -48,11 +48,5 @@ namespace Chapeau.Services
                 _usersRepository.UpdatePassword(user.StaffID, hashedPassword);
             }
         }
-
-        public string? GetRoleById(int staffId)
-        {
-            return _usersRepository.GetRoleById(staffId);
-        }
-
     }
 }

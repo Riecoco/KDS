@@ -135,9 +135,7 @@ namespace Chapeau.Repositories.OrdersRepos
                         COALESCE(at.VATRate, 0.00) AS VATRate
                     FROM ORDERS o
                     JOIN ORDERED_ITEM oi ON o.OrderID = oi.OrderID
-                    JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
-                    LEFT JOIN DRINK_DETAILS dd ON mi.ItemID = dd.MenuItemID
-                    LEFT JOIN ALCOHOL_TAX at ON dd.IsAlcoholic = at.IsAlcoholic
+                    JOIN MENU_ITEM mi ON isAlcoholic = mi.IsAlcoholi
                     WHERE o.OrderID = (
                         SELECT TOP 1 OrderID
                         FROM ORDERS

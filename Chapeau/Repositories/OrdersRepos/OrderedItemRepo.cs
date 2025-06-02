@@ -41,7 +41,7 @@ namespace Chapeau.Repositories.OrdersRepos
 
             using(SqlConnection conn = new SqlConnection(_connectionString))
             {
-                string query = "SELECT OrderItemID, OrderID, ItemID, CreatedAt, Quantity FROM ORDERED_ITEM";
+                string query = "SELECT OrderedItemID, OrderID, ItemID, CreatedAt, Quantity FROM ORDERED_ITEM";
                 SqlCommand command = new SqlCommand(query, conn);
                 command.Connection.Open();
                 SqlDataReader reader = command.ExecuteReader();

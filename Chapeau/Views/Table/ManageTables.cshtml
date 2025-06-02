@@ -9,8 +9,9 @@
             <thead>
                 <tr>
                     <th class="text-center">Table Number</th>
-                    <th class="text-center">Status</th>
-                    <th class="text-center">Actions</th>
+                    <th class="text-center">Table Status</th>
+                    <th class="text-center">Order Status</th> 
+                    <th class="text-center">Update Table</th> 
                     <th class="text-center">Order</th>
                 </tr>
             </thead>
@@ -20,6 +21,7 @@
                     <tr>
                         <td class="text-center">@table.TableNr</td>
                         <td class="text-center">@table.Status</td>
+                        <td class="text-center">@table.CurrentOrderStatus</td> 
                         <td class="text-center">
                             <form asp-action="SetStatus" asp-controller="Table" method="post" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />

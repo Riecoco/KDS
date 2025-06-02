@@ -18,7 +18,7 @@
         public int TableID { get; set; }
         public int TableNr { get; set; }
         public Status Status { get; set; }
-
+        public string? CurrentOrderStatus { get; set; } //This will show the current order status for the tableID
         public int CurrentAmountPeople { get; set; }
         public int MaxAmountPeople { get; set; }
 

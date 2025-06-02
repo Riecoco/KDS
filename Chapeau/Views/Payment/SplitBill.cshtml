@@ -1,0 +1,46 @@
+﻿@model Chapeau.ViewModels.SplitPaymentViewModel
+
+<h2>Split Bill</h2>
+
+<form asp-action="SplitBill" method="post">
+    <input type="hidden" asp-for="TableID" />
+    <input type="hidden" asp-for="TotalAmount" />
+    <input type="hidden" asp-for="VATLow" />
+    <input type="hidden" asp-for="VATHigh" />
+
+    <div class="form-group">
+        <label for="NumberOfPeople">Number of People:</label>
+        <input asp-for="NumberOfPeople" type="number" min="1" onchange="this.form.submit()" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="TipAmount">Tip (€):</label>
+        <input asp-for="TipAmount" type="number" step="0.5" class="form-control" />
+    </div>
+
+    <h3>Amount Per Person: @Model.AmountPerPerson €</h3>
+
+    @for (int i = 0; i < Model.NumberOfPeople; i++)
+    {
+        <fieldset>
+            <legend>Person @(i + 1)</legend>
+            <input type="hidden" name="PersonPayments[@i].PersonNumber" value="@i" />
+            <div class="form-group">
+                <label for="PaymentMethod_@i">Payment Method:</label>
+                <select name="PersonPayments[@i].PaymentMethod" id="PaymentMethod_@i" required class="form-control">
+                    <option value="">Select</option>
+                    <option>Cash</option>
+                    <option>Credit Card</option>
+                    <option>Debit Card</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="Feedback_@i">Feedback:</label>
+                <input name="PersonPayments[@i].Feedback" id="Feedback_@i" class="form-control" />
+            </div>
+        </fieldset>
+    }
+
+    <div class="mt-4"></div>
+    <button type="submit" class="btn btn-primary">Confirm Split Payment</button>
+</form>

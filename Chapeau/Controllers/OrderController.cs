@@ -81,6 +81,7 @@ namespace Chapeau.Controllers
             payment.VATLow = order.LowVAT;
             payment.VATHigh = order.HighVAT;
             payment.PaymentDatetime = DateTime.Now;
+            payment.OrderID = order.OrderID;
 
             // Store payment and update related order
             bool success = _paymentService.FinishPayment(payment);

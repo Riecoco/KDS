@@ -112,7 +112,7 @@ else
                     <p>Order Has been finished Correctly!</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                    <button id="closeAndRedirectBtn" type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -124,13 +124,21 @@ else
     }
 
     @section Scripts {
-        <script>
-            $(document).ready(function () {
-                var message = '@TempData["Message"]';
-                if (message.includes("Payment completed")) {
-                    $('#orderSuccessModal').modal('show');
-                }
+       <script>
+        $(document).ready(function () {
+            var message = '@TempData["Message"]';
+
+            if (message.includes("Payment completed")) {
+                $('#orderSuccessModal').modal('show');
+            }
+
+            // Redirect after clicking close on the modal
+            $('#closeAndRedirectBtn').on('click', function () {
+                setTimeout(function () {
+                    window.location.href = '/Table/ManageTables'; // <-- change to your target route
+                }, 300); // delay to allow modal to close smoothly
             });
-        </script>
+        });
+    </script>
     }
 }

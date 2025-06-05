@@ -1,4 +1,4 @@
-﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Models.OrdersModels;
 using Microsoft.Data.SqlClient;
 
 namespace Chapeau.Repositories.OrdersRepos

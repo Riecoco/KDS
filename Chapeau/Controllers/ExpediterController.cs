@@ -1,4 +1,4 @@
-﻿using Chapeau.Repositories.OrdersRepos;
+using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Models.OrdersModels;
 using Chapeau.ViewModels.OrdersViewModels;
 using Chapeau.Services.OrdersServices;
@@ -21,6 +21,7 @@ namespace Chapeau.Controllers
             _orderedItemService = orderedItemService;
             _menuItemService = menuItemService;
         }
+        
         [HttpGet("")]
         public IActionResult Index()
         {
@@ -40,9 +41,6 @@ namespace Chapeau.Controllers
 
             _menuItemService.AddMenuItemstoOrderedItemsByItemId(orderedItems, _menuItemService.GroupMenuItemsById(menuItems));
             _orderedItemService.AddOrderedItemstoOrdersByOrderId(runningOrders, _orderedItemService.GroupOrderedItemsByOrderId(orderedItems));
-
-            return View(runningOrders);
-        }
 
         [HttpPost("ChangePrepStatus")]
         public IActionResult ChangePrepStatus(int orderedItemID, int status)

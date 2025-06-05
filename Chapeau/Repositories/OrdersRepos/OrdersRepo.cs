@@ -182,22 +182,21 @@ namespace Chapeau.Repositories.OrdersRepos
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 string query = @"
-                    SELECT 
-                        mi.Name,
-                        oi.Quantity,
-                        mi.Price,
-                        COALESCE(at.VATRate, 0.00) AS VATRate
-                    FROM ORDERS o
-                    JOIN ORDERED_ITEM oi ON o.OrderID = oi.OrderID
-                    JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
-                    LEFT JOIN DRINK_DETAILS dd ON mi.ItemID = dd.MenuItemID
-                    LEFT JOIN ALCOHOL_TAX at ON dd.IsAlcoholic = at.IsAlcoholic
-                    WHERE o.OrderID = (
-                        SELECT TOP 1 OrderID
-                        FROM ORDERS
-                        WHERE TableID = @TableID AND IsCompleted = 0
-                        ORDER BY OrderedAt DESC
-                    );";
+            SELECT 
+                mi.Name,
+                oi.Quantity,
+                mi.Price,
+                COALESCE(at.VATRate, 0.00) AS VATRate
+            FROM ORDERS o
+            JOIN ORDERED_ITEM oi ON o.OrderID = oi.OrderID
+            JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
+            LEFT JOIN ALCOHOL_TAX at ON mi.IsAlcoholic = at.IsAlcoholic
+            WHERE o.OrderID = (
+                SELECT TOP 1 OrderID
+                FROM ORDERS
+                WHERE TableID = @TableID AND IsCompleted = 0
+                ORDER BY OrderedAt DESC
+            );";
 
                 using SqlCommand command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@TableID", tableId);
@@ -222,6 +221,7 @@ namespace Chapeau.Repositories.OrdersRepos
                 Items = items
             };
         }
+
 
         //Micaela's methods
         public Orders? GetByID(int tableId)

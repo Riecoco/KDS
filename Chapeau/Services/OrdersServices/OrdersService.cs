@@ -13,19 +13,19 @@ namespace Chapeau.Services.OrdersServices
             _ordersRepo = ordersRepo;
         }
 
-        public List<Orders> GetAll()
-        {
-            return _ordersRepo.GetAll();
-        }
-
         public List<Orders> GetRunning(string role)
         {
-            return _ordersRepo.GetOrdersByStatusAndRole(false, role);
+            return _ordersRepo.GetOrdersByStatusAndRole(false, role); // Fixed: Replaced (bool)0 with false
         }
 
         public List<Orders> GetCompleted(string role)
         {
-            return _ordersRepo.GetOrdersByStatusAndRole(true, role);
+            return _ordersRepo.GetOrdersByStatusAndRole(true, role); // Fixed: Replaced 1 with true
+        }
+
+        public void ChangeOrderStatus(Orders order) //only change the status when all the items in the order are set to ready to serve
+        {
+            _ordersRepo.ChangeOrderStatus(order);
         }
 
         //Micaela's methods
@@ -52,6 +52,5 @@ namespace Chapeau.Services.OrdersServices
         {
             return _ordersRepo.GetOrderSummary(tableId);
         }
-
     }
 }

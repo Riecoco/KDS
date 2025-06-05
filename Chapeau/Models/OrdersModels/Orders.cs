@@ -13,6 +13,7 @@
                 return waitingTime.ToString(@"hh\:mm\:ss");//converts timespan to hh:mm:ss format
             } 
         }
+        public List<OrderedItem> OrderedItems { get; set; } = new List<OrderedItem>();
 
         public Orders(int orderID, int tableID, bool isCompleted, DateTime orderedAt, string? feedback)
         {
@@ -22,5 +23,7 @@
             OrderedAt = orderedAt;
             Feedback = feedback;
         }
+
+        public Orders() { }
     }
 }

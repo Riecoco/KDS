@@ -1,4 +1,4 @@
-﻿using Chapeau.Repositories.OrdersRepos;
+using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Models.OrdersModels;
 using Chapeau.ViewModels.OrdersViewModels;
 using Chapeau.Services.OrdersServices;
@@ -13,12 +13,15 @@ namespace Chapeau.Controllers
     {
         private readonly IOrdersService _ordersService;
         private readonly IOrderedItemService _orderedItemService;
+        private readonly IMenuItemService _menuItemService;
 
-        public ExpediterController(IOrdersService ordersService, IOrderedItemService orderedItemService)
+        public ExpediterController(IOrdersService ordersService, IOrderedItemService orderedItemService, IMenuItemService menuItemService)
         {
             _ordersService = ordersService;
             _orderedItemService = orderedItemService;
+            _menuItemService = menuItemService;
         }
+        
         [HttpGet("")]
         public IActionResult Index()
         {
@@ -32,20 +35,45 @@ namespace Chapeau.Controllers
                 // Handle the case where no user is logged in (e.g., redirect to login page)
                 return RedirectToAction("Login", "Users");
             }
-
-            List<ViewModels.OrdersViewModels.OrderedItemsDisplayViewModel> items = _orderedItemService.GetItemsByRole(loggedInUser.Role);
-
-            // Mock running orders for demonstration purposes
-            //List<Orders> runningOrders = new List<Orders>()
-            //{
-            //    new Orders(1, 1, IsCompleted.Uncompleted, new DateTime(2025, 5, 15, 23, 4, 20), "I want curry"),
-            //    new Orders(2, 3, IsCompleted.Uncompleted, new DateTime(2025, 5, 15, 23, 17, 20), "I want curry")
-            //};
-
             List<Orders> runningOrders = _ordersService.GetRunning(loggedInUser.Role);
+            List<Models.OrdersModels.OrderedItem> orderedItems = _orderedItemService.GetItemsByRole(loggedInUser.Role);
+            List<MenuItemModel> menuItems = _menuItemService.GetAll();
 
-            OrdersNItemsViewModel ordersNItemsViewModel = new OrdersNItemsViewModel(runningOrders, items);
-            return View(ordersNItemsViewModel);
+            _menuItemService.AddMenuItemstoOrderedItemsByItemId(orderedItems, _menuItemService.GroupMenuItemsById(menuItems));
+            _orderedItemService.AddOrderedItemstoOrdersByOrderId(runningOrders, _orderedItemService.GroupOrderedItemsByOrderId(orderedItems));
+
+        [HttpPost("ChangePrepStatus")]
+        public IActionResult ChangePrepStatus(int orderedItemID, int status)
+        {
+            try
+            {
+                var item = _orderedItemService.GetById(orderedItemID);
+                if (item != null)
+                {
+                    item.Status = (Models.OrdersModels.PrepStatus)status;
+                    _orderedItemService.ChangePrepStatus(item);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("ChangeOrderStatus")]
+        public IActionResult ChangeOrderStatus(Orders order)
+        {
+            try
+            {
+                _ordersService.ChangeOrderStatus(order);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+            return RedirectToAction("Index");
         }
     }
 }
+

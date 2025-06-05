@@ -13,6 +13,11 @@ namespace Chapeau.Services.OrdersServices
             _ordersRepo = ordersRepo;
         }
 
+        public List<Orders> GetAll()
+        {
+            return _ordersRepo.GetAll();
+        }
+
         public List<Orders> GetRunning(string role)
         {
             return _ordersRepo.GetOrdersByStatusAndRole(false, role); // Fixed: Replaced (bool)0 with false

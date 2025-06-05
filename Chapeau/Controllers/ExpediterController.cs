@@ -21,7 +21,7 @@ namespace Chapeau.Controllers
             _orderedItemService = orderedItemService;
             _menuItemService = menuItemService;
         }
-        
+
         [HttpGet("")]
         public IActionResult Index()
         {
@@ -41,39 +41,42 @@ namespace Chapeau.Controllers
 
             _menuItemService.AddMenuItemstoOrderedItemsByItemId(orderedItems, _menuItemService.GroupMenuItemsById(menuItems));
             _orderedItemService.AddOrderedItemstoOrdersByOrderId(runningOrders, _orderedItemService.GroupOrderedItemsByOrderId(orderedItems));
+            return View(runningOrders);
 
-        [HttpPost("ChangePrepStatus")]
-        public IActionResult ChangePrepStatus(int orderedItemID, int status)
-        {
-            try
-            {
-                var item = _orderedItemService.GetById(orderedItemID);
-                if (item != null)
-                {
-                    item.Status = (Models.OrdersModels.PrepStatus)status;
-                    _orderedItemService.ChangePrepStatus(item);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-            return RedirectToAction("Index");
         }
 
-        [HttpPost("ChangeOrderStatus")]
-        public IActionResult ChangeOrderStatus(Orders order)
-        {
-            try
+            [HttpPost("ChangePrepStatus")]
+            public IActionResult ChangePrepStatus(int orderedItemID, int status)
             {
-                _ordersService.ChangeOrderStatus(order);
+                try
+                {
+                    var item = _orderedItemService.GetById(orderedItemID);
+                    if (item != null)
+                    {
+                        item.Status = (Models.OrdersModels.PrepStatus)status;
+                        _orderedItemService.ChangePrepStatus(item);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex);
+                }
+                return RedirectToAction("Index");
             }
-            catch (Exception ex)
+
+            [HttpPost("ChangeOrderStatus")]
+            public IActionResult ChangeOrderStatus(Orders order)
             {
-                Console.WriteLine(ex);
+                try
+                {
+                    _ordersService.ChangeOrderStatus(order);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex);
+                }
+                return RedirectToAction("Index");
             }
-            return RedirectToAction("Index");
         }
     }
-}
 

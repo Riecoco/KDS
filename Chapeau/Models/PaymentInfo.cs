@@ -17,6 +17,7 @@ namespace Chapeau.Models
         public decimal VATHigh { get; set; }
         public string? Feedback { get; set; }
         public int TableID { get; set; }
+        public int OrderID { get; set; }
 
         //creates an instance of PaymentInfo during form submission (model binding)
         public PaymentInfo() { }
@@ -28,7 +29,9 @@ namespace Chapeau.Models
            DateTime paymentDatetime,
            decimal vatLow,
            decimal vatHigh,
-           string? feedback)
+           string? feedback,
+           int orderID
+           )
         {
             TableID = tableID;
             TotalAmount = totalAmount;
@@ -37,6 +40,7 @@ namespace Chapeau.Models
             VATLow = vatLow;
             VATHigh = vatHigh;
             Feedback = feedback;
+            OrderID = orderID;
         }
     }
 }

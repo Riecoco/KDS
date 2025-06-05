@@ -183,6 +183,7 @@ namespace Chapeau.Repositories.OrdersRepos
             {
                 string query = @"
             SELECT 
+                o.OrderID,
                 mi.Name,
                 oi.Quantity,
                 mi.Price,
@@ -202,25 +203,32 @@ namespace Chapeau.Repositories.OrdersRepos
                 command.Parameters.AddWithValue("@TableID", tableId);
 
                 connection.Open();
+                int? orderId = null; // <--- new variable to capture the OrderID
+
                 using SqlDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
+                    if (orderId == null)
+                        orderId = reader.GetInt32(0); // <--- get OrderID from first column
+
                     items.Add(new OrderItemSummary
                     {
-                        ItemName = reader.GetString(0),
-                        Quantity = reader.GetInt32(1),
-                        UnitPrice = reader.GetDecimal(2),
-                        VATRate = reader.GetDecimal(3)
+                        ItemName = reader.GetString(1),       // shifted by 1
+                        Quantity = reader.GetInt32(2),
+                        UnitPrice = reader.GetDecimal(3),
+                        VATRate = reader.GetDecimal(4)
                     });
                 }
-            }
 
-            return new OrderSummary
-            {
-                TableID = tableId,
-                Items = items
-            };
-        }
+
+                    return new OrderSummary
+                    {
+                        TableID = tableId,
+                        OrderID = orderId ?? 0,
+                        Items = items
+                    };
+                }
+            }
 
 
         //Micaela's methods

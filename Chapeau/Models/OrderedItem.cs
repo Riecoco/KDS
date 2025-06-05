@@ -4,7 +4,7 @@
     {
         public OrderedItem(int orederdItemID, int orderID, int itemID, PrepStatus prepStatus, DateTime cratedAt, int quantity)
         {
-            OrderdItemID = orederdItemID;
+            OrderedItemID = orederdItemID;
             OrderID = orderID;
             ItemID = itemID;
             PrepStatus = prepStatus;
@@ -12,7 +12,7 @@
             Quantity = quantity;
         }
 
-        public int OrderdItemID { get; set; }
+        public int OrderedItemID { get; set; }
         public int OrderID { get; set; }
         public int ItemID { get; set; }
         public PrepStatus PrepStatus { get; set; }

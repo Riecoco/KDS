@@ -136,7 +136,7 @@ namespace Chapeau.Repositories
                 command.Parameters.AddWithValue("@PrepStatus", item.PrepStatus.ToString());
                 command.Parameters.AddWithValue("@CreatedAt", item.CreatedAt);
                 command.Parameters.AddWithValue("@Quantity", item.Quantity);
-                command.Parameters.AddWithValue("@OrderedItemID", item.OrderdItemID);
+                command.Parameters.AddWithValue("@OrderedItemID", item.OrderedItemID);
                 connection.Open();
                 command.ExecuteNonQuery();
             }
@@ -169,7 +169,7 @@ namespace Chapeau.Repositories
             {
                 string query = "DELETE FROM OrderedItem WHERE OrderedItemID = @id";
                 SqlCommand command = new SqlCommand(query, connection);
-                command.Parameters.AddWithValue("@OrderedItemID", item.OrderdItemID);
+                command.Parameters.AddWithValue("@OrderedItemID", item.OrderedItemID);
                 connection.Open();
                 command.ExecuteNonQuery();
             }

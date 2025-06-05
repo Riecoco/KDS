@@ -1,16 +1,14 @@
-﻿using Chapeau.Models.OrdersModels;
+﻿using Chapeau.Models;
+using Chapeau.Models.OrdersModels;
 namespace Chapeau.ViewModels.OrdersViewModels
 {
     public class OrdersNItemsViewModel
     {
-        public OrdersNItemsViewModel(List<Orders>? orders, List<OrderedItemsDisplayViewModel>? orderedItems)
+        public OrdersNItemsViewModel(List<Orders>? orders)
         {
             Orders = orders;
-            OrderedItems = orderedItems;
         }
 
         public List<Orders>? Orders { get; set; }
-        public List<OrderedItemsDisplayViewModel>? OrderedItems { get; set; }
-    
     }
 }

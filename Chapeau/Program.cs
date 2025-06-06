@@ -19,10 +19,13 @@ namespace Chapeau
 
             // 🔽 Leave your classmates' original registrations untouched
             builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
+            builder.Services.AddSingleton<IMenuItemRepository, MenuItemRepositroy>();
+            builder.Services.AddSingleton<IMenuItemService, MenuItemService>();
             builder.Services.AddSingleton<IOrdersRepo, OrdersRepo>();
             builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
             builder.Services.AddSingleton<IOrdersService, OrdersService>();
             builder.Services.AddSingleton<IOrderedItemService, OrderedItemService>();
+            builder.Services.AddSingleton<IOrderManagerService, OrderManagerService>();
 
             // ✅ YOUR CODE — Corrected to Scoped
             builder.Services.AddScoped<IPaymentService, PaymentService>();

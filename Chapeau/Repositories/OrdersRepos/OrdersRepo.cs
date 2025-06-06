@@ -1,5 +1,7 @@
 ﻿using Chapeau.Models.OrdersModels;
 using Microsoft.Data.SqlClient;
+using Chapeau.Repositories;
+using Chapeau.Repositories.OrdersRepos;
 using Chapeau.ViewModels;
 
 namespace Chapeau.Repositories.OrdersRepos
@@ -7,14 +9,24 @@ namespace Chapeau.Repositories.OrdersRepos
     public class OrdersRepo : IOrdersRepo
     {
         private readonly string? _connectionString;
+        private readonly IOrderedItemRepo _orderedItemRepo;
 
-        public OrdersRepo(IConfiguration configuration)
+        public OrdersRepo(IConfiguration configuration, IOrderedItemRepo orderedItemRepo)
         {
             //get (database) connectionstring from appsettings
             _connectionString = configuration.GetConnectionString("g3project");
+            _orderedItemRepo = orderedItemRepo;
         }
 
-        private Orders ReadOrders(SqlDataReader reader)
+        List<Orders> ordersList = new List<Orders>();
+
+        public Orders? GetOrderById(int id)
+        {
+            return ordersList.FirstOrDefault(x => x.OrderID == id);
+        }
+
+        //creating architecture that supports nesting.
+        private Orders ReadOrder(SqlDataReader reader)
         {
             int orderID = (int)reader["OrderID"];
             int tableID = (int)reader["TableID"];
@@ -26,26 +38,8 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //Nana Yaa's Methods
-        public List<Orders> GetAll()
-        {
-            List<Orders> orders = new List<Orders>();
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                string query = "SELECT OrderID, TableID, IsCompleted, OrderedAt, Feedback FROM ORDERS ORDER BY OrderedAt DESC";
-                SqlCommand command = new SqlCommand(query, connection);
-                connection.Open();
-                SqlDataReader reader = command.ExecuteReader();
+        //orders that have lunch or dinner items should not be shown for the bartender
 
-                while (reader.Read())
-                {
-                    Orders order = ReadOrders(reader);
-                    orders.Add(order);
-                }
-            }
-            return orders;
-        }
-
-        //orders that have lunch or dinner items should not be shown
         private string GetBaseQuery()
         {
             return @"SELECT DISTINCT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback 
@@ -70,11 +64,11 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             string baseQuery = GetBaseQuery();
             string? cardFilter = GetCardFilterForRole(role);
-            string orderClause = " ORDER BY OrderedAt DESC;";
+            string endClause = " AND O.IsCompleted = @IsCompleted ORDER BY OrderedAt DESC";
 
             if (cardFilter == null) return string.Empty;
 
-            return baseQuery + cardFilter + orderClause;
+            return baseQuery + cardFilter + endClause;
         }
 
         public List<Orders> GetOrdersByStatusAndRole(bool isCompleted, string role)
@@ -88,17 +82,81 @@ namespace Chapeau.Repositories.OrdersRepos
             {
                 SqlCommand command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@IsCompleted", isCompleted);
+                command.Connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    orders.Add(ReadOrder(reader));
+                }
+            }
+            return orders;
+        }
+
+        public void ChangeOrderStatus(Orders order)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = @"UPDATE ORDERS SET IsCompleted = @IsCompleted WHERE OrderID = @OrderID";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
+                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
+                cmd.Connection.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public List<Orders> GetAll()
+        {
+            List<Orders> orders = new List<Orders>();
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string query = "SELECT OrderID, TableID, IsCompleted, OrderedAt, Feedback FROM ORDERS ORDER BY OrderedAt DESC";
+                SqlCommand command = new SqlCommand(query, connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
 
                 while (reader.Read())
                 {
-                    Orders order = ReadOrders(reader);
+                    Orders order = ReadOrder(reader);
                     orders.Add(order);
                 }
             }
             return orders;
         }
+
+        // What is supposed to happen?
+        // for each order in the model that is displayed on the screen, 
+        // I want to display the ordered items that belong to that order (this means that the orderid in that ordereditem must match the orderid in the order
+        // how can i do that?
+        // 1. get orders from the database. This means all full orders not just their name and price
+        // 2. get a list of ordered items from the database
+        // 3. sift through this list to find items that have orderid = orderid of the order? perhaps make a method GetMatchingItems this will not return first or default but rather just checks if it matches the order id
+        //    maybe something like
+        //    List<OrderedItem> GetMatchingItems(Orders order, List<OrderedItem> items){
+        //      List<OrderedItem> matches = new();
+        //      matches.Add(x => x.OrderID == order.OrderID);
+        //      return matches;
+        //    } 
+        //    void AddItems(Order order, List<OrderedItem> items) {
+        //      order.OrderedItems.AddRange(items);
+        //    }
+        // 4. display the list of orders with their items in the view
+        // alternate solution:
+        // create an sql query that groups all the items in the database by orderid, select all the rows with argument orderid and store them in a list
+        // ai solution:
+        /*
+            // 3. Group items by OrderID first
+                var itemsByOrder = allItems.GroupBy(i => i.OrderID)  // grooups items by order id
+                           .ToDictionary(g => g.Key, g => g.ToList()); // puts the items in a dictionary, the key is the orderid, the value is the list of grouped items
+
+            // 4. Assign items to orders
+                foreach (var order in orders)
+                {
+                    if (itemsByOrder.TryGetValue(order.OrderID, out var items)) //if there is are items that have order.orderid, take those items and assign them to the order's list
+                        order.OrderedItems = items;
+                }
+         */
 
         //Hanieh Method
         public OrderSummary GetOrderSummary(int tableId)
@@ -109,6 +167,7 @@ namespace Chapeau.Repositories.OrdersRepos
             {
                 string query = @"
             SELECT 
+                o.OrderID,
                 mi.Name,
                 oi.Quantity,
                 mi.Price,
@@ -128,25 +187,32 @@ namespace Chapeau.Repositories.OrdersRepos
                 command.Parameters.AddWithValue("@TableID", tableId);
 
                 connection.Open();
+                int? orderId = null; // <--- new variable to capture the OrderID
+
                 using SqlDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
+                    if (orderId == null)
+                        orderId = reader.GetInt32(0); // <--- get OrderID from first column
+
                     items.Add(new OrderItemSummary
                     {
-                        ItemName = reader.GetString(0),
-                        Quantity = reader.GetInt32(1),
-                        UnitPrice = reader.GetDecimal(2),
-                        VATRate = reader.GetDecimal(3)
+                        ItemName = reader.GetString(1),       // shifted by 1
+                        Quantity = reader.GetInt32(2),
+                        UnitPrice = reader.GetDecimal(3),
+                        VATRate = reader.GetDecimal(4)
                     });
                 }
-            }
 
-            return new OrderSummary
-            {
-                TableID = tableId,
-                Items = items
-            };
-        }
+
+                    return new OrderSummary
+                    {
+                        TableID = tableId,
+                        OrderID = orderId ?? 0,
+                        Items = items
+                    };
+                }
+            }
 
 
         //Micaela's methods
@@ -163,7 +229,7 @@ namespace Chapeau.Repositories.OrdersRepos
                 {
                     if (reader.Read())
                     {
-                        return ReadOrders(reader);
+                        return ReadOrder(reader);
                     }
                 }
             }

@@ -14,6 +14,8 @@ namespace Chapeau.Repositories
 
         MenuItemModel? ReadMenuItem(SqlDataReader reader);
 
+        //Nana Yaa's code
+        void InitializeMenuItem(List<Models.OrdersModels.OrderedItem> orderedItems);
 
     }
 }

@@ -1,15 +1,19 @@
-﻿namespace Chapeau.Models.OrdersModels
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace Chapeau.Models.OrdersModels
 {
     public class OrderedItem
     {
-        public int OrderedItemID;
-        public int OrderID;
-        public int ItemID;
-        public PrepStatus Status;
-        public DateTime CreatedAt;
-        public int Quantity;
+        public int OrderedItemID { get; set; }
+        public int OrderID { get; set; }
+        public int ItemID { get; set; }
+        public PrepStatus Status { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public int Quantity { get; set; }
+        public string? Note { get; set; }
+        public Models.MenuItemModel? MenuItem { get; set; }
 
-        public OrderedItem(int orderedItemID, int orderID, int itemID, PrepStatus status, DateTime createdAt, int quantity)
+        public OrderedItem(int orderedItemID, int orderID, int itemID, int quantity, PrepStatus status, DateTime createdAt, string? note)
         {
             OrderedItemID = orderedItemID;
             OrderID = orderID;
@@ -17,6 +21,7 @@
             CreatedAt = createdAt;
             Quantity = quantity;
             Status = status;
+            Note = note;
         }
     }
 }

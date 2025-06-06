@@ -28,6 +28,11 @@ namespace Chapeau.Services.OrdersServices
             return _ordersRepo.GetOrdersByStatusAndRole(true, role);
         }
 
+        public void ChangeOrderStatus(Orders order)
+        {
+            _ordersRepo.ChangeOrderStatus(order);
+        }
+
         //Micaela's methods
         public Orders? GetByID(int tableId)
         {
@@ -52,6 +57,5 @@ namespace Chapeau.Services.OrdersServices
         {
             return _ordersRepo.GetOrderSummary(tableId);
         }
-
     }
 }

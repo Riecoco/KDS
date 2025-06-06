@@ -4,10 +4,10 @@ namespace Chapeau.Models
 {
     public class MenuItemModel
     {
-        public MenuItemModel(string name, int itemID, int stock, Category category, int servingType, decimal price, int isAlcoholic)
+        public MenuItemModel(int itemID, string name, int stock, decimal price, Category category, ServingType servingType, int isAlcoholic)
         {
-            Name = name;
             ItemID = itemID;
+            Name = name;
             Stock = stock;
             Category = category;
             ServingType = servingType;
@@ -19,24 +19,8 @@ namespace Chapeau.Models
         public int ItemID { get; set; }
         public int Stock { get; set; }
         public Category Category { get; set; }
-        public int ServingType { get; set; }
+        public ServingType ServingType { get; set; }
         public decimal Price { get; set; }
         public int IsAlcoholic { get; set; }
-
-
-
-    }
-
-    public enum Category
-    {
-        Soft = 0,
-        Coffee_or_tea =1,
-        Spirit= 2,
-        Wines = 3,
-        Beers = 4,
-        Entremet = 5,
-        Dessert = 6,
-        Main = 7,
-        Starter = 8
     }
 }

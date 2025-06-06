@@ -1,4 +1,5 @@
 ﻿using Chapeau.Models;
+using Chapeau.Models.OrdersModels;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
@@ -18,16 +19,16 @@ namespace Chapeau.Repositories
 
         public MenuItemModel ReadMenuItem(SqlDataReader reader)
         {
-            int ItemID = (int)reader["ItemID"];
-            string Name = (string)reader["Name"];
-            int Stock = (int)reader["Stock"];
-            Category Category = Enum.Parse<Category>(reader["Category"].ToString());
-            int ServingType = (int)reader["ServingType"];
-            decimal Price = (decimal)reader["Price"];
-            int IsAlcoholic = (int)reader["IsAlcoholic"];
+            int itemID = (int)reader["ItemID"];
+            string name = (string)reader["Name"];
+            int stock = (int)reader["Stock"];
+            Category category = Enum.Parse<Category>(reader["Category"].ToString());
+            ServingType servingType = Enum.Parse<ServingType>(reader["ServingType"].ToString());
+            decimal price = (decimal)reader["Price"];
+            int isAlcoholic = (int)reader["IsAlcoholic"];
 
 
-            return new MenuItemModel(Name, ItemID, Stock, Category, ServingType, Price, IsAlcoholic);
+            return new MenuItemModel(itemID, name, stock, price, category, servingType, isAlcoholic);
         }
 
         public List<MenuItemModel> GetAll()
@@ -36,7 +37,7 @@ namespace Chapeau.Repositories
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                string query = "SELECT ItemID, Name,Stock,Category,ServingType,Price,IsAlcoholic  FROM MENU_ITEM ORDER By ItemID";
+                string query = "SELECT ItemID, Name, Stock, Category, ServingType, Price,IsAlcoholic  FROM MENU_ITEM ORDER By ItemID";
                 SqlCommand command = new SqlCommand(query, connection);
 
                 command.Connection.Open();
@@ -57,7 +58,7 @@ namespace Chapeau.Repositories
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                string query = "SELECT ItemID, Stock,Category,ServingType,Price,IsAlcoholic FROM MENU_ITEM WHERE ItemID = @ItemID ";
+                string query = "SELECT ItemID, Name, Stock, Category, ServingType, Price, IsAlcoholic FROM MENU_ITEM WHERE ItemID = @ItemID ";
                 SqlCommand command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@ItemID", ItemID);
 
@@ -70,7 +71,6 @@ namespace Chapeau.Repositories
 
                 }
                 else { return null; }
-
             }
         }
 
@@ -98,11 +98,27 @@ namespace Chapeau.Repositories
             }
             return items;
         }
-
-
-
         public void Add(MenuItemModel menuItem) { }
         public void Update(MenuItemModel menuItem) { }
         public void Delecte(MenuItemModel menuItem) { }
+
+        //Nana Yaa's code
+        public void InitializeMenuItem (List<Models.OrdersModels.OrderedItem> orderedItems)
+        {
+            List<MenuItemModel> menuItems = GetAll();
+
+            //converts list to dictionary where the key is the id and the value is the MenuItemModel object
+            var menuItemDict = menuItems.ToDictionary(mi => mi.ItemID);
+
+            //for each of the ordered items in the list look inside the dictionary to find the corresponding MenuItemModel,
+            //when it finds it it sets the MenuItem property as that object found in the dictionary
+            foreach (var orderItem in orderedItems)
+            {
+                if (menuItemDict.TryGetValue(orderItem.ItemID, out var menuItem))
+                {
+                    orderItem.MenuItem = menuItem;
+                }
+            }
+        }
     }
 }

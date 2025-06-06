@@ -4,6 +4,7 @@ using Chapeau.Services;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using Chapeau.Services.OrdersServices; 
 
 
 
@@ -12,11 +13,15 @@ namespace Chapeau.Controllers
     public class TableController : Controller
     {
         private readonly ITableServices _tableServices;
+        private readonly IOrdersService _ordersService; 
+        private readonly IOrderedItemService _orderedItemService; // Add this
         private const string UnavailableSessionKey = "UnavailableTableIDs";
 
-        public TableController(ITableServices tableServices)
+        public TableController(ITableServices tableServices, IOrdersService ordersService, IOrderedItemService orderedItemService)
         {
             _tableServices = tableServices;
+            _ordersService = ordersService;
+            _orderedItemService = orderedItemService; // Assign
         }
 
         public IActionResult Index()
@@ -28,9 +33,17 @@ namespace Chapeau.Controllers
         public IActionResult ManageTables()
         {
             var allTables = _tableServices.GetAllTables() ?? new List<Tables>();
-
-            // Get unavailable table IDs from session
             var unavailableIds = GetUnavailableTableIdsFromSession();
+
+            // Get all running orders (not completed)
+            var runningOrders = _ordersService.GetAll().Where(o => !o.IsCompleted).ToList();
+
+            // Set CurrentOrderStatus for each table
+            foreach (var table in allTables)
+            {
+                var order = runningOrders.FirstOrDefault(o => o.TableID == table.TableID);
+                table.CurrentOrderStatus = order != null ? "Running Order" : "No Active Order";
+            }
 
             var viewModel = new ManageTablesViewModel
             {
@@ -41,7 +54,6 @@ namespace Chapeau.Controllers
 
             return View(viewModel);
         }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult RemoveTable(int TableID)

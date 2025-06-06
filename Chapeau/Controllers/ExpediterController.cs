@@ -1,10 +1,7 @@
-﻿using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Models.OrdersModels;
-using Chapeau.ViewModels.OrdersViewModels;
 using Chapeau.Services.OrdersServices;
 using Microsoft.AspNetCore.Mvc;
 using Chapeau.Models;
-using Chapeau.Services;
 
 namespace Chapeau.Controllers
 {
@@ -13,12 +10,15 @@ namespace Chapeau.Controllers
     {
         private readonly IOrdersService _ordersService;
         private readonly IOrderedItemService _orderedItemService;
+        private readonly IOrderManagerService _orderManagerService;
 
-        public ExpediterController(IOrdersService ordersService, IOrderedItemService orderedItemService)
+        public ExpediterController(IOrdersService ordersService, IOrderedItemService orderedItemService, IOrderManagerService orderManagerService)
         {
             _ordersService = ordersService;
             _orderedItemService = orderedItemService;
+            _orderManagerService = orderManagerService;
         }
+
         [HttpGet("")]
         public IActionResult Index()
         {
@@ -33,19 +33,44 @@ namespace Chapeau.Controllers
                 return RedirectToAction("Login", "Users");
             }
 
-            List<ViewModels.OrdersViewModels.OrderedItemsDisplayViewModel> items = _orderedItemService.GetItemsByRole(loggedInUser.Role);
+            List<Orders> runningOrders = _orderManagerService.GrabRunningOrders(loggedInUser.Role);
+            
+            return View(runningOrders);
 
-            // Mock running orders for demonstration purposes
-            //List<Orders> runningOrders = new List<Orders>()
-            //{
-            //    new Orders(1, 1, IsCompleted.Uncompleted, new DateTime(2025, 5, 15, 23, 4, 20), "I want curry"),
-            //    new Orders(2, 3, IsCompleted.Uncompleted, new DateTime(2025, 5, 15, 23, 17, 20), "I want curry")
-            //};
+        }
 
-            List<Orders> runningOrders = _ordersService.GetRunning(loggedInUser.Role);
+            [HttpPost("ChangePrepStatus")]
+            public IActionResult ChangePrepStatus(int orderedItemID, int status)
+            {
+                try
+                {
+                    var item = _orderedItemService.GetById(orderedItemID);
+                    if (item != null)
+                    {
+                        item.Status = (Models.OrdersModels.PrepStatus)status;
+                        _orderedItemService.ChangePrepStatus(item);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex);
+                }
+                return RedirectToAction("Index");
+            }
 
-            OrdersNItemsViewModel ordersNItemsViewModel = new OrdersNItemsViewModel(runningOrders, items);
-            return View(ordersNItemsViewModel);
+            [HttpPost("ChangeOrderStatus")]
+            public IActionResult ChangeOrderStatus(Orders order)
+            {
+                try
+                {
+                    _ordersService.ChangeOrderStatus(order);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex);
+                }
+                return RedirectToAction("Index");
+            }
         }
     }
-}
+

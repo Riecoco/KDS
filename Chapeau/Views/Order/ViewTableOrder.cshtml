@@ -104,12 +104,13 @@ else
                     <p>Order Has been finished Correctly!</p>
                 </div>
                 <div class="modal-footer">
-<<<<<<< Updated upstream
+
+
                     <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
-=======
+
                     <button id="closeAndRedirectBtn" type="button" class="btn btn-primary"
                         data-dismiss="modal">Close</button>
->>>>>>> Stashed changes
+
                 </div>
             </div>
         </div>
@@ -119,18 +120,9 @@ else
     {
         <div class="alert alert-info mt-3">@TempData["Message"]</div>
     }
-<<<<<<< Updated upstream
 
-    @section Scripts {
-        <script>
-            $(document).ready(function () {
-                var message = '@TempData["Message"]';
-                if (message.includes("Payment completed")) {
-                    $('#orderSuccessModal').modal('show');
-                }
-=======
-    
    @section Scripts {
+
        <script>
         $(document).ready(function () {
             var message = '@TempData["Message"]';
@@ -144,9 +136,10 @@ else
                 setTimeout(function () {
                     window.location.href = '/Table/ManageTables'; // <-- change to your target route
                 }, 300); // delay to allow modal to close smoothly
->>>>>>> Stashed changes
+
             });
-        </script>
+        });
+    </script>
     }
 }
 

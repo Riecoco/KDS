@@ -1,14 +1,14 @@
 ﻿@model IEnumerable<Chapeau.Models.OrdersModels.Orders>
 @{
     ViewData["Title"] = "Expediter";
-    User? loggedInUser = (User?)ViewData["loggedInUser"]; // make details of the user that is logged in available as a user object
+    User? loggedInUser = (User?)ViewData["loggedInUser"];
 }
 
 <link rel="stylesheet" href="~/css/ExpediterStyles.css" />
 
 @*Fiters + Heading*@
 <div class="d-flex justify-content-between">
-    <h1>@loggedInUser.Role Home</h1>
+    <h1>@loggedInUser?.Role Home</h1>
     <div class="d-flex">
         <button class="btn btn-primary me-2">COMPLETED</button>
         <button class="btn btn-primary me-2">ALL</button>
@@ -39,13 +39,13 @@
                                         <p>@orderedItem.Quantity</p>
                                     </div>
                                     <div class="col">
-                                        <p class="mb-1">@orderedItem.MenuItem.Name</p>
+                                        <p class="mb-1">@orderedItem.MenuItem?.Name</p>
                                         <div class="d-flex justify-content-between mb-1">
                                             <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
                                                 <input type="hidden" name="orderedItemID" value=@orderedItem.OrderedItemID />
                                                 <input type="hidden" name="status" value="0" />
                                                 <button class="btn
-                                                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Ordered ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Ordered ? "btn-primary" : "btn-outline-primary")" type="submit">
                                                     📝
                                                 </button>
                                             </form>
@@ -53,7 +53,7 @@
                                                 <input type="hidden" name="orderedItemID" value=@orderedItem.OrderedItemID />
                                                 <input type="hidden" name="status" value="1" />
                                                 <button class="btn
-                                                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Preparing ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Preparing ? "btn-primary" : "btn-outline-primary")" type="submit">
                                                     👩‍🍳🍳
                                                 </button>
                                             </form>
@@ -61,7 +61,7 @@
                                                 <input type="hidden" name="orderedItemID" value=@orderedItem.OrderedItemID />
                                                 <input type="hidden" name="status" value="2" />
                                                 <button class="btn
-                                                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve ? "btn-primary" : "btn-outline-primary")" type="submit">
                                                     🍽
                                                 </button>
                                             </form>

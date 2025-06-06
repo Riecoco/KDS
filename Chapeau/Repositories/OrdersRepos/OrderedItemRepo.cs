@@ -22,11 +22,11 @@ namespace Chapeau.Repositories.OrdersRepos
                 cmd.Parameters.AddWithValue("@OrderedItemID", id);
                 cmd.Connection.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
-                    if (reader.Read())
-                    {
-                        return ReadOrderedItems(reader);
-                    }
-                
+                if (reader.Read())
+                {
+                    return ReadOrderedItems(reader);
+                }
+
             }
             return null;
         }
@@ -78,7 +78,7 @@ namespace Chapeau.Repositories.OrdersRepos
             return GetBaseQuery() + cardFilter;
         }
 
-        public List<OrderedItem>GetItemsByRole (string role)  
+        public List<OrderedItem> GetItemsByRole(string role)
         {
             List<OrderedItem> items = new List<OrderedItem>();
             using (SqlConnection conn = new SqlConnection(_connectionString))
@@ -97,26 +97,18 @@ namespace Chapeau.Repositories.OrdersRepos
 
         public void ChangePrepStatus(OrderedItem item)
         {
-            using(SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                try
-                {
-                    string query = @"UPDATE ORDERED_ITEM SET PrepStatus = @PrepStatus WHERE OrderedItemID = @OrderedItemID";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@PrepStatus", item.Status.ToString());
-                    cmd.Parameters.AddWithValue("@OrderedItemID", item.OrderedItemID);
-                    cmd.Connection.Open();
-                    cmd.ExecuteNonQuery();
-                }
-                catch(Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
+                string query = @"UPDATE ORDERED_ITEM SET PrepStatus = @PrepStatus WHERE OrderedItemID = @OrderedItemID";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@PrepStatus", item.Status.ToString());
+                cmd.Parameters.AddWithValue("@OrderedItemID", item.OrderedItemID);
+                cmd.Connection.Open();
+                cmd.ExecuteNonQuery();
             }
         }
 
-
-        public Dictionary<int, List<OrderedItem>> GroupOrderedItemsByOrderId(List<OrderedItem>orderedItems)
+        public Dictionary<int, List<OrderedItem>> GroupOrderedItemsByOrderId(List<OrderedItem> orderedItems)
         {
             return orderedItems.GroupBy(i => i.OrderID).ToDictionary(g => g.Key, g => g.ToList());
         }

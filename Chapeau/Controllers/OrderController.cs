@@ -16,7 +16,7 @@ namespace Chapeau.Controllers
             _ordersService = ordersService;
             _paymentService = paymentService;
         }
-   
+
 
         // // Dummy data for testing
         // public IActionResult ViewTableOrder(int tableId)
@@ -65,8 +65,9 @@ namespace Chapeau.Controllers
         }
 
 
-       
-        [HttpPost]
+
+
+         [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
         {
             var order = _ordersService.GetOrderSummary(payment.TableID);

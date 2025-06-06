@@ -18,7 +18,10 @@ namespace Chapeau.ViewModels
 
     public class SplitPersonPayment
     {
+        public int PersonNumber { get; set; }
+        public decimal Amount { get; set; }  
         public PaymentMethod PaymentMethod { get; set; }
         public string? Feedback { get; set; }
     }
+    
 }

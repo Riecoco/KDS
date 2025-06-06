@@ -11,7 +11,7 @@ namespace Chapeau.Models.OrdersModels
         public DateTime CreatedAt { get; set; }
         public int Quantity { get; set; }
         public string? Note { get; set; }
-        public List<Models.MenuItemModel> MenuItems { get; set; } = new();
+        public Models.MenuItemModel? MenuItem { get; set; }
 
         public OrderedItem(int orderedItemID, int orderID, int itemID, int quantity, PrepStatus status, DateTime createdAt, string? note)
         {

@@ -26,7 +26,7 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //creating architecture that supports nesting.
-        private Orders CreateOrder(SqlDataReader reader)
+        private Orders ReadOrder(SqlDataReader reader)
         {
             int orderID = (int)reader["OrderID"];
             int tableID = (int)reader["TableID"];
@@ -37,22 +37,6 @@ namespace Chapeau.Repositories.OrdersRepos
             return new Orders(orderID, tableID, isCompleted, orderedAt, feedback);
         }
 
-        private void AddItemtoList(Orders order, int id)
-        {
-            OrderedItem? item = _orderedItemRepo.GetById(id);
-            if (item != null)
-            {
-                order.OrderedItems.Add(item);
-            }
-        }
-
-        private Orders ReadOrders(SqlDataReader reader)
-        {
-            Orders order = CreateOrder(reader);
-            AddItemtoList(order, order.OrderID);
-            return order;
-        }
-        //get orderbyid
         //Nana Yaa's Methods
         //orders that have lunch or dinner items should not be shown for the bartender
 
@@ -103,7 +87,7 @@ namespace Chapeau.Repositories.OrdersRepos
 
                 while (reader.Read())
                 {
-                    orders.Add(ReadOrders(reader));
+                    orders.Add(ReadOrder(reader));
                 }
             }
             return orders;
@@ -134,7 +118,7 @@ namespace Chapeau.Repositories.OrdersRepos
 
                 while (reader.Read())
                 {
-                    Orders order = ReadOrders(reader);
+                    Orders order = ReadOrder(reader);
                     orders.Add(order);
                 }
             }
@@ -245,7 +229,7 @@ namespace Chapeau.Repositories.OrdersRepos
                 {
                     if (reader.Read())
                     {
-                        return ReadOrders(reader);
+                        return ReadOrder(reader);
                     }
                 }
             }

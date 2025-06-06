@@ -15,8 +15,7 @@ namespace Chapeau.Repositories
         MenuItemModel? ReadMenuItem(SqlDataReader reader);
 
         //Nana Yaa's code
-        Dictionary<int, List<MenuItemModel>> GroupMenuItemsById(List<MenuItemModel> menuItems);
-        void AddMenuItemstoOrderedItemsByItemId(List<Models.OrdersModels.OrderedItem> orderedItems, Dictionary<int, List<MenuItemModel>> menuItems);
+        void InitializeMenuItem(List<Models.OrdersModels.OrderedItem> orderedItems);
 
     }
 }

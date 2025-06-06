@@ -8,7 +8,7 @@
 
 @*Fiters + Heading*@
 <div class="d-flex justify-content-between">
-    <h1>Order Home</h1>
+    <h1>@loggedInUser.Role Home</h1>
     <div class="d-flex">
         <button class="btn btn-primary me-2">COMPLETED</button>
         <button class="btn btn-primary me-2">ALL</button>
@@ -34,52 +34,49 @@
 
                             @foreach (var orderedItem in order.OrderedItems)
                             {
-                                foreach (var menuItem in orderedItem.MenuItems)
-                                {
-                                    <div class="row align-items-start mb-2">
-                                        <div class="col-auto">
-                                            <p>@orderedItem.Quantity</p>
-                                        </div>
-                                        <div class="col">
-                                            <p class="mb-1">@menuItem.Name</p>
-                                            <div class="d-flex justify-content-between mb-1">
-                                                <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
-                                                    <input type="hidden" name="orderedItemID" value=@orderedItem.OrderedItemID />
-                                                    <input type="hidden" name="status" value="0" />
-                                                    <button class="btn
-                                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Ordered ? "btn-primary" : "btn-outline-primary")" type="submit">
-                                                        📝
-                                                    </button>
-                                                </form>
-                                                <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
-                                                    <input type="hidden" name="orderedItemID" value=@orderedItem.OrderedItemID />
-                                                    <input type="hidden" name="status" value="1" />
-                                                    <button class="btn
-                                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Preparing ? "btn-primary" : "btn-outline-primary")" type="submit">
-                                                        👩‍🍳🍳
-                                                    </button>
-                                                </form>
-                                                <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
-                                                    <input type="hidden" name="orderedItemID" value=@orderedItem.OrderedItemID />
-                                                    <input type="hidden" name="status" value="2" />
-                                                    <button class="btn
-                                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve ? "btn-primary" : "btn-outline-primary")" type="submit">
-                                                        🍽
-                                                    </button>
-                                                </form>
-                                            </div>
-                                            <p>Status: @orderedItem.Status</p>
-                                        </div>
+                                <div class="row align-items-start mb-2">
+                                    <div class="col-auto">
+                                        <p>@orderedItem.Quantity</p>
                                     </div>
-                                }
+                                    <div class="col">
+                                        <p class="mb-1">@orderedItem.MenuItem.Name</p>
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
+                                                <input type="hidden" name="orderedItemID" value=@orderedItem.OrderedItemID />
+                                                <input type="hidden" name="status" value="0" />
+                                                <button class="btn
+                                                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Ordered ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                                    📝
+                                                </button>
+                                            </form>
+                                            <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
+                                                <input type="hidden" name="orderedItemID" value=@orderedItem.OrderedItemID />
+                                                <input type="hidden" name="status" value="1" />
+                                                <button class="btn
+                                                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Preparing ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                                    👩‍🍳🍳
+                                                </button>
+                                            </form>
+                                            <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
+                                                <input type="hidden" name="orderedItemID" value=@orderedItem.OrderedItemID />
+                                                <input type="hidden" name="status" value="2" />
+                                                <button class="btn
+                                                                                        @(orderedItem.Status == Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                                    🍽
+                                                </button>
+                                            </form>
+                                        </div>
+                                        <p>Status: @orderedItem.Status</p>
+                                    </div>
+                                </div>
                             }
                             <form asp-controller="Expediter" asp-action="ChangeOrderStatus" method="post">
                                 <label class="switch">
                                     <input type="hidden" name="OrderID" value="@order.OrderID" />
                                     <input type="hidden" name="TableID" value="@order.TableID" />
-                                    <input type="hidden" name="Feedback" value="@order.Feedback"/>
+                                    <input type="hidden" name="Feedback" value="@order.Feedback" />
                                     <input type="hidden" name="OrderedAt" value="@order.OrderedAt" />
-                                    <input type ="hidden" name="OrderedItems" value="@order.OrderedItems"/>
+                                    <input type="hidden" name="OrderedItems" value="@order.OrderedItems" />
                                     <input type="checkbox" name="IsCompleted" value="true" @(order.IsCompleted ? "checked" : "") onchange="this.form.submit();" />
                                     <span class="slider"></span>
                                 </label>
@@ -89,6 +86,5 @@
                 }
             }
         }
-
     </div>
 </div>

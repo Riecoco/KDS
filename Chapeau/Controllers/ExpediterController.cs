@@ -1,10 +1,7 @@
-using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Models.OrdersModels;
-using Chapeau.ViewModels.OrdersViewModels;
 using Chapeau.Services.OrdersServices;
 using Microsoft.AspNetCore.Mvc;
 using Chapeau.Models;
-using Chapeau.Services;
 
 namespace Chapeau.Controllers
 {
@@ -13,13 +10,13 @@ namespace Chapeau.Controllers
     {
         private readonly IOrdersService _ordersService;
         private readonly IOrderedItemService _orderedItemService;
-        private readonly IMenuItemService _menuItemService;
+        private readonly IOrderManagerService _orderManagerService;
 
-        public ExpediterController(IOrdersService ordersService, IOrderedItemService orderedItemService, IMenuItemService menuItemService)
+        public ExpediterController(IOrdersService ordersService, IOrderedItemService orderedItemService, IOrderManagerService orderManagerService)
         {
             _ordersService = ordersService;
             _orderedItemService = orderedItemService;
-            _menuItemService = menuItemService;
+            _orderManagerService = orderManagerService;
         }
 
         [HttpGet("")]
@@ -35,12 +32,9 @@ namespace Chapeau.Controllers
                 // Handle the case where no user is logged in (e.g., redirect to login page)
                 return RedirectToAction("Login", "Users");
             }
-            List<Orders> runningOrders = _ordersService.GetRunning(loggedInUser.Role);
-            List<Models.OrdersModels.OrderedItem> orderedItems = _orderedItemService.GetItemsByRole(loggedInUser.Role);
-            List<MenuItemModel> menuItems = _menuItemService.GetAll();
 
-            _menuItemService.AddMenuItemstoOrderedItemsByItemId(orderedItems, _menuItemService.GroupMenuItemsById(menuItems));
-            _orderedItemService.AddOrderedItemstoOrdersByOrderId(runningOrders, _orderedItemService.GroupOrderedItemsByOrderId(orderedItems));
+            List<Orders> runningOrders = _orderManagerService.GrabRunningOrders(loggedInUser.Role);
+            
             return View(runningOrders);
 
         }

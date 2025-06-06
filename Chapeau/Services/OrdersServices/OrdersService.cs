@@ -20,15 +20,15 @@ namespace Chapeau.Services.OrdersServices
 
         public List<Orders> GetRunning(string role)
         {
-            return _ordersRepo.GetOrdersByStatusAndRole(false, role); // Fixed: Replaced (bool)0 with false
+            return _ordersRepo.GetOrdersByStatusAndRole(false, role);
         }
 
         public List<Orders> GetCompleted(string role)
         {
-            return _ordersRepo.GetOrdersByStatusAndRole(true, role); // Fixed: Replaced 1 with true
+            return _ordersRepo.GetOrdersByStatusAndRole(true, role);
         }
 
-        public void ChangeOrderStatus(Orders order) //only change the status when all the items in the order are set to ready to serve
+        public void ChangeOrderStatus(Orders order)
         {
             _ordersRepo.ChangeOrderStatus(order);
         }

@@ -1,4 +1,5 @@
 ﻿using Chapeau.Models;
+using Chapeau.Models.OrdersModels;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
@@ -102,17 +103,21 @@ namespace Chapeau.Repositories
         public void Delecte(MenuItemModel menuItem) { }
 
         //Nana Yaa's code
-        public Dictionary<int, List<MenuItemModel>> GroupMenuItemsById(List<MenuItemModel>menuItems)
+        public void InitializeMenuItem (List<Models.OrdersModels.OrderedItem> orderedItems)
         {
-            return menuItems.GroupBy(i => i.ItemID).ToDictionary(g => g.Key, g => g.ToList());
-        }
+            List<MenuItemModel> menuItems = GetAll();
 
-        public void AddMenuItemstoOrderedItemsByItemId(List<Models.OrdersModels.OrderedItem> orderedItems, Dictionary<int, List<MenuItemModel>> menuItems)
-        {
-            foreach (var orderedItem in orderedItems)
+            //converts list to dictionary where the key is the id and the value is the MenuItemModel object
+            var menuItemDict = menuItems.ToDictionary(mi => mi.ItemID);
+
+            //for each of the ordered items in the list look inside the dictionary to find the corresponding MenuItemModel,
+            //when it finds it it sets the MenuItem property as that object found in the dictionary
+            foreach (var orderItem in orderedItems)
             {
-                if (menuItems.TryGetValue(orderedItem.ItemID, out var items))
-                    orderedItem.MenuItems = items;
+                if (menuItemDict.TryGetValue(orderItem.ItemID, out var menuItem))
+                {
+                    orderItem.MenuItem = menuItem;
+                }
             }
         }
     }

@@ -21,6 +21,7 @@
         public int Quantity { get; set; }
 
         public MenuItemModel Stock { get; set; }
+        public MenuItemModel MenuItem { get; internal set; }
 
         public bool CanServe()
         {

@@ -17,13 +17,9 @@ namespace Chapeau.Services
             return _menuItemRepository.GetAll();
         }
 
-        public Dictionary<int, List<MenuItemModel>> GroupMenuItemsById(List<MenuItemModel> menuItems)
+        public void InitializeMenuItem(List<Models.OrdersModels.OrderedItem> orderedItems)
         {
-            return _menuItemRepository.GroupMenuItemsById(menuItems);
-        }
-        public void AddMenuItemstoOrderedItemsByItemId(List<Models.OrdersModels.OrderedItem> orderedItems, Dictionary<int, List<MenuItemModel>> menuItems)
-        {
-            _menuItemRepository.AddMenuItemstoOrderedItemsByItemId(orderedItems, menuItems);
+            _menuItemRepository.InitializeMenuItem(orderedItems);
         }
     }
 }

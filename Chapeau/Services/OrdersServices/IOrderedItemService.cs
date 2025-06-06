@@ -1,5 +1,4 @@
 ﻿using Chapeau.Models.OrdersModels;
-using Chapeau.ViewModels.OrdersViewModels;
 namespace Chapeau.Services.OrdersServices
 {
     public interface IOrderedItemService

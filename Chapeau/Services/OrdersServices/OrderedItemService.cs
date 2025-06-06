@@ -1,6 +1,5 @@
 ﻿using Chapeau.Models.OrdersModels;
 using Chapeau.Repositories.OrdersRepos;
-using Chapeau.ViewModels.OrdersViewModels;
 namespace Chapeau.Services.OrdersServices
 {
     public class OrderedItemService : IOrderedItemService

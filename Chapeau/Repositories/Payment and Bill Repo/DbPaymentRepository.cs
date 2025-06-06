@@ -28,22 +28,6 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
                     conn.Open();
                     SqlTransaction transaction = conn.BeginTransaction();
 
-
-                    // Insert into BILL
-
-                    // Insert into BILL and capture BillID
-
-                    int billId;
-                    using (SqlCommand cmd = new SqlCommand(@"
-                INSERT INTO BILL (DateTime, TotalAmount, VatAmount, TipAmount, OrderID)
-                VALUES (@DateTime, @TotalAmount, @VatAmount, @TipAmount, @OrderID);
-                SELECT SCOPE_IDENTITY();", conn, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@DateTime", payment.PaymentDatetime);
-                        cmd.Parameters.AddWithValue("@TotalAmount", payment.TotalAmount);
-                        cmd.Parameters.AddWithValue("@VatAmount", payment.VATLow + payment.VATHigh);
-                        cmd.Parameters.AddWithValue("@TipAmount", payment.TipAmount ?? 0);
-
                     try
                     {
                         int billId = InsertBill(payment, conn, transaction);
@@ -51,65 +35,15 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
                         MarkOrderCompleted(payment, conn, transaction);
                         FreeTable(payment, conn, transaction);
 
-
                         transaction.Commit();
                         return true;
-
-                        cmd.Parameters.AddWithValue("@OrderID", payment.OrderID); // ✅ Add this!
-
-                        billId = Convert.ToInt32(cmd.ExecuteScalar());
-
                     }
-
-
-                    // Insert into PAYMENT table
-                    using (SqlCommand cmd = new SqlCommand(@"
-                INSERT INTO PAYMENT (BillID, PaymentMethod, TipAmount, PaymentDatetime, PaymentStatus)
-                VALUES (@BillID, @PaymentMethod, @TipAmount, @PaymentDatetime, 'Completed');", conn, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@BillID", billId);
-                        cmd.Parameters.AddWithValue("@PaymentMethod", payment.PaymentMethod switch
-                        {
-                            PaymentMethod.Cash => "Cash",
-                            PaymentMethod.CreditCard => "Credit Card",
-                            PaymentMethod.DebitCard => "Debit Card",
-                            _ => throw new ArgumentOutOfRangeException(nameof(payment.PaymentMethod), "Invalid payment method")
-                        });
-                        cmd.Parameters.AddWithValue("@TipAmount", payment.TipAmount ?? 0);
-                        cmd.Parameters.AddWithValue("@PaymentDatetime", payment.PaymentDatetime);
-                        cmd.ExecuteNonQuery();
-                    }
-
-                    // Mark the order as completed
-                    using (SqlCommand cmd = new SqlCommand(@"
-                UPDATE ORDERS
-                SET IsCompleted = 1, Feedback = @Feedback
-                WHERE OrderID = @OrderID;", conn, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@OrderID", payment.OrderID);
-                        cmd.Parameters.AddWithValue("@Feedback", payment.Feedback ?? (object)DBNull.Value);
-                        cmd.ExecuteNonQuery();
-                    }
-
-                    // Free the table
-                    using (SqlCommand cmd = new SqlCommand(@"
-                UPDATE TABLES
-                SET Status = 'Free'
-                WHERE TableID = @TableID;", conn, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@TableID", payment.TableID);
-                        cmd.ExecuteNonQuery();
-                    }
-
-                    transaction.Commit();
-
                     catch (Exception ex)
                     {
                         transaction.Rollback();
                         Console.WriteLine("❌ FinishPayment transaction error: " + ex.Message);
                         return false;
                     }
-
                 }
             }
             catch (Exception ex)

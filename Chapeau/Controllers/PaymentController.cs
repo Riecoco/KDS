@@ -35,7 +35,6 @@ namespace Chapeau.Controllers
         [HttpPost]
         public IActionResult SplitBill(SplitPaymentViewModel vm)
         {
-            if (!ModelState.IsValid || vm.PersonPayments.Count != vm.NumberOfPeople)
             decimal totalPaid = vm.PersonPayments.Sum(p => p.Amount);
             decimal requiredAmount = vm.TotalAmount;
             decimal tip = totalPaid - requiredAmount;

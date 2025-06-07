@@ -17,41 +17,6 @@ namespace Chapeau.Controllers
             _paymentService = paymentService;
         }
 
-
-        // // Dummy data for testing
-        // public IActionResult ViewTableOrder(int tableId)
-        // {
-        //     var dummyOrder = new OrderSummary
-        //     {
-        //         TableID = tableId,
-        //         Items = new List<OrderItemSummary>
-        //     {
-        //         new OrderItemSummary
-        //         {
-        //             ItemName = "Pasta Carbonara",
-        //             Quantity = 2,
-        //             UnitPrice = 11.00m,
-        //             VATRate = 0.09m
-        //         },
-        //         new OrderItemSummary
-        //         {
-        //             ItemName = "Grilled Salmon",
-        //             Quantity = 1,
-        //             UnitPrice = 18.00m,
-        //             VATRate = 0.21m
-        //         },
-        //         new OrderItemSummary
-        //         {
-        //             ItemName = "Soft Drink",
-        //             Quantity = 2,
-        //             UnitPrice = 2.50m,
-        //             VATRate = 0.09m
-        //         }
-        //     }
-        //     };
-
-        //     return View(dummyOrder);
-        // }
         public IActionResult ViewTableOrder(int tableId)
         {
             var summary = _ordersService.GetOrderSummary(tableId);
@@ -59,21 +24,23 @@ namespace Chapeau.Controllers
             Console.WriteLine($"DEBUG: Got summary for table {tableId}, item count = {summary.Items?.Count}");
 
             if (summary.Items == null || !summary.Items.Any())
-                return NotFound("No orders found for this table.");
+                return View("ViewTableOrder", summary);
+            // return NotFound("No orders found for this table.");
 
             return View(summary);
         }
 
 
 
-
-         [HttpPost]
+        [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
         {
             var order = _ordersService.GetOrderSummary(payment.TableID);
 
             if (order == null || order.Items == null || !order.Items.Any())
             {
+                // return Json(new { success = false, message = "❌ No active order found." });
+
                 TempData["Message"] = "❌ No active order found.";
                 return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
             }
@@ -88,13 +55,26 @@ namespace Chapeau.Controllers
             bool success = _paymentService.FinishPayment(payment);
 
 
-            TempData["OrderFinished"] = success;
             TempData["Message"] = success
-                ? "✅ Payment completed and table marked as free."
-                : "❌ Payment failed.";
+            ? "✅ Payment completed and table marked as free."
+            : "❌ Payment failed.";
+            if (success)
+            {
+                TempData["ShowPaymentModal"] = true;
+            }
+
 
             return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
         }
+
+        // var summary = _ordersService.GetOrderSummary(payment.TableID);
+        // return View("ViewTableOrder", summary);
+
+        // if (success)
+        //     return RedirectToAction("ManageTables", "Table");
+        // else
+        //     return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
+
 
         // public IActionResult FinishPayment(PaymentInfo payment)
         // {

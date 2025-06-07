@@ -89,9 +89,13 @@ else
             Split by Different Prices
         </a>
     </div>
-    <!-- Modal for Success -->
-    <div class="modal fade" id="orderSuccessModal" tabindex="-1" role="dialog" aria-labelledby="orderSuccessModalLabel"
-        aria-hidden="true">
+}
+
+
+@if (TempData["ShowPaymentModal"] != null)
+{
+    <div class="alert alert-info mt-3">Message: @TempData["Message"]</div>
+    <div class="modal fade" id="orderSuccessModal" tabindex="-1" role="dialog" aria-labelledby="orderSuccessModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -104,42 +108,28 @@ else
                     <p>Order Has been finished Correctly!</p>
                 </div>
                 <div class="modal-footer">
-
-
-                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
-
-                    <button id="closeAndRedirectBtn" type="button" class="btn btn-primary"
-                        data-dismiss="modal">Close</button>
-
+                    <button id="closeAndRedirectBtn" type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
     </div>
 
-     @if (TempData["Message"] != null)
-    {
-        <div class="alert alert-info mt-3">@TempData["Message"]</div>
-    }
-
-   @section Scripts {
-
-       <script>
-        $(document).ready(function () {
-            var message = '@TempData["Message"]';
-
-            if (message.includes("Payment completed")) {
+    @section Scripts {
+        <script>
+            $(document).ready(function () {
                 $('#orderSuccessModal').modal('show');
-            }
-
-            // Redirect after clicking close on the modal
-            $('#closeAndRedirectBtn').on('click', function () {
-                setTimeout(function () {
-                    window.location.href = '/Table/ManageTables'; // <-- change to your target route
-                }, 300); // delay to allow modal to close smoothly
-
+                $('#closeAndRedirectBtn').on('click', function () {
+                    setTimeout(function () {
+                        window.location.href = '/Table/ManageTables';
+                    }, 300);
+                });
             });
-        });
-    </script>
+        </script>
     }
 }
 
+@* <!-- DEBUG OUTPUT: Also outside the else! -->
+<div style="color: blue; margin-top: 20px;">
+    <p>DEBUG: ShowPaymentModal = @(TempData["ShowPaymentModal"] ?? "null")</p>
+    <p>DEBUG: Message = @(TempData["Message"] ?? "null")</p>
+</div> *@

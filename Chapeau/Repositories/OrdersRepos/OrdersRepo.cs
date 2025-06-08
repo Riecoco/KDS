@@ -26,7 +26,7 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //creating architecture that supports nesting.
-        private Orders ReadOrder(SqlDataReader reader)
+        public Orders ReadOrder(SqlDataReader reader)
         {
             int orderID = (int)reader["OrderID"];
             int tableID = (int)reader["TableID"];
@@ -220,7 +220,7 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             using (SqlConnection conn = new(_connectionString))
             {
-                string query = "SELECT * FROM [Order] WHERE TableID = @TableID AND IsCompleted = 0";
+                string query = "SELECT * FROM [Orders] WHERE TableID = @TableID AND IsCompleted = 0";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@TableID", tableId);
                 conn.Open();

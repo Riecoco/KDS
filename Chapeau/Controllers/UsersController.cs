@@ -68,13 +68,6 @@ namespace Chapeau.Controllers
                 {
                     IsPersistent = true
                 };
-//                •	Claim: A claim is a statement about a user(such as their name, role, or email) that can be used for authentication and authorization.
-//•	ClaimTypes.Name: This is a standard claim type representing the user's name.
-//•	$"{user.Firstname} {user.Lastname}": This combines the user's first and last name into a single string to use as the value for the Name claim.
-//•	List<Claim>: The claims are stored in a list, which can be expanded to include more information(like roles or IDs) if needed.
-//Purpose in the code:
-//•	These claims are used to create a ClaimsIdentity, which is then used to sign in the user with cookie authentication.
-//•	This allows the application to identify the user and potentially authorize access to certain parts of the site based on their claims.
 
                 // Sign in the user
                 await HttpContext.SignInAsync(

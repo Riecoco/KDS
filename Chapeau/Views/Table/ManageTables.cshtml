@@ -22,7 +22,9 @@
                     <tr>
                         <td class="text-center">@table.TableNr</td>
                         <td class="text-center">@table.Status</td>
-                        <td class="text-center">@table.CurrentOrderStatus</td> 
+                        <td class="text-center">
+                            @table.CurrentOrderStatus
+                        </td>
                         <td class="text-center">
                             <form asp-action="SetStatus" asp-controller="Table" method="post" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />

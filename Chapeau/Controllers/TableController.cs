@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Chapeau.Models;
+﻿using Chapeau.Models;
+using Chapeau.Repositories;
 using Chapeau.Services;
+using Chapeau.Services.OrdersServices;
+using Chapeau.Services.OrdersServices; // Add this
+using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using Chapeau.Services.OrdersServices; 
+using Chapeau.ViewModels;
 
 
 
@@ -30,20 +33,35 @@ namespace Chapeau.Controllers
             return View(tables);
         }
 
+        //public IActionResult ManageTables()
+        //{
+        //    var allTables = _tableServices.GetAllTables() ?? new List<Tables>();
+        //    var unavailableIds = GetUnavailableTableIdsFromSession();
+
+        //    // Get all running orders (not completed)
+        //    var runningOrders = _ordersService.GetAll().Where(o => !o.IsCompleted).ToList();
+
+        //    // Set CurrentOrderStatus for each table
+        //    foreach (var table in allTables)
+        //    {
+        //        var order = runningOrders.FirstOrDefault(o => o.TableID == table.TableID);
+        //        table.CurrentOrderStatus = order != null ? "Running Order" : "No Active Order";
+        //    }
+
+        //    var viewModel = new ViewModels.ManageTablesViewModel
+        //    {
+        //        AvailableTables = allTables.Where(t => !unavailableIds.Contains(t.TableID)).ToList(),
+        //        UnavailableTables = allTables.Where(t => unavailableIds.Contains(t.TableID)).ToList(),
+        //        Table = allTables.FirstOrDefault()
+        //    };
+
+        //    return View(viewModel);
+        //}
+
         public IActionResult ManageTables()
         {
             var allTables = _tableServices.GetAllTables() ?? new List<Tables>();
             var unavailableIds = GetUnavailableTableIdsFromSession();
-
-            // Get all running orders (not completed)
-            var runningOrders = _ordersService.GetAll().Where(o => !o.IsCompleted).ToList();
-
-            // Set CurrentOrderStatus for each table
-            foreach (var table in allTables)
-            {
-                var order = runningOrders.FirstOrDefault(o => o.TableID == table.TableID);
-                table.CurrentOrderStatus = order != null ? "Running Order" : "No Active Order";
-            }
 
             var viewModel = new ManageTablesViewModel
             {
@@ -52,8 +70,25 @@ namespace Chapeau.Controllers
                 Table = allTables.FirstOrDefault()
             };
 
+            foreach (var table in viewModel.AvailableTables)
+            {
+                // This assumes GetByID returns an OrderModel
+                var order = _ordersService.GetByID(table.TableID);
+
+                if (order != null)
+                {
+                    // Show status like "Ordered", "Preparing", "Ready"
+                    table.CurrentOrderStatus = order.IsCompleted ? "Completed" : "Pending";
+                }
+                else
+                {
+                    table.CurrentOrderStatus = "No Order";
+                }
+            }
+
             return View(viewModel);
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult RemoveTable(int TableID)

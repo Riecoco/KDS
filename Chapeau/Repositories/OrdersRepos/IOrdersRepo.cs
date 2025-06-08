@@ -1,8 +1,8 @@
 ﻿using Chapeau.Models.OrdersModels;
-namespace Chapeau.Repositories.OrdersRepos;
-
 using Chapeau.ViewModels;
+using Microsoft.Data.SqlClient;
 
+namespace Chapeau.Repositories.OrdersRepos;
 public interface IOrdersRepo
 {
     //Nana Yaa's methods
@@ -18,6 +18,9 @@ public interface IOrdersRepo
 
     //Hanieh's methods
     OrderSummary GetOrderSummary(int tableId);
+    //bool ReadyToserve(OrderedStatus orderedStatus);
+
+    Orders? ReadOrder(SqlDataReader reader);
 
 }
 

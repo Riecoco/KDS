@@ -21,6 +21,8 @@ public interface IOrdersRepo
     //bool ReadyToserve(OrderedStatus orderedStatus);
 
     Orders? ReadOrder(SqlDataReader reader);
+    // Fernando's method for drink and food statuses
+    TableOrderStatus GetTableOrderStatus(int tableId);
 
 }
 

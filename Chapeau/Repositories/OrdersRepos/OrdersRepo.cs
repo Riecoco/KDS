@@ -286,6 +286,69 @@ namespace Chapeau.Repositories.OrdersRepos
                 cmd.ExecuteNonQuery();
             }
         }
+        //Fernando's method testing drink and food statuses
+        public TableOrderStatus GetTableOrderStatus(int tableId)
+        {
+            var status = new TableOrderStatus();
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                // First check if order exists
+                string orderCheck = @"
+            SELECT TOP 1 OrderID 
+            FROM ORDERS 
+            WHERE TableID = @TableID AND IsCompleted = 0 
+            ORDER BY OrderedAt DESC";
+
+                SqlCommand checkCmd = new SqlCommand(orderCheck, connection);
+                checkCmd.Parameters.AddWithValue("@TableID", tableId);
+
+                connection.Open();
+                var orderId = checkCmd.ExecuteScalar();
+
+                if (orderId != null)
+                {
+                    // Existing query but add a null check for items
+                    string query = @"
+                SELECT 
+                    oi.PrepStatus,
+                    CASE 
+                        WHEN mci.CardID = 3 THEN 'Drink'
+                        ELSE 'Food'
+                    END as ItemType
+                FROM ORDERED_ITEM oi 
+                JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
+                JOIN MENU_CARD_ITEM mci ON mi.ItemID = mci.ItemID
+                WHERE oi.OrderID = @OrderID";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    command.Parameters.AddWithValue("@OrderID", orderId);
+
+                    using SqlDataReader reader = command.ExecuteReader();
+                    // Rest of your existing code for reading statuses
+                    while (reader.Read())
+                    {
+                        var prepStatus = Enum.Parse<PrepStatus>(reader["PrepStatus"].ToString());
+                        var itemType = reader["ItemType"].ToString();
+
+                        if (itemType == "Drink")
+                        {
+                            status.HasDrinks = true;
+                            if (status.DrinkStatus == null || prepStatus > status.DrinkStatus)
+                                status.DrinkStatus = prepStatus;
+                        }
+                        else
+                        {
+                            status.HasFood = true;
+                            if (status.FoodStatus == null || prepStatus > status.FoodStatus)
+                                status.FoodStatus = prepStatus;
+                        }
+                    }
+                }
+            }
+
+            return status;
+        }
     }
 }
 

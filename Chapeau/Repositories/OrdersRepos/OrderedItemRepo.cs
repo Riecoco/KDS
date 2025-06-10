@@ -64,8 +64,7 @@ namespace Chapeau.Repositories.OrdersRepos
             return role switch
             {
                 "Bartender" => "WHERE MCI.CardID = 3;",
-                "Chef" => "WHERE MCI.CardID IN(1,2);",
-                _ => null
+                _=> "WHERE MCI.CardID IN(1,2);"
             };
         }
 
@@ -111,15 +110,6 @@ namespace Chapeau.Repositories.OrdersRepos
         public Dictionary<int, List<OrderedItem>> GroupOrderedItemsByOrderId(List<OrderedItem> orderedItems)
         {
             return orderedItems.GroupBy(i => i.OrderID).ToDictionary(g => g.Key, g => g.ToList());
-        }
-
-        public void AddOrderedItemstoOrdersByOrderId(List<Orders> orders, Dictionary<int, List<OrderedItem>> orderedItems)
-        {
-            foreach (var order in orders)
-            {
-                if (orderedItems.TryGetValue(order.OrderID, out var items))
-                    order.OrderedItems = items;
-            }
         }
     }
 }

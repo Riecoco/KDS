@@ -29,11 +29,5 @@ namespace Chapeau.Services.OrdersServices
         {
             return _orderedItemRepo.GroupOrderedItemsByOrderId(orderedItems);
         }
-
-        public void AddOrderedItemstoOrdersByOrderId(List<Orders>orders, Dictionary<int, List<OrderedItem>>orderedItems)
-        {
-            _orderedItemRepo.AddOrderedItemstoOrdersByOrderId(orders, orderedItems);
-        }
-
     }
 }

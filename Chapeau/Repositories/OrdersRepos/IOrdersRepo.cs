@@ -1,4 +1,5 @@
 ﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Models;
 namespace Chapeau.Repositories.OrdersRepos;
 
 using Chapeau.ViewModels;
@@ -7,7 +8,7 @@ public interface IOrdersRepo
 {
     //Nana Yaa's methods
     List<Orders> GetAll();
-    List<Orders> GetOrdersByStatusAndRole(bool IsCompleted, string role);
+    List<Orders> GetOrdersByStatusAndRole(bool IsCompleted, Role role);
     void ChangeOrderStatus(Orders order);
 
     //Micaela's methods

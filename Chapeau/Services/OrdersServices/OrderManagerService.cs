@@ -1,4 +1,5 @@
 ﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Models;
 
 namespace Chapeau.Services.OrdersServices
 {
@@ -19,7 +20,7 @@ namespace Chapeau.Services.OrdersServices
         }
 
         //takes any list of orders and initializes it with ordered items and menu items.
-        private List<Orders> PrepareOrders(List<Orders> orders, string role)
+        private List<Orders> PrepareOrders(List<Orders> orders, Role role)
         {
             // get the ordered items and initialise the menu items inside them
             var orderedItems = _orderedItemService.GetItemsByRole(role);
@@ -33,7 +34,7 @@ namespace Chapeau.Services.OrdersServices
             return orders;
         }
 
-        private void CategorizeItems(List<Orders>orders, Dictionary<int, List<OrderedItem>> orderedItems)
+        private void CategorizeItems(List<Orders>orders, Dictionary<int, List<Models.OrdersModels.OrderedItem>> orderedItems)
         {
             foreach(var order in orders)
             {
@@ -64,13 +65,13 @@ namespace Chapeau.Services.OrdersServices
             }
         }
 
-        public List<Orders> GrabRunningOrders(string role)
+        public List<Orders> GrabRunningOrders(Role role)
         {
             var orders = _ordersService.GetRunning(role);
             return PrepareOrders(orders, role);
         }
 
-        public List<Orders> GrabCompletedOrders(string role)
+        public List<Orders> GrabCompletedOrders(Role role)
         {
             var orders = _ordersService.GetCompleted(role);
             return PrepareOrders(orders, role);

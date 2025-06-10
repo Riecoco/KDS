@@ -1,11 +1,11 @@
-﻿using Chapeau.Models.OrdersModels;
+﻿using Chapeau.Models;
 namespace Chapeau.Services.OrdersServices
 {
     public interface IOrderedItemService
     {
-        List<OrderedItem> GetItemsByRole(string role);
-        Dictionary<int, List<OrderedItem>> GroupOrderedItemsByOrderId(List<OrderedItem> orderedItems);
-        void ChangePrepStatus(OrderedItem item);
-        OrderedItem? GetById(int id);
+        List<Models.OrdersModels.OrderedItem> GetItemsByRole(Role role);
+        Dictionary<int, List<Models.OrdersModels.OrderedItem>> GroupOrderedItemsByOrderId(List<Models.OrdersModels.OrderedItem> orderedItems);
+        void ChangePrepStatus(Models.OrdersModels.OrderedItem item);
+        Models.OrdersModels.OrderedItem? GetById(int id);
     }
 }

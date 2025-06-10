@@ -1,12 +1,13 @@
-﻿using Chapeau.Models.OrdersModels;
+﻿using Chapeau.Models;
+using Chapeau.Models.OrdersModels;
 using Chapeau.ViewModels;
 namespace Chapeau.Services.OrdersServices
 {
     public interface IOrdersService
     {
         List<Orders> GetAll();
-        List<Orders> GetRunning(string role);
-        List<Orders> GetCompleted(string role);
+        List<Orders> GetRunning(Role role);
+        List<Orders> GetCompleted(Role role);
         void ChangeOrderStatus(Orders order);
 
         //Micaela's methods

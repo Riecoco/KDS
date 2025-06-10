@@ -1,4 +1,5 @@
 ﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Models;
 using Chapeau.Repositories.OrdersRepos;
 namespace Chapeau.Services.OrdersServices
 {
@@ -10,22 +11,22 @@ namespace Chapeau.Services.OrdersServices
             _orderedItemRepo = orderedItemRepo;
         }
 
-        public List<OrderedItem> GetItemsByRole(string role)
+        public List<Models.OrdersModels.OrderedItem> GetItemsByRole(Role role)
         {
             return _orderedItemRepo.GetItemsByRole(role);
         }
 
-        public OrderedItem? GetById(int id)
+        public Models.OrdersModels.OrderedItem? GetById(int id)
         {
             return _orderedItemRepo.GetById(id);
         }
 
-        public void ChangePrepStatus(OrderedItem item)
+        public void ChangePrepStatus(Models.OrdersModels.OrderedItem item)
         {
             _orderedItemRepo.ChangePrepStatus(item);
         }
 
-        public Dictionary<int, List<OrderedItem>> GroupOrderedItemsByOrderId(List<OrderedItem> orderedItems)
+        public Dictionary<int, List<Models.OrdersModels.OrderedItem>> GroupOrderedItemsByOrderId(List<Models.OrdersModels.OrderedItem> orderedItems)
         {
             return _orderedItemRepo.GroupOrderedItemsByOrderId(orderedItems);
         }

@@ -35,24 +35,48 @@ namespace Chapeau.Controllers
         [HttpPost]
         public IActionResult SplitBill(SplitPaymentViewModel vm)
         {
-            if (!ModelState.IsValid || vm.PersonPayments.Count != vm.NumberOfPeople)
+            decimal totalPaid = vm.PersonPayments.Sum(p => p.Amount);
+            decimal requiredAmount = vm.TotalAmount;
+            decimal tip = totalPaid - requiredAmount;
+
+
+            for (int i = 0; i < vm.PersonPayments.Count; i++)
             {
-                ModelState.AddModelError("", "Each person must have a payment method and feedback.");
+                var person = vm.PersonPayments[i];
+                if (person.Amount < vm.AmountPerPerson)
+                {
+                    var shortfall = vm.AmountPerPerson - person.Amount;
+                    ModelState.AddModelError($"PersonPayments[{i}].Amount",
+                        $"Person {i + 1} must pay at least €{vm.AmountPerPerson:F2}. You entered €{person.Amount:F2}. Please add €{shortfall:F2} more.");
+                }
+            }
+            if (totalPaid < requiredAmount)
+            {
+                ModelState.AddModelError("", $"Total paid (€{totalPaid}) is less than the total amount due (€{requiredAmount}).");
+            }
+            ViewBag.TotalPaid = totalPaid;
+            ViewBag.RequiredAmount = requiredAmount;
+            ViewBag.Tip = tip > 0 ? tip : 0;
+
+            if (!ModelState.IsValid)
+            {
                 return View(vm);
             }
+
+
 
             foreach (var person in vm.PersonPayments)
             {
                 var payment = new PaymentInfo
                 {
                     TableID = vm.TableID,
-                    TotalAmount = vm.AmountPerPerson,
-                    TipAmount = (vm.TipAmount ?? 0) / vm.NumberOfPeople,
+                    TotalAmount = person.Amount,
+                    TipAmount = tip / vm.PersonPayments.Count,  // Split tip evenly
                     PaymentDatetime = DateTime.Now,
-                    VATLow = vm.VATLow / vm.NumberOfPeople,
-                    VATHigh = vm.VATHigh / vm.NumberOfPeople,
+                    VATLow = vm.VATLow * (person.Amount / totalPaid),
+                    VATHigh = vm.VATHigh * (person.Amount / totalPaid),
                     Feedback = person.Feedback,
-                    PaymentMethod = person.PaymentMethod 
+                    PaymentMethod = person.PaymentMethod
                 };
 
                 _paymentService.FinishPayment(payment);
@@ -60,10 +84,6 @@ namespace Chapeau.Controllers
 
             return RedirectToAction("SplitConfirmation");
         }
-
-        public IActionResult SplitConfirmation()
-        {
-            return View();
-        }
     }
 }
+

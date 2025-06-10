@@ -76,30 +76,26 @@ else
         <button type="submit" class="btn btn-success mt-2">Finish Order</button>
     </form>
     <hr />
-    <h3>Split Bill Equally</h3>
+    <h1>Split the Bill</h1>
 
-    <form asp-action="SplitBill" asp-controller="Payment" method="post">
-        <input type="hidden" name="TableID" value="@Model.TableID" />
-        <input type="hidden" name="TotalAmount" value="@Model.TotalAmount" />
-        <input type="hidden" name="LowVAT" value="@Model.LowVAT" />
-        <input type="hidden" name="HighVAT" value="@Model.HighVAT" />
+    <div class="mb-4">
+        <a asp-action="SplitBill" asp-controller="Payment" asp-route-tableId="@Model.TableID"
+            asp-route-totalAmount="@Model.TotalAmount" asp-route-vatLow="@Model.LowVAT" asp-route-vatHigh="@Model.HighVAT"
+            class="btn btn-primary me-2">
+            Split Equally
+        </a>
 
-        <div class="form-group">
-            <label for="NumberOfPeople">Number of People:</label>
-            <input type="number" name="NumberOfPeople" id="NumberOfPeople" min="1" value="2" class="form-control" />
-        </div>
+        <a asp-action="SplitByItems" asp-controller="Payment" asp-route-tableId="@Model.TableID" class="btn btn-secondary">
+            Split by Different Prices
+        </a>
+    </div>
+}
 
-        <div class="form-group">
-            <label for="TipAmount">Optional Tip (€):</label>
-            <input type="number" name="TipAmount" id="TipAmount" step="0.5" class="form-control" value="0.00" />
-        </div>
 
-        <div class="mt-4"></div>
-        <button type="submit" class="btn btn-primary">Split Bill</button>
-    </form>
-    <!-- Modal for Success -->
-    <div class="modal fade" id="orderSuccessModal" tabindex="-1" role="dialog" aria-labelledby="orderSuccessModalLabel"
-        aria-hidden="true">
+@if (TempData["ShowPaymentModal"] != null)
+{
+    <div class="alert alert-info mt-3">Message: @TempData["Message"]</div>
+    <div class="modal fade" id="orderSuccessModal" tabindex="-1" role="dialog" aria-labelledby="orderSuccessModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -118,27 +114,22 @@ else
         </div>
     </div>
 
-    @if (TempData["Message"] != null)
-    {
-        <div class="alert alert-info mt-3">@TempData["Message"]</div>
-    }
-
     @section Scripts {
-       <script>
-        $(document).ready(function () {
-            var message = '@TempData["Message"]';
-
-            if (message.includes("Payment completed")) {
+        <script>
+            $(document).ready(function () {
                 $('#orderSuccessModal').modal('show');
-            }
-
-            // Redirect after clicking close on the modal
-            $('#closeAndRedirectBtn').on('click', function () {
-                setTimeout(function () {
-                    window.location.href = '/Table/ManageTables'; // <-- change to your target route
-                }, 300); // delay to allow modal to close smoothly
+                $('#closeAndRedirectBtn').on('click', function () {
+                    setTimeout(function () {
+                        window.location.href = '/Table/ManageTables';
+                    }, 300);
+                });
             });
-        });
-    </script>
+        </script>
     }
 }
+
+@* <!-- DEBUG OUTPUT: Also outside the else! -->
+<div style="color: blue; margin-top: 20px;">
+    <p>DEBUG: ShowPaymentModal = @(TempData["ShowPaymentModal"] ?? "null")</p>
+    <p>DEBUG: Message = @(TempData["Message"] ?? "null")</p>
+</div> *@

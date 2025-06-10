@@ -1,4 +1,5 @@
-﻿using Chapeau.Models;
+﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Models;
 
 namespace Chapeau.Views.Model
 {

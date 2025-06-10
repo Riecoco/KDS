@@ -58,5 +58,10 @@ namespace Chapeau.Services.OrdersServices
         {
             return _ordersRepo.GetOrderSummary(tableId);
         }
+        // Fernando's method for drink and food status test
+        public TableOrderStatus GetTableOrderStatus(int tableId)
+        {
+            return _ordersRepo.GetTableOrderStatus(tableId);
+        }
     }
 }

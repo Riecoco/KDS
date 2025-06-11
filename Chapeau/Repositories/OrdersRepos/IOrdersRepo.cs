@@ -1,9 +1,7 @@
-﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Models.OrdersModels;
 using Chapeau.Models;
+
 namespace Chapeau.Repositories.OrdersRepos;
-
-using Chapeau.ViewModels;
-
 public interface IOrdersRepo
 {
     //Nana Yaa's methods
@@ -19,6 +17,11 @@ public interface IOrdersRepo
 
     //Hanieh's methods
     OrderSummary GetOrderSummary(int tableId);
+    //bool ReadyToserve(OrderedStatus orderedStatus);
+
+    Orders? ReadOrder(SqlDataReader reader);
+    // Fernando's method for drink and food statuses
+    TableOrderStatus GetTableOrderStatus(int tableId);
 
 }
 

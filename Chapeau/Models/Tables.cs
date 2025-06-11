@@ -1,4 +1,5 @@
-﻿namespace Chapeau.Models
+﻿using System;
+namespace Chapeau.Models
 {
     public class Tables
     {

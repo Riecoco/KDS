@@ -29,93 +29,58 @@ namespace Chapeau.Controllers
 
             return View(summary);
         }
-
-
-
         [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
         {
-            var order = _ordersService.GetOrderSummary(payment.TableID);
-
-            if (order == null || order.Items == null || !order.Items.Any())
-            {
-                // return Json(new { success = false, message = "❌ No active order found." });
-
-                TempData["Message"] = "❌ No active order found.";
-                return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
-            }
-
-            // Use order data to calculate actual VATs
-            payment.VATLow = order.LowVAT;
-            payment.VATHigh = order.HighVAT;
-            payment.PaymentDatetime = DateTime.Now;
-            payment.OrderID = order.OrderID;
-
-            // Store payment and update related order
-            bool success = _paymentService.FinishPayment(payment);
-
+            bool success = _paymentService.CreateAndFinishPayment(payment);
 
             TempData["Message"] = success
-            ? "✅ Payment completed and table marked as free."
-            : "❌ Payment failed.";
-            if (success)
-            {
-                TempData["ShowPaymentModal"] = true;
-            }
+                ? "✅ Payment completed and table marked as free."
+                : "❌ Payment failed.";
 
+            if (success)
+                TempData["ShowPaymentModal"] = true;
 
             return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
         }
 
-        // var summary = _ordersService.GetOrderSummary(payment.TableID);
-        // return View("ViewTableOrder", summary);
-
-        // if (success)
-        //     return RedirectToAction("ManageTables", "Table");
-        // else
-        //     return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
 
 
+
+        // [HttpPost]
         // public IActionResult FinishPayment(PaymentInfo payment)
         // {
-        //     Console.WriteLine("Payment Info:");
-        //     Console.WriteLine($"TableID: {payment.TableID}");
-        //     Console.WriteLine($"BillID: {payment.BillID}");
-        //     Console.WriteLine($"TotalAmount: {payment.TotalAmount}");
-        //     Console.WriteLine($"VATLow: {payment.VATLow}");
-        // Console.WriteLine($"VATHigh: {payment.VATHigh}");
-        // Console.WriteLine($"TipAmount: {payment.TipAmount}");
-        // Console.WriteLine($"PaymentDatetime: {payment.PaymentDatetime}");
+        //     var order = _ordersService.GetOrderSummary(payment.TableID);
 
-        // // Simulated order (this might eventually come from a real source)
-        // var order = new OrderSummary
-        // {
-        //     TableID = payment.BillID, // Simulate mapping BillID as TableID (you might want to clarify this logic)
-        //     Items = new List<OrderItemSummary>
+        //     if (order == null || order.Items == null || !order.Items.Any())
         //     {
-        //         new OrderItemSummary { ItemName = "Pasta", Quantity = 2, UnitPrice = 10m, VATRate = 0.09m },
-        //         new OrderItemSummary { ItemName = "Salmon", Quantity = 1, UnitPrice = 20m, VATRate = 0.21m }
+        //         // return Json(new { success = false, message = "❌ No active order found." });
+
+        //         TempData["Message"] = "❌ No active order found.";
+        //         return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
         //     }
-        // };
 
-        // // Update payment info
-        // payment.TableID = order.TableID;
-        // payment.VATLow = order.LowVAT;
-        // payment.VATHigh = order.HighVAT;
+        //     // Use order data to calculate actual VATs
+        //     payment.VATLow = order.LowVAT;
+        //     payment.VATHigh = order.HighVAT;
         //     payment.PaymentDatetime = DateTime.Now;
+        //     payment.OrderID = order.OrderID;
 
-
+        //     // Store payment and update related order
         //     bool success = _paymentService.FinishPayment(payment);
-        //     Console.WriteLine($"Payment processed: {success}");
 
-        //     // Log the result of the repository method
-        //     Console.WriteLine($"FinishPayment result: {success}");
 
         //     TempData["Message"] = success
-        //         ? "✅ Payment processed successfully."
-        //         : "❌ Payment failed.";
+        //     ? "✅ Payment completed and table marked as free."
+        //     : "❌ Payment failed.";
+        //     if (success)
+        //     {
+        //         TempData["ShowPaymentModal"] = true;
+        //     }
+
 
         //     return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
         // }
+
     }
 }

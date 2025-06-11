@@ -14,9 +14,11 @@ namespace Chapeau.Services
     {
         private readonly IPaymentRepository _paymentRepo;
         private readonly string _connectionString;
+        private readonly IOrdersService _ordersService;
 
-        public PaymentService(IPaymentRepository paymentRepo, IConfiguration configuration)
+        public PaymentService(IPaymentRepository paymentRepo, IConfiguration configuration, IOrdersService ordersService)
         {
+            _ordersService = ordersService;
             _paymentRepo = paymentRepo;
             _connectionString = configuration.GetConnectionString("g3project");
         }
@@ -56,5 +58,27 @@ namespace Chapeau.Services
                 return false;
             }
         }
+        public bool CreateAndFinishPayment(PaymentInfo payment)
+        {
+            try
+            {
+                var summary = _ordersService.GetOrderSummary(payment.TableID);
+                if (summary == null || summary.Items == null || !summary.Items.Any())
+                    return false;
+
+                payment.OrderID = summary.OrderID;
+                payment.VATLow = summary.LowVAT * (payment.TotalAmount / summary.TotalAmount);
+                payment.VATHigh = summary.HighVAT * (payment.TotalAmount / summary.TotalAmount);
+                payment.PaymentDatetime = DateTime.Now;
+
+                return FinishPayment(payment);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("❌ CreateAndFinishPayment error: " + ex.Message);
+                return false;
+            }
+        }
+
     }
 }

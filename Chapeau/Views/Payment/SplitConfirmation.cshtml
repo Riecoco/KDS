@@ -1,3 +1,33 @@
-﻿<h2>✅ Split Payment Completed</h2>
-<p>All payments have been processed and saved.</p>
-<a href="/Home/Index">Back to Dashboard</a>
+﻿@model Chapeau.Models.PaymentInfo
+@{
+    Layout = "_Layout";
+}
+
+<div class="d-flex justify-content-center align-items-center vh-100 bg-primary-subtle">
+    <div class="bg-dark text-white rounded p-5 text-center" style="width: 400px;">
+        <div class="mb-3">
+            <img src="https://cdn-icons-png.flaticon.com/512/845/845646.png" alt="Check" width="50" />
+            <h5 class="text-success mt-2">Paid</h5>
+            <h1>€@Model.TotalAmount.ToString("F2")</h1>
+        </div>
+
+        <div class="bg-light text-dark rounded p-3 mb-4">
+            <h6><strong>Payment Detail</strong></h6>
+            <p><strong>Order No.:</strong> @Model.OrderID</p>
+            <p><strong>Total:</strong> €@Model.TotalAmount.ToString("F2")</p>
+            <p><strong>Date & Time:</strong> @Model.PaymentDatetime.ToString("yyyy/MM/dd – HH:mm:ss")</p>
+            <p><strong>Payment Method:</strong> @Model.PaymentMethod</p>
+            <p><strong>Name:</strong> Guest</p>
+        </div>
+
+        <form method="get" asp-controller="Table" asp-action="ManageTables">
+            <button class="btn btn-light w-100 mb-2" type="submit">
+                🖨 Print the Bill
+            </button>
+        </form>
+
+        <a href="/Table/ManageTables" class="btn btn-outline-light btn-circle mt-3">
+            ❌
+        </a>
+    </div>
+</div>

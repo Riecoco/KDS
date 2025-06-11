@@ -1,8 +1,6 @@
 ﻿using Chapeau.Models.OrdersModels;
 using Chapeau.Models;
 using Microsoft.Data.SqlClient;
-using Chapeau.Repositories;
-using Chapeau.Repositories.OrdersRepos;
 using Chapeau.ViewModels;
 
 namespace Chapeau.Repositories.OrdersRepos
@@ -10,13 +8,11 @@ namespace Chapeau.Repositories.OrdersRepos
     public class OrdersRepo : IOrdersRepo
     {
         private readonly string? _connectionString;
-        private readonly IOrderedItemRepo _orderedItemRepo;
 
-        public OrdersRepo(IConfiguration configuration, IOrderedItemRepo orderedItemRepo)
+        public OrdersRepo(IConfiguration configuration)
         {
             //get (database) connectionstring from appsettings
             _connectionString = configuration.GetConnectionString("g3project");
-            _orderedItemRepo = orderedItemRepo;
         }
 
         List<Orders> ordersList = new List<Orders>();

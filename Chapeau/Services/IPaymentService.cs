@@ -10,6 +10,7 @@ namespace Chapeau.Services
     public interface IPaymentService
     {
         bool FinishPayment(PaymentInfo payment);
+        bool CreateAndFinishPayment(PaymentInfo payment);
 
     }
 }

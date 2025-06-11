@@ -1,75 +1,100 @@
 ﻿@model Chapeau.ViewModels.SplitPaymentViewModel
+@using Chapeau.Models
 
 <h2>Split Bill</h2>
 
 <form asp-action="SplitBill" method="post">
-    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <input type="hidden" name="TableID" value="@Model.TableID" />
+    <input type="hidden" name="TotalAmount" value="@Model.TotalAmount" />
+    <input type="hidden" name="VATLow" value="@Model.VATLow" />
+    <input type="hidden" name="VATHigh" value="@Model.VATHigh" />
+    <input type="hidden" name="NumberOfPeople" id="PeopleCount" value="@Model.NumberOfPeople" />
 
-    @* Hidden inputs *@
-    <input type="hidden" asp-for="TableID" />
-    <input type="hidden" asp-for="TotalAmount" />
-    <input type="hidden" asp-for="VATLow" />
-    <input type="hidden" asp-for="VATHigh" />
+    <p><strong>Amount Per Person:</strong> €<span id="PerPerson">@Model.AmountPerPerson.ToString("F2")</span></p>
 
-    <div class="form-group">
-        <label asp-for="NumberOfPeople">Number of People:</label>
-        <input asp-for="NumberOfPeople" type="number" min="1" onchange="this.form.submit()" class="form-control" />
+    <div class="bg-light p-3 rounded mb-3 text-dark">
+        <p><strong>Base Order Total:</strong> €<span id="BaseTotal">@Model.TotalAmount.ToString("F2")</span></p>
+
+        <div class="form-group">
+            <label for="TipAmount">Add Tip (€):</label>
+            <input id="TipAmount" name="TipAmount" type="number" step="0.5" class="form-control" value="@Model.TipAmount" />
+        </div>
+
+        <p class="mt-2">
+            <strong>Total to Pay (with tip):</strong>
+            €<span id="TotalWithTip">@Model.TotalWithTip.ToString("F2")</span>
+        </p>
     </div>
 
-    @* Its comment since for user story 3 they can Pay more and that is calculated as tip *@
-    @* <div class="form-group">
-        <label for="TipAmount">Tip (€):</label>
-        <input asp-for="TipAmount" type="number" step="0.5" class="form-control" onchange="this.form.submit()" />
-    </div> *@ 
-
-
-    <h3>Amount Per Person: @Model.AmountPerPerson €</h3>
-
-    @for (int i = 0; i < Model.NumberOfPeople; i++)
+    @for (int i = 0; i < Model.PersonPayments.Count; i++)
     {
-        <fieldset class="mt-3 mb-3 border p-3 rounded">
-            <legend>Person @(i + 1)</legend>
-
-            <input type="hidden" name="PersonPayments[@i].PersonNumber" value="@i" />
+        <div class="card mb-3 p-3">
+            <h4>Person @(i + 1)</h4>
 
             <div class="form-group">
-                <label for="Amount_@i">Amount to Pay (€):</label>
-                <input name="PersonPayments[@i].Amount" id="Amount_@i" type="number" step="0.01" class="form-control"
-                    required />
-                <span asp-validation-for="PersonPayments[@i].Amount" class="text-danger"></span>
+                <label>Amount to Pay (€):</label>
+                <input name="PersonPayments[@i].Amount" type="number" step="0.01"
+                       value="@Model.PersonPayments[i].Amount"
+                       class="form-control amount-input" />
             </div>
 
             <div class="form-group">
-                <label for="PaymentMethod_@i">Payment Method:</label>
-                <select name="PersonPayments[@i].PaymentMethod" id="PaymentMethod_@i" class="form-control" required>
-                    <option value="">Select</option>
-                    <option>Cash</option>
-                    <option>Credit Card</option>
-                    <option>Debit Card</option>
+                <label>Payment Method:</label>
+                <select name="PersonPayments[@i].PaymentMethod" class="form-control">
+                    <option value="Cash">Cash</option>
+                    <option value="CreditCard">Credit Card</option>
+                    <option value="DebitCard">Debit Card</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label for="Feedback_@i">Feedback:</label>
-                <input name="PersonPayments[@i].Feedback" id="Feedback_@i" class="form-control" />
+                <label>Feedback:</label>
+                <input name="PersonPayments[@i].Feedback" class="form-control" />
             </div>
-        </fieldset>
-    }
-
-    @if (ViewBag.TotalPaid != null && ViewBag.TotalPaid > 0)
-    {
-        <div class="alert alert-info mt-3">
-            <strong>Total Paid:</strong>@String.Format("{0:0.00}", ViewBag.TotalPaid) € <br />
-            <strong>Required:</strong> @String.Format("{0:0.00}", ViewBag.RequiredAmount) € <br />
-            @if (ViewBag.Tip > 0)
-            {
-        <strong>Tip:</strong> 
-        @String.Format("{0:0.00}", ViewBag.Tip) 
-                }
         </div>
     }
 
-    <div class="mt-4">
-        <button type="submit" class="btn btn-primary">Confirm Split Payment</button>
+    @{
+        var totalPaid = (Model.PersonPayments != null) ? Model.PersonPayments.Sum(p => p.Amount) : 0;
+        var required = Model.TotalWithTip;
+        var tip = totalPaid - required;
+    }
+
+    <div class="bg-info p-3 rounded text-dark">
+        <p><strong>Total Paid:</strong> €@totalPaid.ToString("F2")</p>
+        <p><strong>Required:</strong> €@required.ToString("F2")</p>
+        <p><strong>Final Tip (incl. extra):</strong> €@tip.ToString("F2")</p>
     </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Confirm Split Payment</button>
 </form>
+@* javascript code to calculate the split payment and display it on the page *@
+@section Scripts {
+    <script>
+        const baseTotal = parseFloat(document.getElementById('BaseTotal').innerText.replace(',', '.'));
+        const tipInput = document.getElementById('TipAmount');
+        const totalWithTip = document.getElementById('TotalWithTip');
+        const perPersonLabel = document.getElementById('PerPerson');
+        const peopleCount = parseInt(document.getElementById('PeopleCount').value);
+        const amountInputs = document.querySelectorAll('.amount-input');
+
+        function updateTotal() {
+            let tip = parseFloat(tipInput.value.replace(',', '.'));
+            if (isNaN(tip)) tip = 0;
+
+            const total = baseTotal + tip;
+            const perPerson = total / peopleCount;
+
+            totalWithTip.innerText = total.toFixed(2).replace('.', ',');
+            perPersonLabel.innerText = perPerson.toFixed(2).replace('.', ',');
+
+            amountInputs.forEach(input => {
+                input.value = perPerson.toFixed(2).replace('.', ',');
+            });
+        }
+
+        tipInput.addEventListener('input', updateTotal);
+        window.addEventListener('DOMContentLoaded', updateTotal);
+    </script>
+}
+

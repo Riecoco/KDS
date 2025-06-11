@@ -6,39 +6,56 @@ using Chapeau.Models;
 using Chapeau.Services;
 using Chapeau.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Chapeau.Services.OrdersServices;
+
 
 namespace Chapeau.Controllers
 {
     public class PaymentController : Controller
     {
         private readonly IPaymentService _paymentService;
+        private readonly IOrdersService _ordersService;
 
-        public PaymentController(IPaymentService paymentService)
+        public PaymentController(IPaymentService paymentService, IOrdersService ordersService)
         {
+            _ordersService = ordersService;
             _paymentService = paymentService;
         }
-
         [HttpGet]
         public IActionResult SplitBill(int tableId, decimal totalAmount, decimal vatLow, decimal vatHigh)
         {
+            int people = 2;
+
             var viewModel = new SplitPaymentViewModel
             {
                 TableID = tableId,
                 TotalAmount = totalAmount,
                 VATLow = vatLow,
                 VATHigh = vatHigh,
-                NumberOfPeople = 2 // default, can be changed by user
+                NumberOfPeople = people
             };
+
+            for (int i = 0; i < people; i++)
+            {
+                viewModel.PersonPayments.Add(new SplitPersonPayment
+                {
+                    PersonNumber = i + 1,
+                    Amount = Math.Round(totalAmount / people, 2),
+                    PaymentMethod = PaymentMethod.Cash
+                });
+            }
+
             return View(viewModel);
         }
 
         [HttpPost]
         public IActionResult SplitBill(SplitPaymentViewModel vm)
         {
+            decimal baseAmount = vm.TotalAmount;
+            decimal inputTip = vm.TipAmount ?? 0;
+            decimal requiredAmount = baseAmount + inputTip;
             decimal totalPaid = vm.PersonPayments.Sum(p => p.Amount);
-            decimal requiredAmount = vm.TotalAmount;
-            decimal tip = totalPaid - requiredAmount;
-
+            decimal autoTip = totalPaid - requiredAmount;
 
             for (int i = 0; i < vm.PersonPayments.Count; i++)
             {
@@ -50,20 +67,22 @@ namespace Chapeau.Controllers
                         $"Person {i + 1} must pay at least €{vm.AmountPerPerson:F2}. You entered €{person.Amount:F2}. Please add €{shortfall:F2} more.");
                 }
             }
+
             if (totalPaid < requiredAmount)
             {
                 ModelState.AddModelError("", $"Total paid (€{totalPaid}) is less than the total amount due (€{requiredAmount}).");
             }
-            ViewBag.TotalPaid = totalPaid;
-            ViewBag.RequiredAmount = requiredAmount;
-            ViewBag.Tip = tip > 0 ? tip : 0;
 
             if (!ModelState.IsValid)
             {
+                ViewBag.TotalPaid = totalPaid;
+                ViewBag.RequiredAmount = requiredAmount;
+                ViewBag.Tip = inputTip + (autoTip > 0 ? autoTip : 0); // ✅ FIXED
                 return View(vm);
             }
 
-
+            PaymentInfo lastPayment = null;
+            decimal finalTipPerPerson = (inputTip + (autoTip > 0 ? autoTip : 0)) / vm.PersonPayments.Count;
 
             foreach (var person in vm.PersonPayments)
             {
@@ -71,19 +90,17 @@ namespace Chapeau.Controllers
                 {
                     TableID = vm.TableID,
                     TotalAmount = person.Amount,
-                    TipAmount = tip / vm.PersonPayments.Count,  // Split tip evenly
-                    PaymentDatetime = DateTime.Now,
-                    VATLow = vm.VATLow * (person.Amount / totalPaid),
-                    VATHigh = vm.VATHigh * (person.Amount / totalPaid),
+                    TipAmount = finalTipPerPerson,
                     Feedback = person.Feedback,
                     PaymentMethod = person.PaymentMethod
                 };
 
-                _paymentService.FinishPayment(payment);
+                _paymentService.CreateAndFinishPayment(payment);
+                lastPayment = payment;
             }
 
-            return RedirectToAction("SplitConfirmation");
+            return View("SplitConfirmation", lastPayment);
         }
+
     }
 }
-

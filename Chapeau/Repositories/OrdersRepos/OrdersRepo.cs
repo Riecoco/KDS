@@ -1,4 +1,5 @@
 ﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Models;
 using Microsoft.Data.SqlClient;
 using Chapeau.Repositories;
 using Chapeau.Repositories.OrdersRepos;
@@ -50,17 +51,16 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //modern version of a switch-case block, maps the role to the condition. last line means everything else returns null.
-        private string? GetCardFilterForRole(string role)
+        private string? GetCardFilterForRole(Role role)
         {
             return role switch
             {
-                "Bartender" => "WHERE MCI.CardID = 3",
-                "Chef" => "WHERE MCI.CardID IN(1,2)",
-                _ => null
+                Role.Bartender => "WHERE MCI.CardID = 3",
+                _=> "WHERE MCI.CardID IN(1,2)",
             };
         }
 
-        private string QueryByRoleAndStatus(string role)
+        private string QueryByRoleAndStatus(Role role)
         {
             string baseQuery = GetBaseQuery();
             string? cardFilter = GetCardFilterForRole(role);
@@ -71,7 +71,7 @@ namespace Chapeau.Repositories.OrdersRepos
             return baseQuery + cardFilter + endClause;
         }
 
-        public List<Orders> GetOrdersByStatusAndRole(bool isCompleted, string role)
+        public List<Orders> GetOrdersByStatusAndRole(bool isCompleted, Role role)
         {
             List<Orders> orders = new List<Orders>();
             string query = QueryByRoleAndStatus(role);

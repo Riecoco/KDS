@@ -1,4 +1,5 @@
 ﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Models;
 
 namespace Chapeau.Services.OrdersServices
 {
@@ -19,7 +20,7 @@ namespace Chapeau.Services.OrdersServices
         }
 
         //takes any list of orders and initializes it with ordered items and menu items.
-        private List<Orders> PrepareOrders(List<Orders> orders, string role)
+        private List<Orders> PrepareOrders(List<Orders> orders, Role role)
         {
             // get the ordered items and initialise the menu items inside them
             var orderedItems = _orderedItemService.GetItemsByRole(role);
@@ -27,18 +28,50 @@ namespace Chapeau.Services.OrdersServices
 
             // group the ordered items by order id and assign them to each order in the list of orders
             var grouped = _orderedItemService.GroupOrderedItemsByOrderId(orderedItems);
-            _orderedItemService.AddOrderedItemstoOrdersByOrderId(orders, grouped);
 
+            //categorize the grouped items
+            CategorizeItems(orders, grouped);
             return orders;
         }
 
-        public List<Orders> GrabRunningOrders(string role)
+        private void CategorizeItems(List<Orders>orders, Dictionary<int, List<Models.OrdersModels.OrderedItem>> orderedItems)
+        {
+            foreach(var order in orders)
+            {
+                if (orderedItems.TryGetValue(order.OrderID, out var items))
+                    foreach (var item in items)
+                {
+                    switch (item.MenuItem?.Category)
+                    {
+                        case Models.Category.Starter:
+                            order.Starter?.Add(item); break;
+
+                        case Models.Category.Entremet:
+                            order.Entremet?.Add(item); break;
+
+                        case Models.Category.Main:
+                            order.Main?.Add(item); break;
+
+                        case Models.Category.Dessert:
+                            order.Dessert?.Add(item); break;
+
+                        case Models.Category.Wines:
+                        case Models.Category.Beers:
+                        case Models.Category.Soft:
+                        case Models.Category.Spirit:
+                            order.Drinks!.Add(item); break;
+                    }
+                }
+            }
+        }
+
+        public List<Orders> GrabRunningOrders(Role role)
         {
             var orders = _ordersService.GetRunning(role);
             return PrepareOrders(orders, role);
         }
 
-        public List<Orders> GrabCompletedOrders(string role)
+        public List<Orders> GrabCompletedOrders(Role role)
         {
             var orders = _ordersService.GetCompleted(role);
             return PrepareOrders(orders, role);

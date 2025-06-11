@@ -1,4 +1,5 @@
-﻿using Chapeau.Models.OrdersModels;
+﻿using Chapeau.Models;
+using Chapeau.Models.OrdersModels;
 using Chapeau.Repositories;
 using Chapeau.Repositories.OrdersRepos;
 using Chapeau.ViewModels;
@@ -18,12 +19,12 @@ namespace Chapeau.Services.OrdersServices
             return _ordersRepo.GetAll();
         }
 
-        public List<Orders> GetRunning(string role)
+        public List<Orders> GetRunning(Role role)
         {
             return _ordersRepo.GetOrdersByStatusAndRole(false, role);
         }
 
-        public List<Orders> GetCompleted(string role)
+        public List<Orders> GetCompleted(Role role)
         {
             return _ordersRepo.GetOrdersByStatusAndRole(true, role);
         }

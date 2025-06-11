@@ -32,10 +32,46 @@
                             </div>
                             <p>Ordered At: @order.OrderedAt</p>
 
-                            @foreach (var orderedItem in order.OrderedItems)
+                            @if (order.Starter.Any())
                             {
-                                <oartial Name="_RenderItems" />
+                                <h3>Starters</h3>
+                                @foreach (var item in order.Starter)
+                                {
+                                    <partial name="_RenderItems" model="item" />
+                                }
                             }
+                            @if (order.Main.Any())
+                            {
+                                <h3>Mains</h3>
+                                @foreach (var item in order.Main)
+                                {
+                                    <partial name="_RenderItems" model="item" />
+                                }
+                            }
+                            @if (order.Entremet.Any())
+                            {
+                                <h3>Entremet</h3>
+                                @foreach (var item in order.Entremet)
+                                {
+                                    <partial name="_RenderItems" model="item" />
+                                }
+                            }
+                            @if (order.Dessert.Any())
+                            {
+                                <h3>Dessert</h3>
+                                @foreach (var item in order.Dessert)
+                                {
+                                    <partial name="_RenderItems" model="item" />
+                                }
+                            }
+                            @if (order.Drinks.Any())
+                            {
+                                @foreach (var item in order.Drinks)
+                                {
+                                    <partial name="_RenderItems" model="item" />
+                                }
+                            }
+
                             <form asp-controller="Expediter" asp-action="ChangeOrderStatus" method="post">
                                 <label class="switch">
                                     <input type="hidden" name="OrderID" value="@order.OrderID" />

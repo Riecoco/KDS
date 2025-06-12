@@ -1,4 +1,5 @@
 ﻿using Chapeau.Models;
+using Chapeau.Models.OrdersModels;
 namespace Chapeau.Repositories.OrdersRepos
 {
     public interface IOrderedItemRepo
@@ -7,5 +8,6 @@ namespace Chapeau.Repositories.OrdersRepos
         Dictionary<int, List<Models.OrdersModels.OrderedItem>> GroupOrderedItemsByOrderId(List<Models.OrdersModels.OrderedItem> orderedItems);
         Models.OrdersModels.OrderedItem? GetById(int id);
         void ChangePrepStatus(Models.OrdersModels.OrderedItem item);
+        void ChangeFoodCoursePrepStatus(int orderID, Category category, PrepStatus status);
     }
 }

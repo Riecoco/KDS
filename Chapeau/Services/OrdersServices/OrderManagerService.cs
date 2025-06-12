@@ -34,36 +34,30 @@ namespace Chapeau.Services.OrdersServices
             return orders;
         }
 
-        private void CategorizeItems(List<Orders>orders, Dictionary<int, List<Models.OrdersModels.OrderedItem>> orderedItems)
+        private void CategorizeItems(List<Orders> orders, Dictionary<int, List<OrderedItem>> orderedItems)
         {
-            foreach(var order in orders)
+            foreach (var order in orders)
             {
+                //check for any ordered items in the list for the particular order if there are store them in items then...
                 if (orderedItems.TryGetValue(order.OrderID, out var items))
-                    foreach (var item in items)
                 {
-                    switch (item.MenuItem?.Category)
+                    foreach (var item in items)
                     {
-                        case Models.Category.Starter:
-                            order.Starter?.Add(item); break;
+                        var category = item.MenuItem?.Category; //get the category of the menu item
+                        if (category == null) //skip the item if the category doesn't exist
+                            continue;
 
-                        case Models.Category.Entremet:
-                            order.Entremet?.Add(item); break;
+                        if (!order.CategorizedItems.ContainsKey(category.Value)) //if the dictionary doesn't already have this category as a key
+                        {
+                            order.CategorizedItems[category.Value] = new List<OrderedItem>(); //make a new list of ordered items for that category; .Value used because menuitem is nullable
+                        }
 
-                        case Models.Category.Main:
-                            order.Main?.Add(item); break;
-
-                        case Models.Category.Dessert:
-                            order.Dessert?.Add(item); break;
-
-                        case Models.Category.Wines:
-                        case Models.Category.Beers:
-                        case Models.Category.Soft:
-                        case Models.Category.Spirit:
-                            order.Drinks!.Add(item); break;
+                        order.CategorizedItems[category.Value].Add(item); //add the item to the category
                     }
                 }
             }
         }
+
 
         public List<Orders> GrabRunningOrders(Role role)
         {

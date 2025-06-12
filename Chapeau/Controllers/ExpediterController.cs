@@ -26,6 +26,8 @@ namespace Chapeau.Controllers
             User? loggedInUser = HttpContext.Session.GetObject<User>("LoggedInUser");
             ViewData["LoggedInUser"] = loggedInUser;
 
+            ViewData["IsCompletedView"] = false;
+
             // Check if loggedInUser is null to avoid null reference issues
             if (loggedInUser == null)
             {
@@ -37,6 +39,25 @@ namespace Chapeau.Controllers
 
             return View(runningOrders);
 
+        }
+
+        [HttpGet("GetCompleted")]
+        public IActionResult GetCompleted()
+        {
+            // Return the user that is currently logged in
+            User? loggedInUser = HttpContext.Session.GetObject<User>("LoggedInUser");
+            ViewData["LoggedInUser"] = loggedInUser;
+
+            ViewData["IsCompletedView"] = true;
+
+            // Check if loggedInUser is null to avoid null reference issues
+            if (loggedInUser == null)
+            {
+                // Handle the case where no user is logged in (e.g., redirect to login page)
+                return RedirectToAction("Login", "Users");
+            }
+            List<Orders> completedOrders = _orderManagerService.GrabCompletedOrders(loggedInUser.Role);
+            return View("Index", completedOrders);
         }
 
         [HttpPost("ChangePrepStatus")]

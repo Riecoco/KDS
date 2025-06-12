@@ -8,10 +8,14 @@
 
 @*Fiters + Heading*@
 <div class="d-flex justify-content-between">
-    <h1>@loggedInUser?.Role Home</h1>
+    <h1>@loggedInUser?.Role Workstation</h1>
     <div class="d-flex">
-        <button class="btn btn-primary me-2">COMPLETED</button>
-        <button class="btn btn-primary me-2">ALL</button>
+        <form asp-controller="Expediter" asp-action="Index" method="get">
+            <button class="btn @(ViewData["IsCompletedView"] as bool? == true ? "btn-outline-primary" : "btn-primary") me-2" type="submit">RUNNING</button>
+        </form>
+        <form asp-controller="Expediter" asp-action="GetCompleted" method="get">
+            <button class="btn @(ViewData["IsCompletedView"] as bool? == true ? "btn-primary" : "btn-outline-primary") me-2" type="submit">COMPLETED</button>
+        </form>
     </div>
 </div>
 

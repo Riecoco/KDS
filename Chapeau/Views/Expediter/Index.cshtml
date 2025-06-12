@@ -32,45 +32,32 @@
                             </div>
                             <p>Ordered At: @order.OrderedAt</p>
 
-                            @if (order.Starter.Any())
+
+                            @foreach (var group in order.CategorizedItems)
                             {
-                                <h3>Starters</h3>
-                                @foreach (var item in order.Starter)
+                                <div>
+                                    <h3>@group.Key</h3>
+                                    <form asp-controller="Expediter" asp-action="MarkInPrep" method="post" class="d-inline">
+                                        <input type="hidden" name="orderID" value="@order.OrderID" />
+                                        <input type="hidden" name="category" value="@group.Key" />
+                                        <button class="btn @(group.Value.All(i => i.Status == Chapeau.Models.OrdersModels.PrepStatus.Preparing) ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                            Mark As Preparing
+                                        </button>
+                                    </form>
+                                    <form asp-controller="Expediter" asp-action="MarkReady" method="post" class="d-inline">
+                                        <input type="hidden" name="orderID" value="@order.OrderID" />
+                                        <input type="hidden" name="category" value="@group.Key" />
+                                        <button class="btn @(group.Value.All(i => i.Status == Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve) ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                            Mark As Ready
+                                        </button>
+                                    </form>
+                                </div>
+                                foreach (var item in group.Value)
                                 {
                                     <partial name="_RenderItems" model="item" />
                                 }
                             }
-                            @if (order.Main.Any())
-                            {
-                                <h3>Mains</h3>
-                                @foreach (var item in order.Main)
-                                {
-                                    <partial name="_RenderItems" model="item" />
-                                }
-                            }
-                            @if (order.Entremet.Any())
-                            {
-                                <h3>Entremet</h3>
-                                @foreach (var item in order.Entremet)
-                                {
-                                    <partial name="_RenderItems" model="item" />
-                                }
-                            }
-                            @if (order.Dessert.Any())
-                            {
-                                <h3>Dessert</h3>
-                                @foreach (var item in order.Dessert)
-                                {
-                                    <partial name="_RenderItems" model="item" />
-                                }
-                            }
-                            @if (order.Drinks.Any())
-                            {
-                                @foreach (var item in order.Drinks)
-                                {
-                                    <partial name="_RenderItems" model="item" />
-                                }
-                            }
+                            
 
                             <form asp-controller="Expediter" asp-action="ChangeOrderStatus" method="post">
                                 <label class="switch">

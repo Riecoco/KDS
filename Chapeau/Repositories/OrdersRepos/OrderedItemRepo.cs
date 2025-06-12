@@ -13,25 +13,6 @@ namespace Chapeau.Repositories.OrdersRepos
             _connectionString = configuration.GetConnectionString("g3project");
         }
 
-        public Models.OrdersModels.OrderedItem? GetById(int id)
-        {
-            Console.WriteLine($"GetById called with ID: {id}");
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                string query = "SELECT OrderedItemID, OrderID, ItemID, Quantity, PrepStatus, CreatedAt, Note FROM ORDERED_ITEM WHERE OrderedItemID = @OrderedItemID";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@OrderedItemID", id);
-                cmd.Connection.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-                if (reader.Read())
-                {
-                    return ReadOrderedItems(reader);
-                }
-
-            }
-            return null;
-        }
-
         //converts object to string and then converts that into enum, if it fails nothing will be returned
         private Models.OrdersModels.PrepStatus ParsePrepStatus(object? value)
         {
@@ -39,7 +20,7 @@ namespace Chapeau.Repositories.OrdersRepos
             return status;
         }
 
-        //Filling an Models.OrdersModels.OrderedItem object/instance
+        //Filling an OrderedItem object/instance
         private Models.OrdersModels.OrderedItem ReadOrderedItems(SqlDataReader reader)
         {
             int orderedItemID = (int)reader["OrderedItemID"];
@@ -52,6 +33,23 @@ namespace Chapeau.Repositories.OrdersRepos
             return new Models.OrdersModels.OrderedItem(orderedItemID, orderID, itemID, quantity, status, createdAt, note);
         }
 
+        public Models.OrdersModels.OrderedItem? GetById(int id)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = "SELECT OrderedItemID, OrderID, ItemID, Quantity, PrepStatus, CreatedAt, Note FROM ORDERED_ITEM WHERE OrderedItemID = @OrderedItemID";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@OrderedItemID", id);
+                cmd.Connection.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    return ReadOrderedItems(reader);
+                }
+            }
+            return null;
+        }
+
         string GetBaseQuery()
         {
             return @"SELECT OrderedItemID, OrderID, O.ItemID, Quantity, PrepStatus, CreatedAt, Note FROM ORDERED_ITEM AS O 
@@ -60,16 +58,16 @@ namespace Chapeau.Repositories.OrdersRepos
                             ";
         }
 
+        // if the user is a bartender select items that only belong to CARD = "DRINKS" otherwise select the items that are lunch and dinner
         string? GetCardFilterForRole(Role role)
         {
             return role switch
             {
                 Role.Bartender => "WHERE MCI.CardID = 3;",
-                _=> "WHERE MCI.CardID IN(1,2);"
+                _ => "WHERE MCI.CardID IN(1,2);"
             };
         }
 
-        // if the user is a bartender select items that only belong to CARD = "DRINKS" otherwise select the items that are lunch and dinner
         string QueryByRole(Role role)
         {
             string? cardFilter = GetCardFilterForRole(role);
@@ -95,6 +93,11 @@ namespace Chapeau.Repositories.OrdersRepos
             return items;
         }
 
+        public Dictionary<int, List<Models.OrdersModels.OrderedItem>> GroupOrderedItemsByOrderId(List<Models.OrdersModels.OrderedItem> orderedItems)
+        {
+            return orderedItems.GroupBy(i => i.OrderID).ToDictionary(g => g.Key, g => g.ToList());
+        }
+
         public void ChangePrepStatus(Models.OrdersModels.OrderedItem item)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
@@ -108,9 +111,23 @@ namespace Chapeau.Repositories.OrdersRepos
             }
         }
 
-        public Dictionary<int, List<Models.OrdersModels.OrderedItem>> GroupOrderedItemsByOrderId(List<Models.OrdersModels.OrderedItem> orderedItems)
+        public void ChangeFoodCoursePrepStatus(int orderID, Category category, PrepStatus status)
         {
-            return orderedItems.GroupBy(i => i.OrderID).ToDictionary(g => g.Key, g => g.ToList());
+            using(SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = @"UPDATE O
+                                 SET O.PrepStatus = @Status
+                                 FROM ORDERED_ITEM AS O
+                                 JOIN MENU_ITEM AS M ON O.ItemID = M.ItemID
+                                 WHERE O.OrderID = @OrderID 
+                                 AND M.Category = @category";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Connection.Open();
+                cmd.Parameters.AddWithValue("@Category", category.ToString());
+                cmd.Parameters.AddWithValue("@OrderID", orderID.ToString());
+                cmd.Parameters.AddWithValue("@Status", status.ToString());
+                cmd.ExecuteNonQuery();
+            }
         }
     }
 }

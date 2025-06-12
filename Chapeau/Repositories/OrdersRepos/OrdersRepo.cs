@@ -22,7 +22,6 @@ namespace Chapeau.Repositories.OrdersRepos
             return ordersList.FirstOrDefault(x => x.OrderID == id);
         }
 
-        //creating architecture that supports nesting.
         public Orders ReadOrder(SqlDataReader reader)
         {
             int orderID = (int)reader["OrderID"];
@@ -36,7 +35,6 @@ namespace Chapeau.Repositories.OrdersRepos
 
         //Nana Yaa's Methods
         //orders that have lunch or dinner items should not be shown for the bartender
-
         private string GetBaseQuery()
         {
             return @"SELECT DISTINCT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback 
@@ -46,13 +44,13 @@ namespace Chapeau.Repositories.OrdersRepos
              JOIN MENU_CARD_ITEM AS MCI ON M.ItemID = MCI.ItemID ";
         }
 
-        //modern version of a switch-case block, maps the role to the condition. last line means everything else returns null.
+        //modern version of a switch-case block, maps the role to the condition. last line means everything else returns food
         private string? GetCardFilterForRole(Role role)
         {
             return role switch
             {
                 Role.Bartender => "WHERE MCI.CardID = 3",
-                _=> "WHERE MCI.CardID IN(1,2)",
+                _ => "WHERE MCI.CardID IN(1,2)"
             };
         }
 
@@ -63,7 +61,6 @@ namespace Chapeau.Repositories.OrdersRepos
             string endClause = " AND O.IsCompleted = @IsCompleted ORDER BY OrderedAt DESC";
 
             if (cardFilter == null) return string.Empty;
-
             return baseQuery + cardFilter + endClause;
         }
 
@@ -73,14 +70,12 @@ namespace Chapeau.Repositories.OrdersRepos
             string query = QueryByRoleAndStatus(role);
             if (string.IsNullOrEmpty(query))
                 return orders;
-
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 SqlCommand command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@IsCompleted", isCompleted);
                 command.Connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
-
                 while (reader.Read())
                 {
                     orders.Add(ReadOrder(reader));
@@ -120,39 +115,6 @@ namespace Chapeau.Repositories.OrdersRepos
             }
             return orders;
         }
-
-        // What is supposed to happen?
-        // for each order in the model that is displayed on the screen, 
-        // I want to display the ordered items that belong to that order (this means that the orderid in that ordereditem must match the orderid in the order
-        // how can i do that?
-        // 1. get orders from the database. This means all full orders not just their name and price
-        // 2. get a list of ordered items from the database
-        // 3. sift through this list to find items that have orderid = orderid of the order? perhaps make a method GetMatchingItems this will not return first or default but rather just checks if it matches the order id
-        //    maybe something like
-        //    List<OrderedItem> GetMatchingItems(Orders order, List<OrderedItem> items){
-        //      List<OrderedItem> matches = new();
-        //      matches.Add(x => x.OrderID == order.OrderID);
-        //      return matches;
-        //    } 
-        //    void AddItems(Order order, List<OrderedItem> items) {
-        //      order.OrderedItems.AddRange(items);
-        //    }
-        // 4. display the list of orders with their items in the view
-        // alternate solution:
-        // create an sql query that groups all the items in the database by orderid, select all the rows with argument orderid and store them in a list
-        // ai solution:
-        /*
-            // 3. Group items by OrderID first
-                var itemsByOrder = allItems.GroupBy(i => i.OrderID)  // grooups items by order id
-                           .ToDictionary(g => g.Key, g => g.ToList()); // puts the items in a dictionary, the key is the orderid, the value is the list of grouped items
-
-            // 4. Assign items to orders
-                foreach (var order in orders)
-                {
-                    if (itemsByOrder.TryGetValue(order.OrderID, out var items)) //if there is are items that have order.orderid, take those items and assign them to the order's list
-                        order.OrderedItems = items;
-                }
-         */
 
         //Hanieh Method
         public OrderSummary GetOrderSummary(int tableId)

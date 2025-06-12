@@ -14,11 +14,8 @@
             } 
         }
         public List<OrderedItem> OrderedItems { get; set; } = new List<OrderedItem>();
-        public List<OrderedItem>? Main { get; set; } = new();
-        public List<OrderedItem>? Entremet { get; set; } = new();
-        public List<OrderedItem>? Starter { get; set; } = new();
-        public List<OrderedItem>? Dessert { get; set; } = new();
-        public List<OrderedItem>? Drinks { get; set; } = new();
+
+        public Dictionary<Category, List<OrderedItem>> CategorizedItems = new();
 
         public Orders(int orderID, int tableID, bool isCompleted, DateTime orderedAt, string? feedback)
         {

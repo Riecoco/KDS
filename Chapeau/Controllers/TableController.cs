@@ -37,6 +37,11 @@ namespace Chapeau.Controllers
             var allTables = _tableServices.GetAllTables() ?? new List<Tables>();
             var unavailableIds = GetUnavailableTableIdsFromSession();
 
+            foreach (var table in allTables)
+            {
+                UpdateTableStatusBasedOnOrders(table.TableID);
+            }
+
             var viewModel = new ManageTablesViewModel
             {
                 AvailableTables = allTables.Where(t => !unavailableIds.Contains(t.TableID)).ToList(),
@@ -85,16 +90,23 @@ namespace Chapeau.Controllers
             SaveUnavailableTableIdsToSession(unavailableIds);
             return RedirectToAction(nameof(ManageTables));
         }
-        //Testing to block status of tables with orders
+       
         [HttpPost]
         public IActionResult SetStatus(int tableId, Status status)
         {
-            // Only check for running orders if trying to set status to Free
+            // Only check if someone is trying to set to Free
             if (status == Status.Free)
             {
-                var orderStatus = _ordersService.GetTableOrderStatus(tableId);
+                // Check, is there a pending order?
+                var order = _ordersService.GetByID(tableId);
+                if (order != null && !order.IsCompleted)
+                {
+                    TempData["Error"] = "Cannot free table with pending order.";
+                    return RedirectToAction("ManageTables");
+                }
 
-                // Check if there are any orders in Ordered or Preparing state
+                // Then check running orders (prep status of drink and food)
+                var orderStatus = _ordersService.GetTableOrderStatus(tableId);
                 bool hasRunningOrders = (orderStatus.HasDrinks && orderStatus.DrinkStatus != PrepStatus.Ready_to_serve) ||
                                        (orderStatus.HasFood && orderStatus.FoodStatus != PrepStatus.Ready_to_serve);
 
@@ -106,6 +118,8 @@ namespace Chapeau.Controllers
             }
 
             _tableServices.SetTableStatus(tableId, status);
+            UpdateTableStatusBasedOnOrders(tableId);  // Recheck the status based on orders (this will override to Occupied if needed)
+
             return RedirectToAction("ManageTables");
         }
 
@@ -120,6 +134,36 @@ namespace Chapeau.Controllers
         private void SaveUnavailableTableIdsToSession(List<int> ids)
         {
             HttpContext.Session.SetString(UnavailableSessionKey, JsonSerializer.Serialize(ids));
+        }
+        private void UpdateTableStatusBasedOnOrders(int tableId)
+        {
+            // Check for any orders (pending or completed)
+            var order = _ordersService.GetByID(tableId);
+            var orderStatus = _ordersService.GetTableOrderStatus(tableId);
+
+            bool shouldBeOccupied = false;
+
+            // Case 1: Has any order that's not completed
+            if (order != null && !order.IsCompleted)
+            {
+                shouldBeOccupied = true;
+            }
+
+            // Case 2: Has any drinks or food in any prep status
+            if (orderStatus.HasDrinks || orderStatus.HasFood)
+            {
+                shouldBeOccupied = true;
+            }
+
+            // If any condition indicates the table should be occupied, set it
+            if (shouldBeOccupied)
+            {
+                var currentTable = _tableServices.GetTableById(tableId);
+                if (currentTable.Status != Status.Occupied)
+                {
+                    _tableServices.SetTableStatus(tableId, Status.Occupied);
+                }
+            }
         }
     }
 }

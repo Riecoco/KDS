@@ -9,11 +9,13 @@ namespace Chapeau.Services.OrdersServices
     public class OrdersService : IOrdersService
     {
         private readonly IOrdersRepo _ordersRepo;
-        public OrdersService(IOrdersRepo ordersRepo)
+        private readonly ITableServices _tableServices;
+
+        public OrdersService(IOrdersRepo ordersRepo, ITableServices tableServices) // Inject ITableServices
         {
             _ordersRepo = ordersRepo;
+            _tableServices = tableServices;
         }
-
         public List<Orders> GetAll()
         {
             return _ordersRepo.GetAll();
@@ -43,6 +45,7 @@ namespace Chapeau.Services.OrdersServices
         public void Add(Orders order)
         {
             _ordersRepo.Add(order);
+            _tableServices.EnsureTableOccupied(order.TableID); //Added by Fernando to ensure table is marked as occupied when an order is added
         }
         public void Update(Orders order)
         {

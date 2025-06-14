@@ -73,7 +73,10 @@
                                     bool hasRunningOrders = (orderStatus.HasDrinks && orderStatus.DrinkStatus != PrepStatus.Ready_to_serve) ||
                                                             (orderStatus.HasFood && orderStatus.FoodStatus != PrepStatus.Ready_to_serve);
                                  }
-                                <button type="submit" class="btn @(table.Status == Status.Occupied ? "btn-success" : "btn-warning")">
+                                <button type="submit" 
+                                        class="btn @(table.Status == Status.Occupied ? "btn-success" : "btn-warning")"
+                                        @(table.Status == Status.Occupied && hasRunningOrders ? "disabled" : "")
+                                        title="@(hasRunningOrders ? "Cannot free table while orders are being prepared" : "")">
                                     @(table.Status == Status.Occupied ? "Set Free" : "Set Occupied")
                                 </button>
                             </form>

@@ -47,41 +47,64 @@ namespace Chapeau.Controllers
 
             return View(viewModel);
         }
-
         [HttpPost]
-        public IActionResult SplitBill(SplitPaymentViewModel vm)
+        public IActionResult SplitBill(SplitPaymentViewModel vm, string? action)
         {
+            // ✅ If user clicks "Apply Number of People", regenerate person list
+            if (action == "Regenerate")
+            {
+                decimal tip = vm.TipAmount ?? 0;
+                decimal amountPerPerson = Math.Round((vm.TotalAmount + tip) / vm.NumberOfPeople, 2);
+                vm.PersonPayments = new List<SplitPersonPayment>();
+                for (int i = 0; i < vm.NumberOfPeople; i++)
+                {
+                    vm.PersonPayments.Add(new SplitPersonPayment
+                    {
+                        PersonNumber = i + 1,
+                        Amount = amountPerPerson,
+                        PaymentMethod = PaymentMethod.Cash
+                    });
+                }
+
+                return View(vm); // Rerender the view with correct number of people
+            }
+
+            // ✅ Normal split payment submission
             decimal baseAmount = vm.TotalAmount;
             decimal inputTip = vm.TipAmount ?? 0;
             decimal requiredAmount = baseAmount + inputTip;
             decimal totalPaid = vm.PersonPayments.Sum(p => p.Amount);
             decimal autoTip = totalPaid - requiredAmount;
 
+            // Validation: each person must pay at least the fair share
             for (int i = 0; i < vm.PersonPayments.Count; i++)
             {
                 var person = vm.PersonPayments[i];
-                if (person.Amount < vm.AmountPerPerson)
+                decimal expectedMin = Math.Round(requiredAmount / vm.NumberOfPeople, 2);
+                if (person.Amount < expectedMin)
                 {
-                    var shortfall = vm.AmountPerPerson - person.Amount;
+                    var shortfall = expectedMin - person.Amount;
                     ModelState.AddModelError($"PersonPayments[{i}].Amount",
-                        $"Person {i + 1} must pay at least €{vm.AmountPerPerson:F2}. You entered €{person.Amount:F2}. Please add €{shortfall:F2} more.");
+                        $"Person {i + 1} must pay at least €{expectedMin:F2}. You entered €{person.Amount:F2}. Please add €{shortfall:F2} more.");
                 }
             }
 
             if (totalPaid < requiredAmount)
             {
-                ModelState.AddModelError("", $"Total paid (€{totalPaid}) is less than the total amount due (€{requiredAmount}).");
+                ModelState.AddModelError("", $"Total paid (€{totalPaid:F2}) is less than the required amount (€{requiredAmount:F2}).");
             }
 
+            // ✅ If validation fails, show the view again
             if (!ModelState.IsValid)
             {
                 ViewBag.TotalPaid = totalPaid;
                 ViewBag.RequiredAmount = requiredAmount;
-                ViewBag.Tip = inputTip + (autoTip > 0 ? autoTip : 0); // ✅ FIXED
+                ViewBag.Tip = inputTip + (autoTip > 0 ? autoTip : 0);
                 return View(vm);
             }
 
-            PaymentInfo lastPayment = null;
+            // ✅ If valid, create and store all PaymentInfo objects
+            List<PaymentInfo> allPayments = new();
             decimal finalTipPerPerson = (inputTip + (autoTip > 0 ? autoTip : 0)) / vm.PersonPayments.Count;
 
             foreach (var person in vm.PersonPayments)
@@ -95,12 +118,12 @@ namespace Chapeau.Controllers
                     PaymentMethod = person.PaymentMethod
                 };
 
-                _paymentService.CreateAndFinishPayment(payment);
-                lastPayment = payment;
+                allPayments.Add(payment);
             }
 
-            return View("SplitConfirmation", lastPayment);
+            // ✅ Save all to DB and show confirmation
+            _paymentService.CreateAndFinishSplitPayment(allPayments);
+            return View("SplitConfirmation", allPayments);
         }
-
     }
 }

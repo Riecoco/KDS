@@ -24,13 +24,12 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
             // This method is now unused, but must exist.
             throw new NotImplementedException("Use PaymentService.FinishPayment instead.");
         }
-
         public int InsertBill(PaymentInfo payment, SqlConnection conn, SqlTransaction transaction)
         {
             using (SqlCommand cmd = new SqlCommand(@"
-            INSERT INTO BILL (DateTime, TotalAmount, VatAmount, TipAmount, OrderID)
-            VALUES (@DateTime, @TotalAmount, @VatAmount, @TipAmount, @OrderID);
-            SELECT SCOPE_IDENTITY();", conn, transaction))
+        INSERT INTO BILL (DateTime, TotalAmount, VatAmount, TipAmount, OrderID)
+        VALUES (@DateTime, @TotalAmount, @VatAmount, @TipAmount, @OrderID);
+        SELECT SCOPE_IDENTITY();", conn, transaction))
             {
                 cmd.Parameters.AddWithValue("@DateTime", payment.PaymentDatetime);
                 cmd.Parameters.AddWithValue("@TotalAmount", payment.TotalAmount);
@@ -41,6 +40,29 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
                 return Convert.ToInt32(cmd.ExecuteScalar());
             }
         }
+
+        public int InsertBillMultiplePayments(List<PaymentInfo> payments, SqlConnection conn, SqlTransaction transaction)
+        {
+            var first = payments.First();
+            decimal totalAmount = payments.Sum(p => p.TotalAmount);
+            decimal totalTip = payments.Sum(p => p.TipAmount ?? 0);
+            decimal vatTotal = payments.Sum(p => p.VATLow + p.VATHigh);
+
+            using (SqlCommand cmd = new SqlCommand(@"
+        INSERT INTO BILL (DateTime, TotalAmount, VatAmount, TipAmount, OrderID)
+        VALUES (@DateTime, @TotalAmount, @VatAmount, @TipAmount, @OrderID);
+        SELECT SCOPE_IDENTITY();", conn, transaction))
+            {
+                cmd.Parameters.AddWithValue("@DateTime", first.PaymentDatetime);
+                cmd.Parameters.AddWithValue("@TotalAmount", totalAmount);
+                cmd.Parameters.AddWithValue("@VatAmount", vatTotal);
+                cmd.Parameters.AddWithValue("@TipAmount", totalTip);
+                cmd.Parameters.AddWithValue("@OrderID", first.OrderID);
+
+                return Convert.ToInt32(cmd.ExecuteScalar());
+            }
+        }
+
 
         public void InsertPayment(PaymentInfo payment, int billId, SqlConnection conn, SqlTransaction transaction)
         {

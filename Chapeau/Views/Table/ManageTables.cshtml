@@ -15,6 +15,13 @@
     }
     <div class="card my-4">
         <table class="table table-striped">
+            @* First, add this CSS style in the header section of the file *@
+            <style>
+                .table-row-served {
+                    background-color: #e9ecef !important;
+                    color: #6c757d !important;
+                }
+            </style>
             <thead>
                 <tr>
                     <th class="text-center">Table Number</th>
@@ -25,13 +32,15 @@
                     <th class="text-center">Update Table</th> 
                     <th class="text-center">Order</th>
                     <th class="text-center">Change Order Status</th>
+                    <th class="text-center">Served Status</th> @* New column *@
+
                 </tr>
             </thead>
             <tbody>
                 @foreach (var table in @Model?.AvailableTables)
                 {
                     var orderStatus = Model.TableOrderStatuses[table.TableID]; 
-                    <tr>
+                    <tr class="@(table.CurrentOrderStatus == "Completed" ? "table-row-served" : "")">
                         <td class="text-center">@table.TableNr</td>
                         <td class="text-center">@table.Status</td>
                         <td class="text-center">
@@ -44,10 +53,11 @@
                                 <span class="badge @(orderStatus.DrinkStatus switch{
                                     PrepStatus.Ordered => "bg-danger",
                                     PrepStatus.Preparing => "bg-warning",
-                                    PrepStatus.Ready_to_serve => "bg-success",
+                                    PrepStatus.Ready_to_serve => table.CurrentOrderStatus == "Completed" ? "bg-secondary" : "bg-success",
                                     _ => "bg-secondary"
                                 })">
                                     @(orderStatus.DrinkStatus?.ToString() ?? "No drinks")
+                                    @(table.CurrentOrderStatus == "Completed" ? " (Served)" : "")
                                 </span>
                             }
                         </td>
@@ -57,10 +67,11 @@
                                 <span class="badge @(orderStatus.FoodStatus switch {
                                     PrepStatus.Ordered => "bg-danger",
                                     PrepStatus.Preparing => "bg-warning",
-                                    PrepStatus.Ready_to_serve => "bg-success",
+                                    PrepStatus.Ready_to_serve => table.CurrentOrderStatus == "Completed" ? "bg-secondary" : "bg-success",
                                     _ => "bg-secondary"
                                 })">
                                     @(orderStatus.FoodStatus?.ToString() ?? "No food")
+                                    @(table.CurrentOrderStatus == "Completed" ? " (Served)" : "")
                                 </span>
                             }
                         </td>
@@ -90,15 +101,31 @@
                             </form>
                         </td>
                          <td class="text-center">
-                            <form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
+                            <form asp-controller="Table" asp-action="MarkReady" method="post" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-receipt"></i> Change
+                                @{
+                                    bool allItemsReady = (!orderStatus.HasFood || orderStatus.FoodStatus == PrepStatus.Ready_to_serve) && 
+                                                        (!orderStatus.HasDrinks || orderStatus.DrinkStatus == PrepStatus.Ready_to_serve);
+                                    bool hasNoOrders = !orderStatus.HasFood && !orderStatus.HasDrinks;
+                                }
+                                <button type="submit" 
+                                        class="btn btn-primary position-relative hover-effect"
+                                        @(!allItemsReady || hasNoOrders ? "disabled" : "")
+                                        style="transition: all 0.3s ease;"
+                                        title="@(!allItemsReady ? "All items must be ready to serve" : "")">
+                                    <i class="bi bi-check2-circle me-1"></i>
+                                    Mark As Served
                                 </button>
                             </form>
                         </td>
+                        <td class="text-center">
+                        @if (table.CurrentOrderStatus == "Completed")
+                        {
+                            <span class="badge bg-secondary">Served</span>
+                        }
+                    </td>
                     </tr>
-                }
+                 }
             </tbody>
         </table>
     </div>

@@ -35,7 +35,7 @@ namespace Chapeau.Repositories.OrdersRepos
 
         //Nana Yaa's Methods
         //orders that have lunch or dinner items should not be shown for the bartender
-        private string GetBaseQuery()
+        string GetBaseQuery()
         {
             return @"SELECT DISTINCT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback 
              FROM ORDERS AS O 
@@ -45,7 +45,7 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //modern version of a switch-case block, maps the role to the condition. last line means everything else returns food
-        private string? GetCardFilterForRole(Role role)
+        private string GetCardFilterForRole(Role role)
         {
             return role switch
             {
@@ -54,22 +54,30 @@ namespace Chapeau.Repositories.OrdersRepos
             };
         }
 
-        private string QueryByRoleAndStatus(Role role)
+        string QueryByIsCompleted(bool isCompleted)
+        {
+            if (isCompleted)
+            {
+                return "AND CAST(OrderedAt AS DATE) = CAST(GETDATE() AS DATE)";
+            }
+            return string.Empty;
+        }
+
+        private string CombinedQuery(Role role, bool isCompleted)
         {
             string baseQuery = GetBaseQuery();
-            string? cardFilter = GetCardFilterForRole(role);
+            string cardFilter = GetCardFilterForRole(role);
+            string queryDateClause = QueryByIsCompleted(isCompleted);
             string endClause = " AND O.IsCompleted = @IsCompleted ORDER BY OrderedAt DESC";
 
-            if (cardFilter == null) return string.Empty;
-            return baseQuery + cardFilter + endClause;
+            return baseQuery + cardFilter + queryDateClause + endClause;
         }
 
         public List<Orders> GetOrdersByStatusAndRole(bool isCompleted, Role role)
         {
             List<Orders> orders = new List<Orders>();
-            string query = QueryByRoleAndStatus(role);
-            if (string.IsNullOrEmpty(query))
-                return orders;
+            string query = CombinedQuery(role, isCompleted);
+
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 SqlCommand command = new SqlCommand(query, connection);
@@ -163,14 +171,14 @@ namespace Chapeau.Repositories.OrdersRepos
                 }
 
 
-                    return new OrderSummary
-                    {
-                        TableID = tableId,
-                        OrderID = orderId ?? 0,
-                        Items = items
-                    };
-                }
+                return new OrderSummary
+                {
+                    TableID = tableId,
+                    OrderID = orderId ?? 0,
+                    Items = items
+                };
             }
+        }
 
 
         //Micaela's methods

@@ -32,6 +32,16 @@ namespace Chapeau.Controllers
         [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
         {
+            var order = _ordersService.GetOrderSummary(payment.TableID);
+
+            payment.TotalAmount += payment.TipAmount ?? 0;
+            payment.PaymentDatetime = DateTime.Now;
+
+            // ✅ Assign full VAT
+            payment.VATLow = order.LowVAT;
+            payment.VATHigh = order.HighVAT;
+            payment.OrderID = order.OrderID;
+
             bool success = _paymentService.CreateAndFinishPayment(payment);
 
             TempData["Message"] = success
@@ -39,7 +49,12 @@ namespace Chapeau.Controllers
                 : "❌ Payment failed.";
 
             if (success)
+            {
                 TempData["ShowPaymentModal"] = true;
+
+                var list = new List<PaymentInfo> { payment };
+                return View("~/Views/Payment/PaymentConfirmation.cshtml", list);
+            }
 
             return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
         }

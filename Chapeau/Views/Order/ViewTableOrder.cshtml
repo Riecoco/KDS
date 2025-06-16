@@ -2,6 +2,13 @@
 @using Chapeau.Models
 
 <h2>Order Summary for Table @Model?.TableID</h2>
+
+@* <!-- DEBUG BLOCK -->
+<div style="color: red;">
+    <p><strong>DEBUG:</strong> Model is @(Model == null ? "null" : "not null")</p>
+    <p><strong>DEBUG:</strong> Items = @(Model?.Items?.Count ?? -1)</p>
+</div> *@
+
 @if (Model?.Items == null || !Model.Items.Any())
 {
     <p style="color: crimson; font-weight: bold;">No orders found for this table.</p>
@@ -31,12 +38,19 @@ else
             }
         </tbody>
     </table>
-
-    <hr />
     <p><strong>Total Amount: </strong>€@Model.TotalAmount.ToString("F2")</p>
     <p><strong>Low VAT (9%): </strong>€@Model.LowVAT.ToString("F2")</p>
     <p><strong>High VAT (21%): </strong>€@Model.HighVAT.ToString("F2")</p>
 
+    @{
+        var totalToPay = Model.TotalAmount + Model.LowVAT + Model.HighVAT;
+    }
+    <hr />
+
+
+    <div class="alert alert-info mt-3">
+        <strong>Total to Pay (incl. VAT):</strong> €@totalToPay.ToString("F2")
+    </div>
     <hr />
     <h3>Complete Payment</h3>
 
@@ -78,14 +92,16 @@ else
             Split Equally
         </a>
 
-        <a asp-action="SplitByItems" asp-controller="Payment" asp-route-tableId="@Model.TableID" class="btn btn-secondary">
-            Split by Different Prices
+        <a asp-controller="Payment" asp-action="SplitUnEqually" asp-route-tableId="@Model.TableID"
+            asp-route-totalAmount="@Model.TotalAmount" asp-route-vatLow="@Model.LowVAT" asp-route-vatHigh="@Model.HighVAT"
+            class="btn btn-warning">
+            Split Unequally
         </a>
     </div>
 }
 
 
-@if (TempData["ShowPaymentModal"] != null)
+@* @if (TempData["ShowPaymentModal"] != null)
 {
     <div class="alert alert-info mt-3">Message: @TempData["Message"]</div>
     <div class="modal fade" id="orderSuccessModal" tabindex="-1" role="dialog" aria-labelledby="orderSuccessModalLabel" aria-hidden="true">
@@ -105,18 +121,24 @@ else
                 </div>
             </div>
         </div>
-    </div>
+    </div> *@
 
-    @section Scripts {
-        <script>
-            $(document).ready(function () {
-                $('#orderSuccessModal').modal('show');
-                $('#closeAndRedirectBtn').on('click', function () {
-                    setTimeout(function () {
-                        window.location.href = '/Table/ManageTables';
-                    }, 300);
-                });
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#orderSuccessModal').modal('show');
+            $('#closeAndRedirectBtn').on('click', function () {
+                setTimeout(function () {
+                    window.location.href = '/Table/ManageTables';
+                }, 300);
             });
-        </script>
-    }
+        });
+    </script>
 }
+}
+
+@* <!-- DEBUG OUTPUT: Also outside the else! -->
+<div style="color: blue; margin-top: 20px;">
+    <p>DEBUG: ShowPaymentModal = @(TempData["ShowPaymentModal"] ?? "null")</p>
+    <p>DEBUG: Message = @(TempData["Message"] ?? "null")</p>
+</div> *@

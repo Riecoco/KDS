@@ -1,0 +1,114 @@
+@model Chapeau.ViewModels.SplitPaymentViewModel
+@using Chapeau.Models
+
+@{
+    ViewData["Title"] = "Split Payment Unequally";
+
+    var isFirstStep = Model.PersonPayments == null || Model.PersonPayments.Count == 0;
+
+    var totalWithTip = Model.TotalWithTip;
+    var totalPaid = ViewBag.TotalPaid ?? 0m;
+    var remaining = ViewBag.Remaining ?? (totalWithTip - totalPaid);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Split Payment Unequally</h2>
+    <a asp-controller="Order"
+       asp-action="ViewTableOrder"
+       asp-route-tableId="@Model.TableID"
+       class="btn btn-dark">
+        Back to Order
+    </a>
+</div>
+
+@if (isFirstStep)
+{
+    <!-- STEP 1: Setup -->
+    <form asp-action="SplitUnEqually" method="get">
+        <input type="hidden" name="tableId" value="@Model.TableID" />
+        <input type="hidden" name="totalAmount" value="@Model.TotalAmount" />
+        <input type="hidden" name="vatLow" value="@Model.VATLow" />
+        <input type="hidden" name="vatHigh" value="@Model.VATHigh" />
+
+        <div class="form-group mb-3">
+            <label><strong>Number of People:</strong></label>
+            <input type="number" name="numberOfPeople" value="2" class="form-control" min="1" />
+        </div>
+
+        <div class="form-group mb-3">
+            <label><strong>Tip Amount (€):</strong></label>
+            <input type="number" name="tipAmount" value="0" class="form-control" step="0.01" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Apply</button>
+        
+    </form>
+    
+}
+else
+{
+    <!-- STEP 2: Person-by-person payment -->
+
+    <p><strong>Total Amount:</strong> €@Model.TotalAmount.ToString("F2")</p>
+    <p><strong>Tip (if any):</strong> €@(Model.TipAmount?.ToString("F2") ?? "0.00")</p>
+    <p><strong>Total With Tip:</strong> €@totalWithTip.ToString("F2")</p>
+    <p><strong>Already Paid:</strong> €@totalPaid.ToString("F2")</p>
+    <p><strong>Remaining:</strong> €@remaining.ToString("F2")</p>
+
+    <form asp-action="PayNext" method="post">
+        <input type="hidden" asp-for="TableID" />
+        <input type="hidden" asp-for="TotalAmount" />
+        <input type="hidden" asp-for="VATLow" />
+        <input type="hidden" asp-for="VATHigh" />
+        <input type="hidden" asp-for="TipAmount" />
+        <input type="hidden" asp-for="OrderID" />
+        <input type="hidden" asp-for="NumberOfPeople" />
+
+        <table class="table mt-3">
+            <thead>
+                <tr>
+                    <th>Person</th>
+                    <th>Amount (€)</th>
+                    <th>Payment Method</th>
+                    <th>Feedback</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.PersonPayments.Count; i++)
+                {
+                    <tr>
+                        <td>Person @Model.PersonPayments[i].PersonNumber</td>
+                        <td>
+                            <input asp-for="PersonPayments[i].Amount" class="form-control" type="number" min="0" step="0.01" />
+                            <span asp-validation-for="PersonPayments[i].Amount" class="text-danger"></span>
+                        </td>
+                        <td>
+                            <select asp-for="PersonPayments[i].PaymentMethod" class="form-control">
+                                <option value="Cash">Cash</option>
+                                <option value="CreditCard">Credit Card</option>
+                                <option value="DebitCard">Debit Card</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input asp-for="PersonPayments[i].Feedback" class="form-control" placeholder="Optional feedback" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger border border-danger p-3 rounded" role="alert">
+                @foreach (var modelError in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <div>❗ @modelError.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <button type="submit" class="btn btn-success">Confirm Payment for This Person</button>
+    </form>
+    
+
+}

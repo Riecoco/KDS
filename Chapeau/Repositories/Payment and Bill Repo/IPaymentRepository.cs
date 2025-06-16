@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Chapeau.Models;
 using Chapeau.ViewModels;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 
 namespace Chapeau.Repositories.Payment_and_Bill_Repo
 {

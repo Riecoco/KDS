@@ -41,12 +41,7 @@ else
     <p><strong>Total Amount: </strong>€@Model.TotalAmount.ToString("F2")</p>
     <p><strong>Low VAT (9%): </strong>€@Model.LowVAT.ToString("F2")</p>
     <p><strong>High VAT (21%): </strong>€@Model.HighVAT.ToString("F2")</p>
-
-    @{
         var totalToPay = Model.TotalAmount + Model.LowVAT + Model.HighVAT;
-    }
-    <hr />
-
 
     <div class="alert alert-info mt-3">
         <strong>Total to Pay (incl. VAT):</strong> €@totalToPay.ToString("F2")
@@ -135,7 +130,7 @@ else
         });
     </script>
 }
-}
+
 
 @* <!-- DEBUG OUTPUT: Also outside the else! -->
 <div style="color: blue; margin-top: 20px;">

@@ -1,13 +1,7 @@
 ﻿@model Chapeau.ViewModels.OrderSummary
 @using Chapeau.Models
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0">Order Summary for Table @Model?.TableID</h2>
-    <a asp-controller="Table" asp-action="ManageTables" class="btn btn-dark">
-        Back to Tables
-    </a>
-</div>
-
+<h2>Order Summary for Table @Model?.TableID</h2>
 
 @* <!-- DEBUG BLOCK -->
 <div style="color: red;">
@@ -48,10 +42,8 @@ else
     <p><strong>Low VAT (9%): </strong>€@Model.LowVAT.ToString("F2")</p>
     <p><strong>High VAT (21%): </strong>€@Model.HighVAT.ToString("F2")</p>
 
-
     var totalToPay = Model.TotalAmount + Model.LowVAT + Model.HighVAT;
     <hr />
-
 
     <div class="alert alert-info mt-3">
         <strong>Total to Pay (incl. VAT):</strong> €@totalToPay.ToString("F2")
@@ -140,7 +132,7 @@ else
         });
     </script>
 }
-}
+
 
 @* <!-- DEBUG OUTPUT: Also outside the else! -->
 <div style="color: blue; margin-top: 20px;">

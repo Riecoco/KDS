@@ -217,8 +217,8 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             using (SqlConnection conn = new(_connectionString))
             {
-                string query = @"UPDATE [Order] 
-                                 SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, IsCompleted = @status 
+                string query = @"UPDATE [Orders] 
+                                 SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, IsCompleted = @IsCompleted 
                                  WHERE OrderID = @OrderID";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@TableID", order.TableID);

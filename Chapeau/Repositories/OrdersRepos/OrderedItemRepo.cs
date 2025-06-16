@@ -9,7 +9,6 @@ namespace Chapeau.Repositories.OrdersRepos
         private readonly string? _connectionString;
         public OrderedItemRepo(IConfiguration configuration)
         {
-            //get (database) connectionstring from appsettings
             _connectionString = configuration.GetConnectionString("g3project");
         }
 
@@ -144,3 +143,4 @@ namespace Chapeau.Repositories.OrdersRepos
         }
     }
 }
+ 

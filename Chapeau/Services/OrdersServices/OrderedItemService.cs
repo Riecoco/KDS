@@ -31,6 +31,16 @@ namespace Chapeau.Services.OrdersServices
             _orderedItemRepo.ChangePrepStatus(item);
         }
 
+        public void ChangeAllToPreparing(int orderID)
+        {
+            _orderedItemRepo.ChangeAllPrepStatus(PrepStatus.Preparing, orderID);
+        }
+
+        public void ChangeAllToReady(int orderID)
+        {
+            _orderedItemRepo.ChangeAllPrepStatus(PrepStatus.Ready_to_serve, orderID);
+        }
+
         public void ChangeFoodCoursePrepStatus(int orderID, Category category, PrepStatus status)
         {
             _orderedItemRepo.ChangeFoodCoursePrepStatus(orderID, category, status);

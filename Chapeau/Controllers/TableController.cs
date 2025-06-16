@@ -45,20 +45,23 @@ namespace Chapeau.Controllers
                 AvailableTables = allTables.Where(t => !unavailableIds.Contains(t.TableID)).ToList(),
                 UnavailableTables = allTables.Where(t => unavailableIds.Contains(t.TableID)).ToList(),
                 Table = allTables.FirstOrDefault(),
-                TableOrderStatuses = new Dictionary<int, TableOrderStatus>() //Line added for drink and food statuses
+                TableOrderStatuses = new Dictionary<int, TableOrderStatus>()
             };
             foreach (var table in viewModel.AvailableTables)
             {
-                //This two lines added testing drink and food statuses:
-                var orderStatus = _ordersService.GetTableOrderStatus(table.TableID); 
+                var orderStatus = _ordersService.GetTableOrderStatus(table.TableID);
                 viewModel.TableOrderStatuses[table.TableID] = orderStatus;
 
-                // This assumes GetByID returns an OrderModel
                 var order = _ordersService.GetByID(table.TableID);
-                //The following line are part of drink and food statuses
-                table.CurrentOrderStatus = order != null
-                    ? (order.IsCompleted ? "Completed" : "Pending")
-                    : "No Order";
+
+                // Determine status based on order and preparation status
+                bool allItemsReady = (!orderStatus.HasFood || orderStatus.FoodStatus == PrepStatus.Ready_to_serve) &&
+                                    (!orderStatus.HasDrinks || orderStatus.DrinkStatus == PrepStatus.Ready_to_serve);
+                bool hasNoOrders = !orderStatus.HasFood && !orderStatus.HasDrinks;
+
+                table.CurrentOrderStatus = order == null ? "No Order" :
+                                         order.IsCompleted ? "Completed" :
+                                         allItemsReady ? "Ready to Serve" : "Pending";
             }
             return View(viewModel);
         }
@@ -123,13 +126,25 @@ namespace Chapeau.Controllers
         {
             try
             {
-                // Get the current order
                 var order = _ordersService.GetByID(tableId);
                 if (order != null)
                 {
-                    // Mark the order as completed
+                    // Update order completion status
                     order.IsCompleted = true;
                     _ordersService.Update(order);
+
+                    // Mark all items as served
+                    var orderStatus = _ordersService.GetTableOrderStatus(tableId);
+                    if (orderStatus.HasFood)
+                    {
+                        _orderedItemService.ChangeFoodCoursePrepStatus(order.OrderID, Category.Main, PrepStatus.Served);
+                    }
+                    if (orderStatus.HasDrinks)
+                    {
+                        _orderedItemService.ChangeFoodCoursePrepStatus(order.OrderID, Category.Soft, PrepStatus.Served);
+                    }
+
+                    TempData["Success"] = $"Table {tableId} order has been marked as served.";
                 }
                 return RedirectToAction("ManageTables");
             }

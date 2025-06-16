@@ -2,13 +2,6 @@
 @using Chapeau.Models
 
 <h2>Order Summary for Table @Model?.TableID</h2>
-
-@* <!-- DEBUG BLOCK -->
-<div style="color: red;">
-    <p><strong>DEBUG:</strong> Model is @(Model == null ? "null" : "not null")</p>
-    <p><strong>DEBUG:</strong> Items = @(Model?.Items?.Count ?? -1)</p>
-</div> *@
-
 @if (Model?.Items == null || !Model.Items.Any())
 {
     <p style="color: crimson; font-weight: bold;">No orders found for this table.</p>
@@ -127,9 +120,3 @@ else
         </script>
     }
 }
-
-@* <!-- DEBUG OUTPUT: Also outside the else! -->
-<div style="color: blue; margin-top: 20px;">
-    <p>DEBUG: ShowPaymentModal = @(TempData["ShowPaymentModal"] ?? "null")</p>
-    <p>DEBUG: Message = @(TempData["Message"] ?? "null")</p>
-</div> *@

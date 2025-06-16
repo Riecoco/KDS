@@ -34,7 +34,9 @@ namespace Chapeau.Controllers
         {
             var order = _ordersService.GetOrderSummary(payment.TableID);
 
-            payment.TotalAmount += payment.TipAmount ?? 0;
+            decimal tip = payment.TipAmount ?? 0;
+            payment.TotalAmount = order.TotalAmount + order.LowVAT + order.HighVAT + tip;
+
             payment.PaymentDatetime = DateTime.Now;
 
             // ✅ Assign full VAT

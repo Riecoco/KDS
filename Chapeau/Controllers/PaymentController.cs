@@ -63,7 +63,7 @@ namespace Chapeau.Controllers
 
             return View("PaymentConfirmation", payments);
         }
-        
+
         [HttpGet]
         public IActionResult SplitUnEqually(int tableId, decimal totalAmount, decimal vatLow, decimal vatHigh, int numberOfPeople = 0, decimal? tipAmount = 0)
         {
@@ -267,13 +267,14 @@ namespace Chapeau.Controllers
                 TotalAmountToPay = person.Amount,
                 TipAmount = 0,
                 PaymentDatetime = DateTime.Now,
-                VATLow = vm.VATLow * (person.Amount / vm.TotalAmount),
-                VATHigh = vm.VATHigh * (person.Amount / vm.TotalAmount),
                 Feedback = person.Feedback,
                 PaymentMethod = person.PaymentMethod,
                 OrderID = vm.OrderID
+                // VAT will be added later in PaymentService/PrepareSplitPayments
             }).ToList();
         }
+
+
         //helper methods "PayNext" to make the code cleaner and more readable
         private bool ValidateNextPersonPayment(SplitPersonPayment person, decimal remaining)
         {

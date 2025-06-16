@@ -12,12 +12,12 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
     {
 
         private readonly string _connectionString;
-        private readonly IBillRepository _billRepository;
 
-        public DbPaymentRepository(string connectionString, IBillRepository billRepository)
+        public DbPaymentRepository(IConfiguration configuration)
         {
-            _connectionString = connectionString;
-            _billRepository = billRepository;
+            //get (database) connectionstring from appsettings
+            _connectionString = configuration.GetConnectionString("g3project");
+           
         }
         public bool FinishPayment(PaymentInfo payment)
         {

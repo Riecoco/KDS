@@ -26,6 +26,8 @@ namespace Chapeau.Controllers
             User? loggedInUser = HttpContext.Session.GetObject<User>("LoggedInUser");
             ViewData["LoggedInUser"] = loggedInUser;
 
+            ViewData["IsCompletedView"] = false;
+
             // Check if loggedInUser is null to avoid null reference issues
             if (loggedInUser == null)
             {
@@ -34,43 +36,118 @@ namespace Chapeau.Controllers
             }
 
             List<Orders> runningOrders = _orderManagerService.GrabRunningOrders(loggedInUser.Role);
-            
+
             return View(runningOrders);
 
         }
 
-            [HttpPost("ChangePrepStatus")]
-            public IActionResult ChangePrepStatus(int orderedItemID, int status)
-            {
-                try
-                {
-                    var item = _orderedItemService.GetById(orderedItemID);
-                    if (item != null)
-                    {
-                        item.Status = (Models.OrdersModels.PrepStatus)status;
-                        _orderedItemService.ChangePrepStatus(item);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
-                return RedirectToAction("Index");
-            }
+        [HttpGet("GetCompleted")]
+        public IActionResult GetCompleted()
+        {
+            // Return the user that is currently logged in
+            User? loggedInUser = HttpContext.Session.GetObject<User>("LoggedInUser");
+            ViewData["LoggedInUser"] = loggedInUser;
 
-            [HttpPost("ChangeOrderStatus")]
-            public IActionResult ChangeOrderStatus(Orders order)
+            ViewData["IsCompletedView"] = true;
+
+            // Check if loggedInUser is null to avoid null reference issues
+            if (loggedInUser == null)
             {
-                try
-                {
-                    _ordersService.ChangeOrderStatus(order);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
-                return RedirectToAction("Index");
+                // Handle the case where no user is logged in (e.g., redirect to login page)
+                return RedirectToAction("Login", "Users");
             }
+            List<Orders> completedOrders = _orderManagerService.GrabCompletedOrders(loggedInUser.Role);
+            return View("Index", completedOrders);
+        }
+
+        [HttpPost("ChangePrepStatus")]
+        public IActionResult ChangePrepStatus(int orderedItemID, int status)
+        {
+            try
+            {
+                var item = _orderedItemService.GetById(orderedItemID);
+                if (item != null)
+                {
+                    item.Status = (Models.OrdersModels.PrepStatus)status;
+                    _orderedItemService.ChangePrepStatus(item);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("ChangeAllToPreparing")]
+        public IActionResult ChangeAllToPreparing(int orderID)
+        {
+            try
+            {
+                _orderedItemService.ChangeAllToPreparing(orderID);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("ChangeAllToReady")]
+        public IActionResult ChangeAllToReady(int orderID)
+        {
+            try
+            {
+                _orderedItemService.ChangeAllToReady(orderID);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("ChangeOrderStatus")]
+        public IActionResult ChangeOrderStatus(Orders order)
+        {
+            try
+            {
+                _ordersService.ChangeOrderStatus(order);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("MarkInPrep")]
+        public IActionResult MarkInPrep(int orderID, Category category)
+        {
+            try
+            {
+                _orderedItemService.MarkCategoryPreparing(orderID, category);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("MarkReady")]
+        public IActionResult MarkReady(int orderID, Category category)
+        {
+            try
+            {
+                _orderedItemService.MarkCategoryReady(orderID, category);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+            return RedirectToAction("Index");
         }
     }
+}
 

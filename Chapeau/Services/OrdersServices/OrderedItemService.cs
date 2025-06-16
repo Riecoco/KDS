@@ -1,4 +1,5 @@
 ﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Models;
 using Chapeau.Repositories.OrdersRepos;
 namespace Chapeau.Services.OrdersServices
 {
@@ -10,29 +11,48 @@ namespace Chapeau.Services.OrdersServices
             _orderedItemRepo = orderedItemRepo;
         }
 
-        public List<OrderedItem> GetItemsByRole(string role)
-        {
-            return _orderedItemRepo.GetItemsByRole(role);
-        }
-
-        public OrderedItem? GetById(int id)
+        public Models.OrdersModels.OrderedItem? GetById(int id)
         {
             return _orderedItemRepo.GetById(id);
         }
 
-        public void ChangePrepStatus(OrderedItem item)
+        public List<Models.OrdersModels.OrderedItem> GetItemsByRole(Role role)
         {
-            _orderedItemRepo.ChangePrepStatus(item);
+            return _orderedItemRepo.GetItemsByRole(role);
         }
 
-        public Dictionary<int, List<OrderedItem>> GroupOrderedItemsByOrderId(List<OrderedItem> orderedItems)
+        public Dictionary<int, List<Models.OrdersModels.OrderedItem>> GroupOrderedItemsByOrderId(List<Models.OrdersModels.OrderedItem> orderedItems)
         {
             return _orderedItemRepo.GroupOrderedItemsByOrderId(orderedItems);
         }
 
-        public void AddOrderedItemstoOrdersByOrderId(List<Orders>orders, Dictionary<int, List<OrderedItem>>orderedItems)
+        public void ChangePrepStatus(Models.OrdersModels.OrderedItem item)
         {
-            _orderedItemRepo.AddOrderedItemstoOrdersByOrderId(orders, orderedItems);
+            _orderedItemRepo.ChangePrepStatus(item);
+        }
+
+        public void ChangeAllToPreparing(int orderID)
+        {
+            _orderedItemRepo.ChangeAllPrepStatus(PrepStatus.Preparing, orderID);
+        }
+
+        public void ChangeAllToReady(int orderID)
+        {
+            _orderedItemRepo.ChangeAllPrepStatus(PrepStatus.Ready_to_serve, orderID);
+        }
+
+        public void ChangeFoodCoursePrepStatus(int orderID, Category category, PrepStatus status)
+        {
+            _orderedItemRepo.ChangeFoodCoursePrepStatus(orderID, category, status);
+        }
+        public void MarkCategoryPreparing(int orderID, Category category)
+        {
+            ChangeFoodCoursePrepStatus(orderID, category, PrepStatus.Preparing);
+        }
+
+        public void MarkCategoryReady(int orderID, Category category)
+        {
+            ChangeFoodCoursePrepStatus(orderID, category, PrepStatus.Ready_to_serve);
         }
 
     }

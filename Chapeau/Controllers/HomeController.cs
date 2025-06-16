@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using Chapeau.ViewModels;
 
 namespace Chapeau.Controllers
 {
@@ -14,9 +15,13 @@ namespace Chapeau.Controllers
         {
             _logger = logger;
         }
-
         public IActionResult Index()
         {
+            var user = HttpContext.Session.GetObject<User>("LoggedInUser");
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Users");
+            }
             return View();
         }
 

@@ -18,7 +18,5 @@ namespace Chapeau.Controllers
             List<CardModel> menuCards = _menuCardRepository.GetAll();
             return View(menuCards);
         }
-
-        
     }
 }

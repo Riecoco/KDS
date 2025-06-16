@@ -15,6 +15,8 @@
         }
         public List<OrderedItem> OrderedItems { get; set; } = new List<OrderedItem>();
 
+        public Dictionary<Category, List<OrderedItem>> CategorizedItems = new();
+
         public Orders(int orderID, int tableID, bool isCompleted, DateTime orderedAt, string? feedback)
         {
             OrderID = orderID;

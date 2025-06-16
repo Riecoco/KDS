@@ -28,5 +28,13 @@ namespace Chapeau.Services
         {
             _tableRepository.SetTableStatus(tableId, status);
         }
+        public void EnsureTableOccupied(int tableId) //Ensures the table is occupied, throws if not. Working for set occupied when detecting orders
+        {
+            var table = GetTableById(tableId);
+            if (table.Status != Status.Occupied)
+            {
+                SetTableStatus(tableId, Status.Occupied);
+            }
+        }
     }
 }

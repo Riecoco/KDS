@@ -4,9 +4,6 @@ using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Services.OrdersServices;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Chapeau.Repositories.Payment_and_Bill_Repo;
-using Chapeau.Services;
-using Microsoft.AspNetCore.Authentication.Cookies;
-
 namespace Chapeau
 {
     public class Program
@@ -21,11 +18,11 @@ namespace Chapeau
             builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
             builder.Services.AddSingleton<IMenuItemRepository, MenuItemRepositroy>();
             builder.Services.AddSingleton<IMenuItemService, MenuItemService>();
-            builder.Services.AddSingleton<IOrdersRepo, OrdersRepo>();
+            builder.Services.AddScoped<IOrdersRepo, OrdersRepo>();  // Change from Singleton to Scoped too
             builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
-            builder.Services.AddSingleton<IOrdersService, OrdersService>();
-            builder.Services.AddSingleton<IOrderedItemService, OrderedItemService>();
-            builder.Services.AddSingleton<IOrderManagerService, OrderManagerService>();
+            builder.Services.AddScoped<IOrdersService, OrdersService>(); //These three lines went from Singleton to Scoped to ensure proper lifecycle management 
+            builder.Services.AddScoped<IOrderedItemService, OrderedItemService>();
+            builder.Services.AddScoped<IOrderManagerService, OrderManagerService>();
 
             // ✅ YOUR CODE — Corrected to Scoped
             builder.Services.AddScoped<IPaymentService, PaymentService>();

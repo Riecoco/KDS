@@ -1,9 +1,4 @@
-﻿@* @{
-    Layout = User.Identity.IsAuthenticated 
-        ? "~/Views/Shared/_Layout.cshtml" 
-        : "~/Views/Shared/_LayoutEmpty.cshtml";
-} *@
-@using Chapeau.Models
+﻿@using Chapeau.Models
 @{
     // First check if user is in session
     var user = Context.Session.GetObject<User>("LoggedInUser");

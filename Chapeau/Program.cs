@@ -4,8 +4,7 @@ using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Services.OrdersServices;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Chapeau.Repositories.Payment_and_Bill_Repo;
-using Chapeau.Services;
-using Microsoft.AspNetCore.Authentication.Cookies;
+
 
 namespace Chapeau
 {

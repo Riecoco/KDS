@@ -68,8 +68,6 @@ namespace Chapeau.Services
                     return false;
 
                 payment.OrderID = summary.OrderID;
-                payment.VATLow = summary.LowVAT * (payment.TotalAmount / summary.TotalAmount);
-                payment.VATHigh = summary.HighVAT * (payment.TotalAmount / summary.TotalAmount);
                 payment.PaymentDatetime = DateTime.Now;
 
                 return FinishPayment(payment);
@@ -91,8 +89,8 @@ namespace Chapeau.Services
             {
                 payment.OrderID = summary.OrderID;
                 payment.PaymentDatetime = DateTime.Now;
-                payment.VATLow = summary.LowVAT * (payment.TotalAmount / summary.TotalAmount);
-                payment.VATHigh = summary.HighVAT * (payment.TotalAmount / summary.TotalAmount);
+                payment.VATLow = summary.LowVAT * (payment.TotalAmountToPay / summary.TotalAmount);
+                payment.VATHigh = summary.HighVAT * (payment.TotalAmountToPay / summary.TotalAmount);
             }
 
             try

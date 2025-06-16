@@ -32,9 +32,13 @@ namespace Chapeau.Controllers
         [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
         {
+            Console.WriteLine($"✔ VAT Check → LowVAT: {payment.VATLow}, HighVAT: {payment.VATHigh}, Total: {payment.TotalAmountToPay}");
+
             var order = _ordersService.GetOrderSummary(payment.TableID);
 
-            payment.TotalAmount += payment.TipAmount ?? 0;
+            decimal tip = payment.TipAmount ?? 0;
+            payment.TotalAmountToPay = order.TotalAmount + tip;
+
             payment.PaymentDatetime = DateTime.Now;
 
             // ✅ Assign full VAT

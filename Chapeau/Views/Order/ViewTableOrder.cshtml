@@ -42,13 +42,8 @@ else
     <p><strong>Low VAT (9%): </strong>€@Model.LowVAT.ToString("F2")</p>
     <p><strong>High VAT (21%): </strong>€@Model.HighVAT.ToString("F2")</p>
 
-    var totalToPay = Model.TotalAmount + Model.LowVAT + Model.HighVAT;
-    <hr />
 
-    <div class="alert alert-info mt-3">
-        <strong>Total to Pay (incl. VAT):</strong> €@totalToPay.ToString("F2")
-    </div>
-    <hr />
+
     <h3>Complete Payment</h3>
 
     <form asp-action="FinishPayment" method="post" class="mt-3">
@@ -95,9 +90,8 @@ else
             Split Unequally
         </a>
     </div>
+
 }
-
-
 @* @if (TempData["ShowPaymentModal"] != null)
 {
     <div class="alert alert-info mt-3">Message: @TempData["Message"]</div>

@@ -4,9 +4,10 @@ using System.Linq;
 using Chapeau.Models;
 using Chapeau.Repositories;
 using Chapeau.Repositories.Payment_and_Bill_Repo;
-using Chapeau.ViewModels;
 using Chapeau.Services.OrdersServices;
-using System.Data.SqlClient;
+using Chapeau.ViewModels;
+using Microsoft.Data.SqlClient;
+
 
 namespace Chapeau.Services
 {
@@ -67,8 +68,6 @@ namespace Chapeau.Services
                     return false;
 
                 payment.OrderID = summary.OrderID;
-                payment.VATLow = summary.LowVAT * (payment.TotalAmount / summary.TotalAmount);
-                payment.VATHigh = summary.HighVAT * (payment.TotalAmount / summary.TotalAmount);
                 payment.PaymentDatetime = DateTime.Now;
 
                 return FinishPayment(payment);
@@ -90,8 +89,8 @@ namespace Chapeau.Services
             {
                 payment.OrderID = summary.OrderID;
                 payment.PaymentDatetime = DateTime.Now;
-                payment.VATLow = summary.LowVAT * (payment.TotalAmount / summary.TotalAmount);
-                payment.VATHigh = summary.HighVAT * (payment.TotalAmount / summary.TotalAmount);
+                payment.VATLow = summary.LowVAT * (payment.TotalAmountToPay / summary.TotalAmount);
+                payment.VATHigh = summary.HighVAT * (payment.TotalAmountToPay / summary.TotalAmount);
             }
 
             try

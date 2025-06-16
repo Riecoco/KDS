@@ -118,13 +118,26 @@ namespace Chapeau.Services
                 payment.OrderID = summary.OrderID;
                 payment.PaymentDatetime = DateTime.Now;
 
-                decimal baseAmount = payment.TotalAmountToPay;
-                decimal orderTotal = summary.TotalAmount;
+                decimal baseAmount = payment.TotalAmountToPay - (payment.TipAmount ?? 0);
 
-                payment.VATLow = summary.LowVAT * (baseAmount / orderTotal);
-                payment.VATHigh = summary.HighVAT * (baseAmount / orderTotal);
+                decimal totalVAT = summary.LowVAT + summary.HighVAT;
+                if (totalVAT == 0)
+                {
+                    payment.VATLow = 0;
+                    payment.VATHigh = 0;
+                }
+                else
+                {
+                    decimal lowRatio = summary.LowVAT / totalVAT;
+                    decimal highRatio = summary.HighVAT / totalVAT;
+
+                    // ✅ Split base amount by VAT category, then extract each correctly
+                    payment.VATLow = (baseAmount * lowRatio) * (0.09m / 1.09m);
+                    payment.VATHigh = (baseAmount * highRatio) * (0.21m / 1.21m);
+                }
             }
         }
+
 
         private void ExecuteMultiplePayments(List<PaymentInfo> payments, SqlConnection conn, SqlTransaction transaction)
         {

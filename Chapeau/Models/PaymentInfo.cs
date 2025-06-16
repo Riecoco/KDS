@@ -12,7 +12,7 @@ namespace Chapeau.Models
         public PaymentMethod PaymentMethod { get; set; } // Enum
         public DateTime PaymentDatetime { get; set; } = DateTime.Now;
 
-        public decimal TotalAmount { get; set; }
+        public decimal TotalAmountToPay { get; set; }
         public decimal VATLow { get; set; }
         public decimal VATHigh { get; set; }
         public string? Feedback { get; set; }
@@ -24,7 +24,7 @@ namespace Chapeau.Models
 
         public PaymentInfo(
            int tableID,
-           decimal totalAmount,
+           decimal totalAmountToPay,
            decimal? tipAmount,
            DateTime paymentDatetime,
            decimal vatLow,
@@ -34,7 +34,7 @@ namespace Chapeau.Models
            )
         {
             TableID = tableID;
-            TotalAmount = totalAmount;
+            TotalAmountToPay = totalAmountToPay;
             TipAmount = tipAmount;
             PaymentDatetime = paymentDatetime;
             VATLow = vatLow;

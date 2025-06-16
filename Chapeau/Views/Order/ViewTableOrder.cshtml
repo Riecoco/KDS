@@ -43,11 +43,6 @@ else
     <p><strong>High VAT (21%): </strong>€@Model.HighVAT.ToString("F2")</p>
 
 
-    <div class="alert alert-info mt-3">
-        <strong>Total to Pay (incl. VAT):</strong> €
-        @(Model.TotalAmount + Model.LowVAT + Model.HighVAT).ToString("F2")
-    </div>
-
 
     <h3>Complete Payment</h3>
 

@@ -2,7 +2,7 @@
 @{
     Layout = "_Layout";
 
-    var totalAmount = Model.Sum(p => p.TotalAmount);
+    var totalAmount = Model.Sum(p => p.TotalAmountToPay);
     var orderId = Model.FirstOrDefault()?.OrderID ?? 0;
     var paymentDate = Model.FirstOrDefault()?.PaymentDatetime ?? DateTime.Now;
 }
@@ -30,7 +30,7 @@
                 <div class="mb-2">
                     <strong>Person @(i + 1):</strong><br />
                     Method: @p.PaymentMethod <br />
-                    Paid: €@p.TotalAmount.ToString("F2")<br />
+                    Paid: €@p.TotalAmountToPay.ToString("F2")<br />
                     Tip: €@(p.TipAmount?.ToString("F2") ?? "0.00")
                 </div>
             }

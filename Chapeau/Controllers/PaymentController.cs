@@ -114,7 +114,7 @@ namespace Chapeau.Controllers
                 var payment = new PaymentInfo
                 {
                     TableID = vm.TableID,
-                    TotalAmount = person.Amount,
+                    TotalAmountToPay = person.Amount,
                     TipAmount = finalTipPerPerson,
                     Feedback = person.Feedback,
                     PaymentMethod = person.PaymentMethod
@@ -182,7 +182,7 @@ namespace Chapeau.Controllers
                 var payment = new PaymentInfo
                 {
                     TableID = vm.TableID,
-                    TotalAmount = person.Amount,
+                    TotalAmountToPay = person.Amount,
                     TipAmount = 0, // no tip here (unless you add support later)
                     PaymentDatetime = DateTime.Now,
                     VATLow = vm.VATLow * (person.Amount / vm.TotalAmount),
@@ -207,7 +207,7 @@ namespace Chapeau.Controllers
             if (!_ongoingPayments.ContainsKey(tableId))
                 _ongoingPayments[tableId] = new List<PaymentInfo>();
 
-            var alreadyPaid = _ongoingPayments[tableId].Sum(p => p.TotalAmount);
+            var alreadyPaid = _ongoingPayments[tableId].Sum(p => p.TotalAmountToPay);
             var setup = _paymentSetups[tableId];
             var remaining = setup.TotalWithTip - alreadyPaid;
 
@@ -240,7 +240,7 @@ namespace Chapeau.Controllers
                 _ongoingPayments[vm.TableID] = new List<PaymentInfo>();
 
             var previousPayments = _ongoingPayments[vm.TableID];
-            decimal alreadyPaid = previousPayments.Sum(p => p.TotalAmount);
+            decimal alreadyPaid = previousPayments.Sum(p => p.TotalAmountToPay);
             var setup = _paymentSetups[vm.TableID];
             decimal remaining = setup.TotalWithTip - alreadyPaid;
 
@@ -265,7 +265,7 @@ namespace Chapeau.Controllers
             var payment = new PaymentInfo
             {
                 TableID = vm.TableID,
-                TotalAmount = person.Amount,
+                TotalAmountToPay = person.Amount,
                 TipAmount = setup.TipAmount / setup.NumberOfPeople, // Evenly distribute tip
 
                 Feedback = person.Feedback,

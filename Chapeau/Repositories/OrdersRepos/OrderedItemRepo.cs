@@ -92,11 +92,6 @@ namespace Chapeau.Repositories.OrdersRepos
             return items;
         }
 
-        public Dictionary<int, List<Models.OrdersModels.OrderedItem>> GroupOrderedItemsByOrderId(List<Models.OrdersModels.OrderedItem> orderedItems)
-        {
-            return orderedItems.GroupBy(i => i.OrderID).ToDictionary(g => g.Key, g => g.ToList());
-        }
-
         public void ChangePrepStatus(Models.OrdersModels.OrderedItem item)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))

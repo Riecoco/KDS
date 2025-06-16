@@ -23,7 +23,7 @@ namespace Chapeau.Services.OrdersServices
 
         public Dictionary<int, List<Models.OrdersModels.OrderedItem>> GroupOrderedItemsByOrderId(List<Models.OrdersModels.OrderedItem> orderedItems)
         {
-            return _orderedItemRepo.GroupOrderedItemsByOrderId(orderedItems);
+            return orderedItems.GroupBy(i => i.OrderID).ToDictionary(g => g.Key, g => g.ToList());
         }
 
         public void ChangePrepStatus(Models.OrdersModels.OrderedItem item)

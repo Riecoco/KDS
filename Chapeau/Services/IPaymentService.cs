@@ -12,7 +12,5 @@ namespace Chapeau.Services
         bool FinishPayment(PaymentInfo payment);
         bool CreateAndFinishPayment(PaymentInfo payment);
         bool CreateAndFinishSplitPayment(List<PaymentInfo> payments);
-
-
     }
 }

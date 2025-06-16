@@ -26,13 +26,8 @@ namespace Chapeau
 
             // ✅ YOUR CODE — Corrected to Scoped
             builder.Services.AddScoped<IPaymentService, PaymentService>();
-            builder.Services.AddScoped<IPaymentRepository>(provider =>
-                new DbPaymentRepository(
-                    connectionString,
-                    provider.GetRequiredService<IBillRepository>()
-                ));
-            builder.Services.AddScoped<IBillRepository>(provider =>
-                new DbBillRepository(connectionString));
+            builder.Services.AddScoped<IPaymentRepository, DbPaymentRepository>();
+            
 
             // 🔽 Keep classmates' code as-is
             builder.Services.AddSingleton<IUsersRepository, DbUsersRepository>();

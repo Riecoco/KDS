@@ -8,7 +8,7 @@ namespace Chapeau.Services.OrdersServices
         List<Orders> GetAll();
         List<Orders> GetRunning(Role role);
         List<Orders> GetCompleted(Role role);
-        void ChangeOrderStatus(Orders order);
+        void ChangeOrderStatus(int orderID, bool isCompleted);
 
         //Micaela's methods
         Orders? GetByID(int tableId);

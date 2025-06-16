@@ -84,14 +84,14 @@ namespace Chapeau.Repositories.OrdersRepos
             return orders;
         }
 
-        public void ChangeOrderStatus(Orders order)
+        public void ChangeOrderStatus(int orderID, bool isCompleted)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 string query = @"UPDATE ORDERS SET IsCompleted = @IsCompleted WHERE OrderID = @OrderID";
                 SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
-                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
+                cmd.Parameters.AddWithValue("@OrderID", orderID);
+                cmd.Parameters.AddWithValue("@IsCompleted", isCompleted);
                 cmd.Connection.Open();
                 cmd.ExecuteNonQuery();
             }

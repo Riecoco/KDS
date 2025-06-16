@@ -108,11 +108,11 @@ namespace Chapeau.Controllers
         }
 
         [HttpPost("ChangeOrderStatus")]
-        public IActionResult ChangeOrderStatus(Orders order)
+        public IActionResult ChangeOrderStatus(int orderID, bool isCompleted)
         {
             try
             {
-                _ordersService.ChangeOrderStatus(order);
+                _ordersService.ChangeOrderStatus(orderID, isCompleted);
             }
             catch (Exception ex)
             {

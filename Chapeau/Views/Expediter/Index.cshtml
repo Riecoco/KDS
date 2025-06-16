@@ -79,19 +79,18 @@
                                     <partial name="_RenderItems" model="item" />
                                 }
                             }
-
-
-                            <form asp-controller="Expediter" asp-action="ChangeOrderStatus" method="post">
-                                <label class="switch">
-                                    <input type="hidden" name="OrderID" value="@order.OrderID" />
-                                    <input type="hidden" name="TableID" value="@order.TableID" />
-                                    <input type="hidden" name="Feedback" value="@order.Feedback" />
-                                    <input type="hidden" name="OrderedAt" value="@order.OrderedAt" />
-                                    <input type="hidden" name="OrderedItems" value="@order.OrderedItems" />
-                                    <input type="checkbox" name="IsCompleted" value="true" @(order.IsCompleted ? "checked" : "") onchange="this.form.submit();" />
-                                    <span class="slider"></span>
-                                </label>
-                            </form>
+                            
+                            @*Only show the toggle switch for completed orders so that it can be recalled and not completed*@
+                            @if(order.IsCompleted == true)
+                            {
+                                <form asp-controller="Expediter" asp-action="ChangeOrderStatus" method="post">
+                                    <label class="switch">
+                                        <input type="hidden" name="OrderID" value="@order.OrderID" />
+                                        <input type="checkbox" name="IsCompleted" value="true" @(order.IsCompleted ? "checked" : "") onchange="this.form.submit();" />
+                                        <span class="slider"></span>
+                                    </label>
+                                </form>
+                            }
                         </div>
                     </div>
                 }

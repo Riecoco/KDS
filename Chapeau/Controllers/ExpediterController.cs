@@ -79,6 +79,34 @@ namespace Chapeau.Controllers
             return RedirectToAction("Index");
         }
 
+        [HttpPost("ChangeAllToPreparing")]
+        public IActionResult ChangeAllToPreparing(int orderID)
+        {
+            try
+            {
+                _orderedItemService.ChangeAllToPreparing(orderID);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("ChangeAllToReady")]
+        public IActionResult ChangeAllToReady(int orderID)
+        {
+            try
+            {
+                _orderedItemService.ChangeAllToReady(orderID);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+            return RedirectToAction("Index");
+        }
+
         [HttpPost("ChangeOrderStatus")]
         public IActionResult ChangeOrderStatus(Orders order)
         {

@@ -110,6 +110,19 @@ namespace Chapeau.Repositories.OrdersRepos
             }
         }
 
+        public void ChangeAllPrepStatus(PrepStatus status, int orderID)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = @"UPDATE ORDERED_ITEM SET PrepStatus = @PrepStatus WHERE OrderID = @OrderID";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@PrepStatus", status.ToString());
+                cmd.Parameters.AddWithValue("@OrderID", orderID);
+                cmd.Connection.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
         public void ChangeFoodCoursePrepStatus(int orderID, Category category, PrepStatus status)
         {
             using(SqlConnection conn = new SqlConnection(_connectionString))

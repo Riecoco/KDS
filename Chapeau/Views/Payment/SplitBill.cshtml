@@ -1,7 +1,15 @@
 ﻿@model Chapeau.ViewModels.SplitPaymentViewModel
 @using Chapeau.Models
 
-<h2>Split Bill</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Split Bill</h2>
+    <a asp-controller="Order"
+       asp-action="ViewTableOrder"
+       asp-route-tableId="@Model.TableID"
+       class="btn btn-dark">
+        Back to Order
+    </a>
+</div>
 
 <form asp-action="SplitBill" method="post">
     <input type="hidden" name="TableID" value="@Model.TableID" />

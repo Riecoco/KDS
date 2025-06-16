@@ -23,5 +23,15 @@ namespace Chapeau.Models.OrdersModels
             Status = status;
             Note = note;
         }
+
+        public string ItemIs(PrepStatus status)
+        {
+            //if the status of orderedItem (in question) matches given status
+            if (this.Status == status)
+            {
+                return "btn-primary";
+            }
+            else return "btn-outline-primary";
+        }
     }
 }

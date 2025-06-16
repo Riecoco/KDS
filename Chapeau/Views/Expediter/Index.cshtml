@@ -41,17 +41,16 @@
 
                             @if (order.IsCompleted == false)
                             {
-                                @*Change the prepstatus of every item. "Flatten out" the dictionary first (put all the items in each category into 1 list) before enabling button logic*@
                                 <div>
                                     <form asp-controller="Expediter" asp-action="ChangeAllToPreparing" method="post" class="d-inline">
                                         <input type="hidden" name="orderID" value="@order.OrderID" />
-                                        <button class="btn @(order.CategorizedItems.SelectMany(c => c.Value).All(i => i.Status == Chapeau.Models.OrdersModels.PrepStatus.Preparing) ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                        <button class="btn @(order.AllAre(Chapeau.Models.OrdersModels.PrepStatus.Preparing))" type="submit">
                                             Mark All As Preparing
                                         </button>
                                     </form>
                                     <form asp-controller="Expediter" asp-action="ChangeAllToReady" method="post" class="d-inline">
                                         <input type="hidden" name="orderID" value="@order.OrderID" />
-                                        <button class="btn @(order.CategorizedItems.SelectMany(c => c.Value).All(i => i.Status == Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve) ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                        <button class="btn @(order.AllAre(Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve))" type="submit">
                                             Mark All As Ready
                                         </button>
                                     </form>
@@ -67,14 +66,14 @@
                                         <form asp-controller="Expediter" asp-action="MarkInPrep" method="post" class="d-inline">
                                             <input type="hidden" name="orderID" value="@order.OrderID" />
                                             <input type="hidden" name="category" value="@group.Key" />
-                                            <button class="btn @(group.Value.All(i => i.Status == Chapeau.Models.OrdersModels.PrepStatus.Preparing) ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                            <button class="btn @(order.CategoryIs(group.Key, Chapeau.Models.OrdersModels.PrepStatus.Preparing))" type="submit">
                                                 Mark As Preparing
                                             </button>
                                         </form>
                                         <form asp-controller="Expediter" asp-action="MarkReady" method="post" class="d-inline">
                                             <input type="hidden" name="orderID" value="@order.OrderID" />
                                             <input type="hidden" name="category" value="@group.Key" />
-                                            <button class="btn @(group.Value.All(i => i.Status == Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve) ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                            <button class="btn @(order.CategoryIs(group.Key, Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve))" type="submit">
                                                 Mark As Ready
                                             </button>
                                         </form>
@@ -94,21 +93,21 @@
                                                     <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
                                                         <input type="hidden" name="orderedItemID" value=@item.OrderedItemID />
                                                         <input type="hidden" name="status" value="0" />
-                                                        <button class="btn @(item.Status == Chapeau.Models.OrdersModels.PrepStatus.Ordered ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                                        <button class="btn @(item.ItemIs(Chapeau.Models.OrdersModels.PrepStatus.Ordered))" type="submit">
                                                             📝
                                                         </button>
                                                     </form>
                                                     <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
                                                         <input type="hidden" name="orderedItemID" value=@item.OrderedItemID />
                                                         <input type="hidden" name="status" value="1" />
-                                                        <button class="btn @(item.Status == Chapeau.Models.OrdersModels.PrepStatus.Preparing ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                                        <button class="btn @(item.ItemIs(Chapeau.Models.OrdersModels.PrepStatus.Preparing))" type="submit">
                                                             👩‍🍳🍳
                                                         </button>
                                                     </form>
                                                     <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
                                                         <input type="hidden" name="orderedItemID" value=@item.OrderedItemID />
                                                         <input type="hidden" name="status" value="2" />
-                                                        <button class="btn @(item.Status == Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve ? "btn-primary" : "btn-outline-primary")" type="submit">
+                                                        <button class="btn @(item.ItemIs(Chapeau.Models.OrdersModels.PrepStatus.Ready_to_serve))" type="submit">
                                                             🍽
                                                         </button>
                                                     </form>

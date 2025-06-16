@@ -1,6 +1,6 @@
 html {
   font-size: 14px;
-  
+  height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -19,9 +19,22 @@ html {
 }
 
 body {
-    margin-bottom: 60px;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
     background-color: #2C3F70;
 }
+
+main {
+    flex: 1 0 auto;
+}
+
+footer {
+    flex-shrink: 0;
+    margin-top: auto;
+}
+
 /*headers all over the project*/
 h2,h1 {
     color: white !important;

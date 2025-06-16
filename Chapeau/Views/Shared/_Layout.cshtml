@@ -29,31 +29,23 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Expediter" asp-action="Index">Expediter</a>
                         </li>
-                        @* <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Table" asp-action="Index">See Tables</a>
-                        </li> *@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Table" asp-action="ManageTables">Manage Tables</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="MenuCardItemView" asp-action="Index">Menu</a>
-
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="MenuCardItemView" asp-action="IndexOrder">Order</a>
-
-                        @* </li> *@
-                        @* <li class="nav-item"></li> *@
-                            @* <a class="nav-link text-dark" asp-area="" asp-controller="Order" asp-action="ViewTableOrder">Order Summary</a> *@
-                            @* <a class="nav-link text-dark" asp-controller="Order" asp-action="ViewTableOrder" asp-route-tableId="5">Order Summary</a> *@
-                        @* </li> *@
                     </ul>
-
                     <ul class="navbar-nav">
-                        @if (User.Identity.IsAuthenticated)
+                        @{
+                            var sessionUser = Context.Session.GetObject<User>("LoggedInUser");
+                        }
+                        @if (sessionUser != null)
                         {
                             <li class="nav-item">
-                                <span class="nav-link">Hello, @User.Identity.Name!</span>
+                                <span class="nav-link">Hello, @($"{sessionUser.Firstname} {sessionUser.Lastname}")</span>
                             </li>
                             <li class="nav-item">
                                 <form method="post" asp-controller="Users" asp-action="Logout" class="d-inline">

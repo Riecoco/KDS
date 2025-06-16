@@ -4,7 +4,12 @@
 @using Chapeau.Models.OrdersModels 
 
 <div class="container mt-4">
-    <h2 class="text-center">Tables Overview</h2>
+    <h1 class="text-center">Tables Overview</h1>
+    <div class="text-center">
+        <a asp-action="ManageTables" class="btn btn-primary">
+            <i></i> Refresh
+        </a>
+    </div>
     @* Error for table with no order *@
      @if (TempData["Error"] != null)
     {
@@ -13,8 +18,8 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
-    <div class="card my-4">
-        <table class="table table-striped">
+    <div class="card my-4 table-grid-container">
+         <table class="table table-striped">
             <thead>
                 <tr>
                     <th class="text-center">Table Number</th>
@@ -32,13 +37,13 @@
                     {
                     var orderStatus = Model.TableOrderStatuses[table.TableID]; 
                     <tr class="@(table.CurrentOrderStatus == "Completed" ? "table-row-served" : "")">
-                        <td class="text-center">@table.TableNr</td>
-                        <td class="text-center">@table.Status</td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Table Number">@table.TableNr</td>
+                        <td class="text-center" data-label="Table Status">@table.Status</td>
+                        <td class="text-center" data-label="Order Status">
                             @table.CurrentOrderStatus
                         </td>
                         @*Making a distintion between drink and food but using the same enum*@
-                        <td class="text-center">
+                        <td class="text-center" data-label="Drinks Status">
                             @if (orderStatus.HasDrinks)
                             {
                                 <span class="badge @(orderStatus.DrinkStatus switch{
@@ -52,7 +57,7 @@
                                 </span>
                             }
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Food Status">
                             @if (orderStatus.HasFood)
                             {
                                 <span class="badge @(orderStatus.FoodStatus switch {
@@ -66,7 +71,7 @@
                                 </span>
                             }
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Update Table">
                             <form asp-action="SetStatus" asp-controller="Table" method="post" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />
                                 <input type="hidden" name="status" value="@(table.Status == Status.Occupied ? "Free" : "Occupied")" />
@@ -83,7 +88,7 @@
                                 </button>
                             </form>
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Order">
                             <form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />
                                 @{
@@ -99,7 +104,7 @@
                                 </button>
                             </form>
                         </td>
-                         <td class="text-center">
+                         <td class="text-center" data-label="Update Order Status">
                             <form asp-controller="Table" asp-action="MarkReady" method="post" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />
                                 @{

@@ -14,12 +14,18 @@ namespace Chapeau.Repositories
             _connectionString = configuration.GetConnectionString("g3project");
         }
 
+        Role ParseRole(object? value)
+        {
+            Enum.TryParse(value?.ToString(), out Role role);
+            return role;
+        }
+
         private User ReadUser(SqlDataReader reader)
         {
             int id = (int)reader["StaffID"];
             string name = (string)reader["Firstname"];
             string lastname = (string)reader["Lastname"];
-            string role = (string)reader["Role"];
+            Role role = ParseRole(reader["Role"]);
             string password = (string)reader["Password"];
 
             return new User(id, name, lastname, role, password);

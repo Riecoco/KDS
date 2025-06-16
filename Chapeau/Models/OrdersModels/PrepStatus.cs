@@ -4,6 +4,7 @@
     {
         Ordered,
         Preparing,
-        Ready_to_serve
+        Ready_to_serve,
+        Served,
     }
 }

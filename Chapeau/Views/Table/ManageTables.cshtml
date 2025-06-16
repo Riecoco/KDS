@@ -1,9 +1,18 @@
-﻿@model Chapeau.Models.ManageTablesViewModel
+﻿@model ManageTablesViewModel
 @using Chapeau.Models
+@using Chapeau.ViewModels
+@using Chapeau.Models.OrdersModels 
 
 <div class="container mt-4">
     <h2 class="text-center">Tables Overview</h2>
-
+    @* Error for table with no order *@
+     @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
     <div class="card my-4">
         <table class="table table-striped">
             <thead>
@@ -11,43 +20,113 @@
                     <th class="text-center">Table Number</th>
                     <th class="text-center">Table Status</th>
                     <th class="text-center">Order Status</th> 
+                    <th class="text-center">Drinks Status</th>
+                    <th class="text-center">Food Status</th>
                     <th class="text-center">Update Table</th> 
                     <th class="text-center">Order</th>
+                    <th class="text-center">Update Order Status</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var table in @Model?.AvailableTables)
-                {
-                    <tr>
+                    {
+                    var orderStatus = Model.TableOrderStatuses[table.TableID]; 
+                    <tr class="@(table.CurrentOrderStatus == "Completed" ? "table-row-served" : "")">
                         <td class="text-center">@table.TableNr</td>
                         <td class="text-center">@table.Status</td>
-                        <td class="text-center">@table.CurrentOrderStatus</td> 
+                        <td class="text-center">
+                            @table.CurrentOrderStatus
+                        </td>
+                        @*Making a distintion between drink and food but using the same enum*@
+                        <td class="text-center">
+                            @if (orderStatus.HasDrinks)
+                            {
+                                <span class="badge @(orderStatus.DrinkStatus switch{
+                                    PrepStatus.Ordered => "bg-danger",
+                                    PrepStatus.Preparing => "bg-warning",
+                                    PrepStatus.Ready_to_serve => table.CurrentOrderStatus == "Completed" ? "bg-secondary" : "bg-success",
+                                    _ => "bg-secondary"
+                                })">
+                                    @(orderStatus.DrinkStatus?.ToString() ?? "No drinks")
+                                    @(table.CurrentOrderStatus == "Completed" ? " (Served)" : "")
+                                </span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            @if (orderStatus.HasFood)
+                            {
+                                <span class="badge @(orderStatus.FoodStatus switch {
+                                    PrepStatus.Ordered => "bg-danger",
+                                    PrepStatus.Preparing => "bg-warning",
+                                    PrepStatus.Ready_to_serve => table.CurrentOrderStatus == "Completed" ? "bg-secondary" : "bg-success",
+                                    _ => "bg-secondary"
+                                })">
+                                    @(orderStatus.FoodStatus?.ToString() ?? "No food")
+                                    @(table.CurrentOrderStatus == "Completed" ? " (Served)" : "")
+                                </span>
+                            }
+                        </td>
                         <td class="text-center">
                             <form asp-action="SetStatus" asp-controller="Table" method="post" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />
                                 <input type="hidden" name="status" value="@(table.Status == Status.Occupied ? "Free" : "Occupied")" />
-                                <button type="submit" class="btn @(table.Status == Status.Occupied ? "btn-success" : "btn-warning")">
-                                    @(table.Status == Status.Occupied ? "Set Free" : "Set Occupied")
+                                @* Disable Set free button because there is a running order  *@
+                                @{
+                                    bool hasRunningOrders = (orderStatus.HasDrinks && orderStatus.DrinkStatus != PrepStatus.Ready_to_serve) ||
+                                                            (orderStatus.HasFood && orderStatus.FoodStatus != PrepStatus.Ready_to_serve);
+                                 }
+                                <button type="submit" 
+                                        class="btn @(table.Status == Status.Occupied ? "btn-success" : "btn-warning")"
+                                        @(table.Status == Status.Occupied && hasRunningOrders ? "disabled" : "")
+                                        title="@(hasRunningOrders ? "Cannot free table while orders are being prepared" : "")">
+                                    @(table.Status == Status.Occupied ? "Set as Free" : "Set Occupied")
                                 </button>
                             </form>
                         </td>
                         <td class="text-center">
                             <form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />
-                                <button type="submit" class="btn btn-primary">
+                                @{
+                                    var orderStatus = Model.TableOrderStatuses[table.TableID];
+                                    bool hasOrder = table.CurrentOrderStatus != "No Order" && 
+                                                   (orderStatus.HasFood || orderStatus.HasDrinks);
+                                }
+                                <button type="submit" 
+                                        class="btn btn-primary" 
+                                        @(!hasOrder ? "disabled" : "")
+                                        title="@(!hasOrder ? "No order available for this table" : "View payment summary")">
                                     <i class="bi bi-receipt"></i> Payment Summary
                                 </button>
                             </form>
                         </td>
+                         <td class="text-center">
+                            <form asp-controller="Table" asp-action="MarkReady" method="post" style="display:inline;">
+                                <input type="hidden" name="tableId" value="@table.TableID" />
+                                @{
+                                    bool allItemsReady = (!orderStatus.HasFood || orderStatus.FoodStatus == PrepStatus.Ready_to_serve) && 
+                                                        (!orderStatus.HasDrinks || orderStatus.DrinkStatus == PrepStatus.Ready_to_serve);
+                                    bool hasNoOrders = !orderStatus.HasFood && !orderStatus.HasDrinks;
+                                }
+                                <button type="submit" 
+                                        class="btn btn-primary position-relative hover-effect"
+                                        @(!allItemsReady || hasNoOrders ? "disabled" : "")
+                                        style="transition: all 0.3s ease;"
+                                        onclick="markAsServed(event, this)"
+                                        title="@(!allItemsReady ? "All items must be ready to serve" : "")">
+                                    <i class="bi bi-check2-circle me-1"></i>
+                                    Served
+                                </button>
+
+                            </form>
+                        </td>
                     </tr>
-                }
+                    }
             </tbody>
         </table>
     </div>
-
     <div class="text-center">
         <a asp-action="ManageTables" class="btn btn-primary">
-            <i class="bi bi-arrow-left"></i> Refresh
+            <i></i> Refresh
         </a>
     </div>
 </div>

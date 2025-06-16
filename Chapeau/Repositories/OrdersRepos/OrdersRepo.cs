@@ -1,7 +1,6 @@
 ﻿using Chapeau.Models.OrdersModels;
+using Chapeau.Models;
 using Microsoft.Data.SqlClient;
-using Chapeau.Repositories;
-using Chapeau.Repositories.OrdersRepos;
 using Chapeau.ViewModels;
 
 namespace Chapeau.Repositories.OrdersRepos
@@ -9,13 +8,11 @@ namespace Chapeau.Repositories.OrdersRepos
     public class OrdersRepo : IOrdersRepo
     {
         private readonly string? _connectionString;
-        private readonly IOrderedItemRepo _orderedItemRepo;
 
-        public OrdersRepo(IConfiguration configuration, IOrderedItemRepo orderedItemRepo)
+        public OrdersRepo(IConfiguration configuration)
         {
             //get (database) connectionstring from appsettings
             _connectionString = configuration.GetConnectionString("g3project");
-            _orderedItemRepo = orderedItemRepo;
         }
 
         List<Orders> ordersList = new List<Orders>();
@@ -25,8 +22,7 @@ namespace Chapeau.Repositories.OrdersRepos
             return ordersList.FirstOrDefault(x => x.OrderID == id);
         }
 
-        //creating architecture that supports nesting.
-        private Orders ReadOrder(SqlDataReader reader)
+        public Orders ReadOrder(SqlDataReader reader)
         {
             int orderID = (int)reader["OrderID"];
             int tableID = (int)reader["TableID"];
@@ -39,7 +35,6 @@ namespace Chapeau.Repositories.OrdersRepos
 
         //Nana Yaa's Methods
         //orders that have lunch or dinner items should not be shown for the bartender
-
         private string GetBaseQuery()
         {
             return @"SELECT DISTINCT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback 
@@ -49,42 +44,38 @@ namespace Chapeau.Repositories.OrdersRepos
              JOIN MENU_CARD_ITEM AS MCI ON M.ItemID = MCI.ItemID ";
         }
 
-        //modern version of a switch-case block, maps the role to the condition. last line means everything else returns null.
-        private string? GetCardFilterForRole(string role)
+        //modern version of a switch-case block, maps the role to the condition. last line means everything else returns food
+        private string? GetCardFilterForRole(Role role)
         {
             return role switch
             {
-                "Bartender" => "WHERE MCI.CardID = 3",
-                "Chef" => "WHERE MCI.CardID IN(1,2)",
-                _ => null
+                Role.Bartender => "WHERE MCI.CardID = 3",
+                _ => "WHERE MCI.CardID IN(1,2)"
             };
         }
 
-        private string QueryByRoleAndStatus(string role)
+        private string QueryByRoleAndStatus(Role role)
         {
             string baseQuery = GetBaseQuery();
             string? cardFilter = GetCardFilterForRole(role);
             string endClause = " AND O.IsCompleted = @IsCompleted ORDER BY OrderedAt DESC";
 
             if (cardFilter == null) return string.Empty;
-
             return baseQuery + cardFilter + endClause;
         }
 
-        public List<Orders> GetOrdersByStatusAndRole(bool isCompleted, string role)
+        public List<Orders> GetOrdersByStatusAndRole(bool isCompleted, Role role)
         {
             List<Orders> orders = new List<Orders>();
             string query = QueryByRoleAndStatus(role);
             if (string.IsNullOrEmpty(query))
                 return orders;
-
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 SqlCommand command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@IsCompleted", isCompleted);
                 command.Connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
-
                 while (reader.Read())
                 {
                     orders.Add(ReadOrder(reader));
@@ -124,39 +115,6 @@ namespace Chapeau.Repositories.OrdersRepos
             }
             return orders;
         }
-
-        // What is supposed to happen?
-        // for each order in the model that is displayed on the screen, 
-        // I want to display the ordered items that belong to that order (this means that the orderid in that ordereditem must match the orderid in the order
-        // how can i do that?
-        // 1. get orders from the database. This means all full orders not just their name and price
-        // 2. get a list of ordered items from the database
-        // 3. sift through this list to find items that have orderid = orderid of the order? perhaps make a method GetMatchingItems this will not return first or default but rather just checks if it matches the order id
-        //    maybe something like
-        //    List<OrderedItem> GetMatchingItems(Orders order, List<OrderedItem> items){
-        //      List<OrderedItem> matches = new();
-        //      matches.Add(x => x.OrderID == order.OrderID);
-        //      return matches;
-        //    } 
-        //    void AddItems(Order order, List<OrderedItem> items) {
-        //      order.OrderedItems.AddRange(items);
-        //    }
-        // 4. display the list of orders with their items in the view
-        // alternate solution:
-        // create an sql query that groups all the items in the database by orderid, select all the rows with argument orderid and store them in a list
-        // ai solution:
-        /*
-            // 3. Group items by OrderID first
-                var itemsByOrder = allItems.GroupBy(i => i.OrderID)  // grooups items by order id
-                           .ToDictionary(g => g.Key, g => g.ToList()); // puts the items in a dictionary, the key is the orderid, the value is the list of grouped items
-
-            // 4. Assign items to orders
-                foreach (var order in orders)
-                {
-                    if (itemsByOrder.TryGetValue(order.OrderID, out var items)) //if there is are items that have order.orderid, take those items and assign them to the order's list
-                        order.OrderedItems = items;
-                }
-         */
 
         //Hanieh Method
         public OrderSummary GetOrderSummary(int tableId)
@@ -220,7 +178,7 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             using (SqlConnection conn = new(_connectionString))
             {
-                string query = "SELECT * FROM [Order] WHERE TableID = @TableID AND IsCompleted = 0";
+                string query = "SELECT * FROM [Orders] WHERE TableID = @TableID AND IsCompleted = 0";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@TableID", tableId);
                 conn.Open();
@@ -259,8 +217,8 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             using (SqlConnection conn = new(_connectionString))
             {
-                string query = @"UPDATE [Order] 
-                                 SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, IsCompleted = @status 
+                string query = @"UPDATE [Orders] 
+                                 SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, IsCompleted = @IsCompleted 
                                  WHERE OrderID = @OrderID";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@TableID", order.TableID);
@@ -285,6 +243,69 @@ namespace Chapeau.Repositories.OrdersRepos
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
+        }
+        //Fernando's method testing drink and food statuses
+        public TableOrderStatus GetTableOrderStatus(int tableId)
+        {
+            var status = new TableOrderStatus();
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                // First check if order exists
+                string orderCheck = @"
+            SELECT TOP 1 OrderID 
+            FROM ORDERS 
+            WHERE TableID = @TableID AND IsCompleted = 0 
+            ORDER BY OrderedAt DESC";
+
+                SqlCommand checkCmd = new SqlCommand(orderCheck, connection);
+                checkCmd.Parameters.AddWithValue("@TableID", tableId);
+
+                connection.Open();
+                var orderId = checkCmd.ExecuteScalar();
+
+                if (orderId != null)
+                {
+                    // Existing query but add a null check for items
+                    string query = @"
+                SELECT 
+                    oi.PrepStatus,
+                    CASE 
+                        WHEN mci.CardID = 3 THEN 'Drink'
+                        ELSE 'Food'
+                    END as ItemType
+                FROM ORDERED_ITEM oi 
+                JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
+                JOIN MENU_CARD_ITEM mci ON mi.ItemID = mci.ItemID
+                WHERE oi.OrderID = @OrderID";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    command.Parameters.AddWithValue("@OrderID", orderId);
+
+                    using SqlDataReader reader = command.ExecuteReader();
+                    // Rest of your existing code for reading statuses
+                    while (reader.Read())
+                    {
+                        var prepStatus = Enum.Parse<PrepStatus>(reader["PrepStatus"].ToString());
+                        var itemType = reader["ItemType"].ToString();
+
+                        if (itemType == "Drink")
+                        {
+                            status.HasDrinks = true;
+                            if (status.DrinkStatus == null || prepStatus > status.DrinkStatus)
+                                status.DrinkStatus = prepStatus;
+                        }
+                        else
+                        {
+                            status.HasFood = true;
+                            if (status.FoodStatus == null || prepStatus > status.FoodStatus)
+                                status.FoodStatus = prepStatus;
+                        }
+                    }
+                }
+            }
+
+            return status;
         }
     }
 }

@@ -1,13 +1,14 @@
-﻿using Chapeau.Models.OrdersModels;
-namespace Chapeau.Repositories.OrdersRepos;
-
+using Chapeau.Models.OrdersModels;
+using Chapeau.Models;
 using Chapeau.ViewModels;
+using Microsoft.Data.SqlClient;
 
+namespace Chapeau.Repositories.OrdersRepos;
 public interface IOrdersRepo
 {
     //Nana Yaa's methods
     List<Orders> GetAll();
-    List<Orders> GetOrdersByStatusAndRole(bool IsCompleted, string role);
+    List<Orders> GetOrdersByStatusAndRole(bool IsCompleted, Role role);
     void ChangeOrderStatus(Orders order);
 
     //Micaela's methods
@@ -18,6 +19,11 @@ public interface IOrdersRepo
 
     //Hanieh's methods
     OrderSummary GetOrderSummary(int tableId);
+    //bool ReadyToserve(OrderedStatus orderedStatus);
+
+    Orders? ReadOrder(SqlDataReader reader);
+    // Fernando's method for drink and food statuses
+    TableOrderStatus GetTableOrderStatus(int tableId);
 
 }
 

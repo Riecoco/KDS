@@ -1,12 +1,17 @@
-﻿using Chapeau.Models.OrdersModels;
+﻿using Chapeau.Models;
+using Chapeau.Models.OrdersModels;
 namespace Chapeau.Services.OrdersServices
 {
     public interface IOrderedItemService
     {
-        List<OrderedItem> GetItemsByRole(string role);
-        Dictionary<int, List<OrderedItem>> GroupOrderedItemsByOrderId(List<OrderedItem> orderedItems);
-        void AddOrderedItemstoOrdersByOrderId(List<Orders> orders, Dictionary<int, List<OrderedItem>> orderedItems);
-        void ChangePrepStatus(OrderedItem item);
-        OrderedItem? GetById(int id);
+        Models.OrdersModels.OrderedItem? GetById(int id);
+        List<Models.OrdersModels.OrderedItem> GetItemsByRole(Role role);
+        Dictionary<int, List<Models.OrdersModels.OrderedItem>> GroupOrderedItemsByOrderId(List<Models.OrdersModels.OrderedItem> orderedItems);
+        void ChangePrepStatus(Models.OrdersModels.OrderedItem item);
+        void ChangeAllToPreparing(int orderID);
+        void ChangeAllToReady(int orderID);
+        void ChangeFoodCoursePrepStatus(int orderID, Category category, PrepStatus status);
+        void MarkCategoryPreparing(int orderID, Category category);
+        void MarkCategoryReady(int orderID, Category category);
     }
 }

@@ -109,9 +109,9 @@ namespace Chapeau.Controllers
                 OrderID = setup.OrderID,
                 NumberOfPeople = setup.NumberOfPeople,
                 PersonPayments = new List<SplitPersonPayment>
-    {
+         {
         new SplitPersonPayment { PersonNumber = _ongoingPayments[tableId].Count + 1 }
-    }
+         }
             };
 
 

@@ -40,7 +40,6 @@ namespace Chapeau.Controllers
                     NumberOfPeople = people,
                     PersonPayments = _splitPaymentService.GenerateSplitPeople(totalAmount, 0, people)
                 };
-
                 return View(viewModel);
             }
             catch (Exception ex)
@@ -74,7 +73,6 @@ namespace Chapeau.Controllers
                     ViewBag.Tip = finalTip;
                     return View(vm);
                 }
-
                 var payments = _splitPaymentService.GenerateEqualSplitPayments(vm, finalTip);
                 _paymentService.CreateAndFinishSplitPayment(payments);
                 return View("PaymentConfirmation", payments);
@@ -88,7 +86,7 @@ namespace Chapeau.Controllers
         }
 
 
-        
+
         // It sets up the view model and prepares for the next steps.
         [HttpGet]
         public IActionResult SplitUnEqually(int tableId, decimal totalAmount, int numberOfPeople = 0, decimal? tipAmount = 0)
@@ -96,27 +94,23 @@ namespace Chapeau.Controllers
             try
             {
                 var (vatLow, vatHigh) = _paymentService.GetVATFromTableID(tableId);
-
                 if (numberOfPeople == 0)
                 {
-                    var vm = _splitPaymentService.InitializeUnequalSplit(tableId, totalAmount, vatLow, vatHigh);
+                    var vm = _splitPaymentService.SetupSplit(tableId, totalAmount, vatLow, vatHigh);
                     return View("SplitUnEqually", vm);
                 }
-
                 var order = _ordersService.GetOrderSummary(tableId);
 
-                _paymentSetups[tableId] = _splitPaymentService.SetupUnequalPayment(
-                    tableId,
-                    totalAmount,
-                    numberOfPeople,
-                    tipAmount,
-                    vatLow,
-                    vatHigh,
-                    order.OrderID
+                _paymentSetups[tableId] = _splitPaymentService.SetupSplit(
+                tableId,
+                totalAmount,
+                vatLow,
+                vatHigh,
+                numberOfPeople,
+                tipAmount,
+                order.OrderID
                 );
-
                 _ongoingPayments[tableId] = new List<PaymentInfo>();
-
                 return RedirectToAction("PayNext", new { tableId });
             }
             catch (Exception ex)
@@ -127,7 +121,7 @@ namespace Chapeau.Controllers
             }
         }
 
-        
+
         // It validates the input, generates payments, and processes them.
         [HttpPost]
         public IActionResult SplitUnEqually(SplitPaymentViewModel vm)
@@ -216,9 +210,7 @@ namespace Chapeau.Controllers
 
                 var person = _splitPaymentService.GetFirstPersonPayment(vm);
 
-
                 string? error;
-
                 if (person == null)
                 {
                     error = "Invalid person input.";

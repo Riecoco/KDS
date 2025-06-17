@@ -10,12 +10,10 @@ namespace Chapeau.Services
         List<SplitPersonPayment> GenerateSplitPeople(decimal totalAmount, decimal? tip, int numberOfPeople);
         bool ValidateEqualSplit(SplitPaymentViewModel vm, out decimal totalPaid, out decimal requiredAmount, out decimal finalTip, out List<string> validationErrors);
         List<PaymentInfo> GenerateEqualSplitPayments(SplitPaymentViewModel vm, decimal finalTip);
-
-        SplitPaymentViewModel InitializeUnequalSplit(int tableId, decimal totalAmount, decimal vatLow, decimal vatHigh);
-        SplitPaymentViewModel SetupUnequalPayment(int tableId, decimal totalAmount, int numberOfPeople, decimal? tipAmount, decimal vatLow, decimal vatHigh, int orderId);
+        SplitPaymentViewModel SetupSplit(int tableId, decimal totalAmount, decimal vatLow, decimal vatHigh,
+        int numberOfPeople = 0, decimal? tipAmount = 0, int? orderId = null);
         bool ValidateUnequalSplit(SplitPaymentViewModel vm, out string? errorMessage);
         List<PaymentInfo> GenerateUnequalSplitPayments(SplitPaymentViewModel vm);
-
         bool ValidateNextPersonPayment(SplitPersonPayment person, decimal remaining, out string? errorMessage);
         PaymentInfo CreateNextPayment(SplitPersonPayment person, SplitPaymentViewModel setup, int personIndex);
         decimal GetAlreadyPaid(List<PaymentInfo> payments);

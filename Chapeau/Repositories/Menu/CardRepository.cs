@@ -1,6 +1,7 @@
 ﻿using Chapeau.Models;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc;
+using Chapeau.Enums;
 
 namespace Chapeau.Repositories
 {

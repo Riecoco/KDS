@@ -1,7 +1,7 @@
 using Chapeau.Models.OrdersModels;
-using Chapeau.Models;
 using Chapeau.ViewModels;
 using Microsoft.Data.SqlClient;
+using Chapeau.Enums;
 
 namespace Chapeau.Repositories.OrdersRepos;
 public interface IOrdersRepo
@@ -16,6 +16,9 @@ public interface IOrdersRepo
     void Add(Orders order);
     void Update(Orders order);
     void Delete(Orders order);
+
+    Orders? GetActiveOrderByTable(int tableId);
+    void StartNewOrder(Orders order);
 
     //Hanieh's methods
     OrderSummary GetOrderSummary(int tableId);

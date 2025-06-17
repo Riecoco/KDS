@@ -1,5 +1,4 @@
-﻿using Chapeau.Models;
-using Chapeau.Repositories.OrdersRepos;
+﻿using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Enums;
 namespace Chapeau.Services.OrdersServices
 {

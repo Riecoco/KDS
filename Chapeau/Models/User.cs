@@ -1,4 +1,6 @@
-﻿namespace Chapeau.Models
+﻿using Chapeau.Enums;
+
+namespace Chapeau.Models
 {
     public class User
     {

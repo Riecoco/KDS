@@ -3,13 +3,14 @@ using Chapeau.Models;
 using Chapeau.Repositories;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc;
+using Chapeau.Enums;
 
-namespace Chapeau.Views.Model
+namespace Chapeau.ViewModels
 {
     public class MenuModel
     {
 
-        public List<MenuItemCardViewModel> MenuItems { get; set; }
+        public List<MenuFilterModel> MenuItems { get; set; }
         public int? SelectedCardID { get; set; }
         public Category? SelectedCategory { get; set; }
 

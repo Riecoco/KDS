@@ -3,7 +3,7 @@
 using Microsoft.Data.SqlClient;
 using Chapeau.Models;
 
-namespace Chapeau.Repositories
+namespace Chapeau.Repositories.Menu
 {
     public class DrinkDetailsRepository : IDrinkDetails
     {

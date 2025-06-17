@@ -1,4 +1,5 @@
-﻿using Chapeau.Models;
+﻿using Chapeau.Enums;
+using Chapeau.Models;
 using Chapeau.Repositories;
 using Chapeau.Services;
 using Microsoft.AspNetCore.Authentication;

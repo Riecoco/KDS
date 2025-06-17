@@ -1,16 +1,18 @@
-﻿namespace Chapeau.Models
+﻿using Chapeau.Enums;
+
+namespace Chapeau.Models
 {
-    public class MenuItemCardViewModel
+    public class MenuFilterModel
     {
       
-        public MenuItemCardViewModel(int? selectedCardID, Category? selectedCategory, List<MenuItemCardViewModel> menuItems)
+        public MenuFilterModel(int? selectedCardID, Category? selectedCategory, List<MenuFilterModel> menuItems)
         {
             SelectedCardID = selectedCardID;
             SelectedCategory = selectedCategory;
             MenuItems = menuItems;
         }
 
-        public MenuItemCardViewModel(int itemID, string name, int stock, Category category, Serving_Type servingType, decimal price, int cardID, Cards card)
+        public MenuFilterModel(int itemID, string name, int stock, Category category, Serving_Type servingType, decimal price, int cardID, Cards card)
         {
             ItemID = itemID;
             Name = name;
@@ -35,7 +37,7 @@
        
         public int? SelectedCardID { get; set; }
         public Category? SelectedCategory { get; set; }
-        public List<MenuItemCardViewModel> MenuItems { get; set; } = new();
+        public List<MenuFilterModel> MenuItems { get; set; } = new();
 
         public MenuItemModel CurrentAmount { get; set; }
 

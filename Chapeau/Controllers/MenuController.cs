@@ -1,25 +1,26 @@
-﻿using Chapeau.Models;
+﻿using Chapeau.Enums;
+using Chapeau.Models;
 using Chapeau.Repositories;
-using Chapeau.Views.Model;
+using Chapeau.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 
 
 namespace Chapeau.Controllers
 {
-    public class MenuCardItemViewController : Controller
+    public class MenuController : Controller
     {
-        private readonly IMenuItemCardViewRepository _menuCardIetemRepository;
+        private readonly IMenuFilterRepository _menuCardIetemRepository;
 
 
-        public MenuCardItemViewController(IMenuItemCardViewRepository menuItemCardView)
+        public MenuController(IMenuFilterRepository menuItemCardView)
         {
             _menuCardIetemRepository = menuItemCardView;
         }
 
         public IActionResult Index(int? cardId, Category? category)
         {
-            List<MenuItemCardViewModel> items;
+            List<MenuFilterModel> items;
 
             if (cardId.HasValue && category.HasValue)
             {

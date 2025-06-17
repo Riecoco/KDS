@@ -10,11 +10,16 @@
   <PropertyGroup Condition=" '$(RunConfiguration)' == 'https' " />
   <PropertyGroup Condition=" '$(RunConfiguration)' == 'http' " />
   <ItemGroup>
+    <Compile Remove="Views\Orders\**" />
+    <Content Remove="Views\Orders\**" />
+    <EmbeddedResource Remove="Views\Orders\**" />
+    <None Remove="Views\Orders\**" />
+  </ItemGroup>
+  <ItemGroup>
     <None Remove="Views\Orders\" />
     <None Remove="Views\Payment\" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Views\Orders\" />
     <Folder Include="Views\Payment\" />
   </ItemGroup>
   <ItemGroup>

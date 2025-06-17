@@ -30,8 +30,7 @@ namespace Chapeau
             builder.Services.AddScoped<IPaymentService, PaymentService>();
             builder.Services.AddScoped<IPaymentRepository, DbPaymentRepository>();
             builder.Services.AddScoped<ISplitPaymentService, SplitPaymentService>();
-
-            
+            builder.Services.AddScoped<IHomeService, HomeService>();
 
             // 🔽 Keep classmates' code as-is
             builder.Services.AddSingleton<IUsersRepository, DbUsersRepository>();

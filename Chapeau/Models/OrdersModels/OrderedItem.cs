@@ -29,9 +29,9 @@ namespace Chapeau.Models.OrdersModels
             //if the status of orderedItem (in question) matches given status
             if (this.Status == status)
             {
-                return "btn-primary";
+                return "btn-dark";
             }
-            else return "btn-outline-primary";
+            else return "btn-outline-dark";
         }
     }
 }

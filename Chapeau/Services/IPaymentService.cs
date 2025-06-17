@@ -12,5 +12,7 @@ namespace Chapeau.Services
         bool FinishPayment(PaymentInfo payment);
         bool CreateAndFinishPayment(PaymentInfo payment);
         bool CreateAndFinishSplitPayment(List<PaymentInfo> payments);
+        (decimal lowVAT, decimal highVAT) CalculateVAT(List<OrderItemSummary> items);
+        (decimal vatLow, decimal vatHigh) GetVATFromTableID(int tableId);
     }
 }

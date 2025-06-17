@@ -6,7 +6,7 @@ namespace Chapeau.Services
 {
     public class SplitPaymentService : ISplitPaymentService
     {
-       
+
         // Generates a list of SplitPersonPayment objects for equal split payments.
         // Each person pays an equal share of the total amount plus any tip.
         public List<SplitPersonPayment> GenerateSplitPeople(decimal totalAmount, decimal? tip, int numberOfPeople)
@@ -33,7 +33,7 @@ namespace Chapeau.Services
                 return new List<SplitPersonPayment>(); // Return empty list to avoid app crash
             }
         }
-    
+
 
         /// /// Checks if each person's payment meets the minimum required amount and if the total paid matches the required amount.
         public bool ValidateEqualSplit(SplitPaymentViewModel vm, out decimal totalPaid, out decimal requiredAmount, out decimal finalTip, out List<string> validationErrors)
@@ -103,27 +103,11 @@ namespace Chapeau.Services
             }
         }
 
-
         
-        // Called when you just opened the split screen, and haven't collected any inputs yet.
-        public SplitPaymentViewModel InitializeUnequalSplit(int tableId, decimal totalAmount, decimal vatLow, decimal vatHigh)
-        {
-            return new SplitPaymentViewModel
-            {
-                TableID = tableId,
-                TotalAmount = totalAmount,
-                VATLow = vatLow,
-                VATHigh = vatHigh,
-                TipAmount = 0,
-                NumberOfPeople = 0
-            };
-        }
-
-
-        // Sets up a SplitPaymentViewModel for an unequal split payment.
-        // Initializes the table ID, total amount, number of people, tip amount, VAT rates
-        // Called after form submission (like clicking “Apply”) or when regenerating the payment form.
-        public SplitPaymentViewModel SetupUnequalPayment(int tableId, decimal totalAmount, int numberOfPeople, decimal? tipAmount, decimal vatLow, decimal vatHigh, int orderId)
+        // Sets up the SplitPaymentViewModel with initial values for split payment.
+        public SplitPaymentViewModel SetupSplit(
+        int tableId, decimal totalAmount, decimal vatLow, decimal vatHigh,
+        int numberOfPeople = 0, decimal? tipAmount = 0, int? orderId = null)
         {
             return new SplitPaymentViewModel
             {
@@ -133,7 +117,7 @@ namespace Chapeau.Services
                 VATHigh = vatHigh,
                 TipAmount = tipAmount ?? 0,
                 NumberOfPeople = numberOfPeople,
-                OrderID = orderId
+                OrderID = orderId ?? 0
             };
         }
 
@@ -177,7 +161,7 @@ namespace Chapeau.Services
                 return new List<PaymentInfo>(); // Fallback: return empty list to avoid crash
             }
         }
-        
+
 
         // Checks if the amount is greater than zero and does not exceed the remaining balance.
         public bool ValidateNextPersonPayment(SplitPersonPayment person, decimal remaining, out string? errorMessage)
@@ -256,7 +240,7 @@ namespace Chapeau.Services
             return false;
         }
 
-        
+
         // prevents lasst person from overpaying.
         public bool IsNotLastAndOverpaying(int current, int total, decimal amount, decimal remaining, out string? errorMessage)
         {

@@ -41,6 +41,20 @@ namespace Chapeau.Services
             return (low, high);
         }
 
+        // Prepares the payment info by calculating total amount, VAT, and setting the order ID.
+        public void PrepareSinglePaymentInfo(PaymentInfo payment, OrderSummary order)
+        {
+            decimal tip = payment.TipAmount ?? 0;
+            payment.TotalAmountToPay = order.TotalAmount + tip;
+
+            var (lowVAT, highVAT) = CalculateVAT(order.Items);
+            payment.VATLow = lowVAT;
+            payment.VATHigh = highVAT;
+
+            payment.PaymentDatetime = DateTime.Now;
+            payment.OrderID = order.OrderID;
+        }
+
         // Finalizes a payment by inserting the bill and payment details into the database, marking the order as completed, and freeing the table.
         public bool FinishPayment(PaymentInfo payment)
         {
@@ -165,7 +179,7 @@ namespace Chapeau.Services
                 }
             }
         }
-        
+
         // Retrieves VAT from the order summary of a specific table.
         public (decimal vatLow, decimal vatHigh) GetVATFromTableID(int tableId)
         {

@@ -62,7 +62,8 @@ namespace Chapeau.Controllers
             }
         }
 
-        //Helper method "finishPayment"
+        //Helper method "finishPayment" to make the code cleaner and shorter method
+    
         private bool IsValidOrder(OrderSummary? order)
         {
             return order != null && order.Items != null && order.Items.Any();

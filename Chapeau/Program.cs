@@ -29,6 +29,8 @@ namespace Chapeau
             // ✅ YOUR CODE — Corrected to Scoped
             builder.Services.AddScoped<IPaymentService, PaymentService>();
             builder.Services.AddScoped<IPaymentRepository, DbPaymentRepository>();
+            builder.Services.AddScoped<ISplitPaymentService, SplitPaymentService>();
+
             
 
             // 🔽 Keep classmates' code as-is

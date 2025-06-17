@@ -39,9 +39,9 @@ namespace Chapeau.Models.OrdersModels
         {
             if (CategorizedItems.SelectMany(c => c.Value).All(i => i.Status == status))
             {
-                return "btn-primary";
+                return "btn-dark";
             }
-            else return "btn-outline-primary";
+            else return "btn-outline-dark";
         }
 
         public string CategoryIs(Category category, PrepStatus status)
@@ -49,9 +49,9 @@ namespace Chapeau.Models.OrdersModels
             //if there is a list of items for that category and that list is not null and the statuses of the items in the list matches the prepstatus
             if (CategorizedItems.TryGetValue(category, out var items) && items != null && items.All(i => i.Status == status))
             {
-                return "btn-primary";
+                return "btn-dark";
             }
-            else return "btn-outline-primary";
+            else return "btn-outline-dark";
         }
     }
 }

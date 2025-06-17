@@ -41,7 +41,7 @@ namespace Chapeau.Controllers
                 if (!IsValidOrder(order))
                     return RedirectToViewOrderWithError(payment.TableID, "❌ No active order found.");
 
-                PreparePaymentInfo(payment, order);
+                _paymentService.PrepareSinglePaymentInfo(payment, order);
 
                 bool success = _paymentService.FinishPayment(payment);
                 TempData["Message"] = success ? "✅ Payment completed and table marked as free." : "❌ Payment failed.";
@@ -71,16 +71,7 @@ namespace Chapeau.Controllers
         }
 
         // Prepares the payment info by calculating total amount, VAT, and setting the order ID.
-        private void PreparePaymentInfo(PaymentInfo payment, OrderSummary order)
-        {
-            decimal tip = payment.TipAmount ?? 0;
-            payment.TotalAmountToPay = order.TotalAmount + tip;
-            var (lowVAT, highVAT) = _paymentService.CalculateVAT(order.Items);
-            payment.VATLow = lowVAT;
-            payment.VATHigh = highVAT;
-            payment.PaymentDatetime = DateTime.Now;
-            payment.OrderID = order.OrderID;
-        }
+    
 
         // Redirects to the ViewTableOrder action with an error message.
         private IActionResult RedirectToViewOrderWithError(int tableId, string message)

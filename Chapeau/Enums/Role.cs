@@ -1,4 +1,4 @@
-﻿namespace Chapeau.Models
+﻿namespace Chapeau.Enums
 {
     public enum Role
     {

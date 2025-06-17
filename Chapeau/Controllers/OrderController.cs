@@ -29,7 +29,7 @@ namespace Chapeau.Controllers
 
             return View(summary);
         }
-        
+
         [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
         {

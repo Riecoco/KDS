@@ -1,8 +1,8 @@
 ﻿using Chapeau.Models.OrdersModels;
-using Chapeau.Models;
 using Microsoft.Data.SqlClient;
 using Chapeau.ViewModels;
 using Chapeau.Enums;
+using Chapeau.Models;
 
 namespace Chapeau.Repositories.OrdersRepos
 {
@@ -180,7 +180,7 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             using (SqlConnection conn = new(_connectionString))
             {
-                string query = "SELECT * FROM [Orders] WHERE TableID = @TableID AND IsCompleted = 0";
+                string query = "SELECT * FROM ORDERS WHERE TableID = @TableID AND IsCompleted = 0";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@TableID", tableId);
                 conn.Open();
@@ -201,13 +201,12 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             using (SqlConnection conn = new(_connectionString))
             {
-                string query = @"INSERT INTO [Order] (TableID, Feedback, OrderedAt, IsCompleted)
+                string query = @"INSERT INTO ORDERS (TableID, Feedback, OrderedAt, IsCompleted)
                                  VALUES (@TableID, @Feedback, @OrderedAt, @IsCompleted)";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@TableID", order.TableID);
                 cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
                 cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                //cmd.Parameters.AddWithValue("@IsCompleted", order.OrderSatus.ToString());
                 cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
 
                 conn.Open();
@@ -219,14 +218,13 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             using (SqlConnection conn = new(_connectionString))
             {
-                string query = @"UPDATE [Orders] 
+                string query = @"UPDATE ORDERS
                                  SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, IsCompleted = @IsCompleted 
                                  WHERE OrderID = @OrderID";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@TableID", order.TableID);
                 cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
                 cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                //cmd.Parameters.AddWithValue("@IsCompleted", order.OrderSatus.ToString());
                 cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
                 cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
 
@@ -239,13 +237,73 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             using (SqlConnection conn = new(_connectionString))
             {
-                string query = "DELETE FROM [Order] WHERE OrderID = @orderID";
+                string query = "DELETE FROM ORDERS WHERE OrderID = @orderID";
                 SqlCommand cmd = new(query, conn);
                 cmd.Parameters.AddWithValue("@orderID", order.OrderID);
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
         }
+
+        public Orders? GetActiveOrderByTable(int tableId)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = @"
+            SELECT TOP 1 OrderID, TableID, IsCompleted, OrderedAt, Feedback 
+            FROM ORDERS 
+            WHERE TableID = @TableID AND IsCompleted = 0 
+            ORDER BY OrderedAt DESC";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@TableID", tableId);
+                conn.Open();
+
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        return ReadOrder(reader);
+                    }
+                }
+            }
+            return null;
+        }
+
+
+
+        public void StartNewOrder(Orders order)
+        {
+            if (GetByID(order.TableID) != null)
+            {
+                throw new InvalidOperationException("This table already has an order");
+            }
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string query = @"
+                    INSERT INTO [ORDERS] (TableID, OrderedAt, IsCompleted)
+                    VALUES (@TableID, @OrderedAt, @IsCompleted);
+                    SELECT SCOPE_IDENTITY();";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@TableID", order.TableID);
+
+                    command.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
+                    command.Parameters.AddWithValue("@IsCompleted", 0);
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null && int.TryParse(result.ToString(), out int newOrderId))
+                    {
+                        order.OrderID = newOrderId;
+                    }
+                }
+            }
+        }
+
+
+
         //Fernando's method testing drink and food statuses
         public TableOrderStatus GetTableOrderStatus(int tableId)
         {

@@ -2,6 +2,7 @@
 using Chapeau.Repositories;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc;
+using Chapeau.Enums;
 
 
 
@@ -9,14 +10,14 @@ namespace Chapeau.Pages.MenuCardItemView
 {
     public class IndexModel : PageModel
     {
-        private readonly IMenuItemCardViewRepository _repository;
+        private readonly IMenuFilterRepository _repository;
 
-        public IndexModel(IMenuItemCardViewRepository repository)
+        public IndexModel(IMenuFilterRepository repository)
         {
             _repository = repository;
         }
 
-        public List<MenuItemCardViewModel> MenuItems { get; set; } = new();
+        public List<MenuFilterModel> MenuItems { get; set; } = new();
 
         [BindProperty(SupportsGet = true)]
         public int? CardId { get; set; }

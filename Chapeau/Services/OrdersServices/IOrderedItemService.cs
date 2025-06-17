@@ -1,5 +1,4 @@
 ﻿using Chapeau.Enums;
-using Chapeau.Models;
 namespace Chapeau.Services.OrdersServices
 {
     public interface IOrderedItemService

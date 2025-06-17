@@ -3,6 +3,7 @@ using Chapeau.Models.OrdersModels;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
+using Chapeau.Enums;
 
 
 
@@ -23,7 +24,7 @@ namespace Chapeau.Repositories
             string name = (string)reader["Name"];
             int stock = (int)reader["Stock"];
             Category category = Enum.Parse<Category>(reader["Category"].ToString());
-            ServingType servingType = Enum.Parse<ServingType>(reader["ServingType"].ToString());
+            Serving_Type servingType = Enum.Parse<Serving_Type>(reader["ServingType"].ToString());
             decimal price = (decimal)reader["Price"];
             int isAlcoholic = (int)reader["IsAlcoholic"];
 

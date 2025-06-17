@@ -17,7 +17,7 @@ namespace Chapeau
             string connectionString = builder.Configuration.GetConnectionString("g3project");
 
             // 🔽 Leave your classmates' original registrations untouched
-            builder.Services.AddScoped<IMenuItemCardViewRepository, MenuItemCardViewRepository>();
+            builder.Services.AddScoped<IMenuFilterRepository, MenuFilter>();
             builder.Services.AddSingleton<IMenuItemRepository, MenuItemRepositroy>();
             builder.Services.AddSingleton<IMenuItemService, MenuItemService>();
             builder.Services.AddScoped<IOrdersRepo, OrdersRepo>();  // Change from Singleton to Scoped too

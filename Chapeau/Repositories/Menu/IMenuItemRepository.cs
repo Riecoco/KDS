@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using Chapeau.Models;
+using Chapeau.Enums;
 namespace Chapeau.Repositories
 {
     public interface IMenuItemRepository

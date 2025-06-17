@@ -1,5 +1,6 @@
 html {
   font-size: 14px;
+  height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -18,9 +19,7 @@ html {
 }
 
 body {
-<<<<<<< Updated upstream
   margin-bottom: 60px;
-=======
     min-height: 100vh;
     margin: 0;
     display: flex;
@@ -366,15 +365,11 @@ html {
     .login-form-group {
         padding: 0.5rem;
     }
-}
+
 .light-gray-p {
     color: #E8EBED;
 }
 
 .light-gray-table {
     color: #E8EBED;
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
 }

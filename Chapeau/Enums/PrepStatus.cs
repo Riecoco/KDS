@@ -1,4 +1,4 @@
-﻿namespace Chapeau.Models.OrdersModels
+﻿namespace Chapeau.Enums
 {
     public enum PrepStatus
     {

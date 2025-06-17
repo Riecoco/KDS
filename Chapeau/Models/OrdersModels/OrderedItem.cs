@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Chapeau.Enums;
 
 namespace Chapeau.Models.OrdersModels
 {
@@ -22,6 +22,16 @@ namespace Chapeau.Models.OrdersModels
             Quantity = quantity;
             Status = status;
             Note = note;
+        }
+
+        public string ItemIs(PrepStatus status)
+        {
+            //if the status of orderedItem (in question) matches given status
+            if (this.Status == status)
+            {
+                return "btn-dark";
+            }
+            else return "btn-outline-dark";
         }
     }
 }

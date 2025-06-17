@@ -1,13 +1,17 @@
 ﻿@model Chapeau.ViewModels.OrderSummary
 @using Chapeau.Models
 
-<h2>Order Summary for Table @Model?.TableID</h2>
 
-@* <!-- DEBUG BLOCK -->
-<div style="color: red;">
-    <p><strong>DEBUG:</strong> Model is @(Model == null ? "null" : "not null")</p>
-    <p><strong>DEBUG:</strong> Items = @(Model?.Items?.Count ?? -1)</p>
-</div> *@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Order Summary for Table @Model?.TableID</h2>
+    <a asp-controller="Table"
+       asp-action="ManageTables"
+       class="btn btn-dark">
+        Back to table overview
+    </a>
+</div>
+
+
 
 @if (Model?.Items == null || !Model.Items.Any())
 {
@@ -15,7 +19,8 @@
 }
 else
 {
-    <table class="table light-gray-table">
+    <div class="table-container">
+    <table class="table custom-style">
         <thead>
             <tr>
                 <th>Item</th>
@@ -33,11 +38,12 @@ else
                     <td>@item.Quantity</td>
                     <td>€@item.UnitPrice.ToString("F2")</td>
                     <td>€@item.TotalPrice.ToString("F2")</td>
-                    <td>@(item.VATRate * 100)%</td>
+                    <td>@((item.VATRate * 100).ToString("0"))%</td>
                 </tr>
             }
         </tbody>
     </table>
+    </div>
     <p class="light-gray-p"><strong>Total Amount: </strong>€@Model.TotalAmount.ToString("F2")</p>
     <p class="light-gray-p"><strong>Low VAT (9%): </strong>€@Model.LowVAT.ToString("F2")</p>
     <p class="light-gray-p"><strong>High VAT (21%): </strong>€@Model.HighVAT.ToString("F2")</p>
@@ -75,7 +81,7 @@ else
 
         <button type="submit" class="btn btn-success mt-2">Finish Order</button>
     </form>
-    <hr />
+    <hr style="border-top: 2px solid #E8EBED; margin: 30px 0;" />
     <h1>Split the Bill</h1>
 
     <div class="mb-4">
@@ -93,27 +99,7 @@ else
     </div>
 
 }
-@* @if (TempData["ShowPaymentModal"] != null)
-{
-    <div class="alert alert-info mt-3">Message: @TempData["Message"]</div>
-    <div class="modal fade" id="orderSuccessModal" tabindex="-1" role="dialog" aria-labelledby="orderSuccessModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="orderSuccessModalLabel">Order Submitted</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <p>Order Has been finished Correctly!</p>
-                </div>
-                <div class="modal-footer">
-                    <button id="closeAndRedirectBtn" type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
-                </div>
-            </div>
-        </div>
-    </div> *@
+
 
 @section Scripts {
     <script>
@@ -127,10 +113,3 @@ else
         });
     </script>
 }
-
-
-@* <!-- DEBUG OUTPUT: Also outside the else! -->
-<div style="color: blue; margin-top: 20px;">
-    <p>DEBUG: ShowPaymentModal = @(TempData["ShowPaymentModal"] ?? "null")</p>
-    <p>DEBUG: Message = @(TempData["Message"] ?? "null")</p>
-</div> *@

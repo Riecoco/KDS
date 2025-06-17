@@ -1,6 +1,6 @@
-using Chapeau.Models.OrdersModels;
 using Chapeau.Models;
 using Microsoft.Data.SqlClient;
+using Chapeau.Enums;
 
 namespace Chapeau.Repositories.OrdersRepos
 {
@@ -13,9 +13,9 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //converts object to string and then converts that into enum, if it fails nothing will be returned
-        private Models.OrdersModels.PrepStatus ParsePrepStatus(object? value)
+        private PrepStatus ParsePrepStatus(object? value)
         {
-            Enum.TryParse(value?.ToString(), out Models.OrdersModels.PrepStatus status);
+            Enum.TryParse(value?.ToString(), out PrepStatus status);
             return status;
         }
 
@@ -90,11 +90,6 @@ namespace Chapeau.Repositories.OrdersRepos
                 }
             }
             return items;
-        }
-
-        public Dictionary<int, List<Models.OrdersModels.OrderedItem>> GroupOrderedItemsByOrderId(List<Models.OrdersModels.OrderedItem> orderedItems)
-        {
-            return orderedItems.GroupBy(i => i.OrderID).ToDictionary(g => g.Key, g => g.ToList());
         }
 
         public void ChangePrepStatus(Models.OrdersModels.OrderedItem item)

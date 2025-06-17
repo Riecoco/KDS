@@ -19,6 +19,7 @@ html {
 }
 
 body {
+  margin-bottom: 60px;
     min-height: 100vh;
     margin: 0;
     display: flex;
@@ -32,7 +33,7 @@ main {
 }
 
 footer {
-    position: sticky; /* Change from fixed to sticky */
+    position: relative; /* Change from Sticky to relative */
     bottom: 0;
     left: 0;
     width: 100%;
@@ -40,6 +41,7 @@ footer {
     background-color: #2C3F70;
     z-index: 1000;
 }
+
 
 /*headers all over the project*/
 h2,h1 {
@@ -364,4 +366,12 @@ html {
     .login-form-group {
         padding: 0.5rem;
     }
+}
+
+.light-gray-p {
+    color: #E8EBED;
+}
+
+.light-gray-table {
+    color: #E8EBED;
 }

@@ -2,6 +2,7 @@ using Chapeau.Models.OrdersModels;
 using Chapeau.Services.OrdersServices;
 using Microsoft.AspNetCore.Mvc;
 using Chapeau.Models;
+using Chapeau.Enums;
 
 namespace Chapeau.Controllers
 {
@@ -22,131 +23,129 @@ namespace Chapeau.Controllers
         [HttpGet("")]
         public IActionResult Index()
         {
-            // Return the user that is currently logged in
-            User? loggedInUser = HttpContext.Session.GetObject<User>("LoggedInUser");
-            ViewData["LoggedInUser"] = loggedInUser;
-
-            ViewData["IsCompletedView"] = false;
-
-            // Check if loggedInUser is null to avoid null reference issues
-            if (loggedInUser == null)
+            //pass the loggedInUser as a parameter into the lambda expression/anonymous function
+            return GetHandler((loggedInUser) =>
             {
-                // Handle the case where no user is logged in (e.g., redirect to login page)
-                return RedirectToAction("Login", "Users");
-            }
+                ViewData["IsCompletedView"] = false;
 
-            List<Orders> runningOrders = _orderManagerService.GrabRunningOrders(loggedInUser.Role);
-
-            return View(runningOrders);
-
+                List<Orders> runningOrders = _orderManagerService.GrabRunningOrders(loggedInUser!.Role);
+                return View(runningOrders);
+            }, "Login", "Users");
         }
 
         [HttpGet("GetCompleted")]
         public IActionResult GetCompleted()
         {
-            // Return the user that is currently logged in
-            User? loggedInUser = HttpContext.Session.GetObject<User>("LoggedInUser");
-            ViewData["LoggedInUser"] = loggedInUser;
-
-            ViewData["IsCompletedView"] = true;
-
-            // Check if loggedInUser is null to avoid null reference issues
-            if (loggedInUser == null)
+            return GetHandler((loggedInUser) =>
             {
-                // Handle the case where no user is logged in (e.g., redirect to login page)
-                return RedirectToAction("Login", "Users");
-            }
-            List<Orders> completedOrders = _orderManagerService.GrabCompletedOrders(loggedInUser.Role);
-            return View("Index", completedOrders);
+                ViewData["IsCompletedView"] = true;
+
+                List<Orders> completedOrders = _orderManagerService.GrabCompletedOrders(loggedInUser!.Role);
+                return View("Index", completedOrders);
+            }, "Index","");
         }
 
         [HttpPost("ChangePrepStatus")]
         public IActionResult ChangePrepStatus(int orderedItemID, int status)
         {
-            try
+            return PostHandler(() =>
             {
                 var item = _orderedItemService.GetById(orderedItemID);
                 if (item != null)
                 {
-                    item.Status = (Models.OrdersModels.PrepStatus)status;
+                    item.Status = (PrepStatus)status;
                     _orderedItemService.ChangePrepStatus(item);
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-            return RedirectToAction("Index");
+                return RedirectToAction("Index");
+            });
         }
 
         [HttpPost("ChangeAllToPreparing")]
         public IActionResult ChangeAllToPreparing(int orderID)
         {
-            try
+            return PostHandler(() =>
             {
                 _orderedItemService.ChangeAllToPreparing(orderID);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-            return RedirectToAction("Index");
+                return RedirectToAction("Index");
+            });
         }
 
         [HttpPost("ChangeAllToReady")]
         public IActionResult ChangeAllToReady(int orderID)
         {
-            try
+            return PostHandler(() =>
             {
                 _orderedItemService.ChangeAllToReady(orderID);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-            return RedirectToAction("Index");
+                return RedirectToAction("Index");
+            });
         }
 
         [HttpPost("ChangeOrderStatus")]
-        public IActionResult ChangeOrderStatus(Orders order)
+        public IActionResult ChangeOrderStatus(int orderID, bool isCompleted)
         {
-            try
+            return PostHandler(() =>
             {
-                _ordersService.ChangeOrderStatus(order);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-            return RedirectToAction("Index");
+                _ordersService.ChangeOrderStatus(orderID, isCompleted);
+                return RedirectToAction("Index");
+            });
         }
 
         [HttpPost("MarkInPrep")]
         public IActionResult MarkInPrep(int orderID, Category category)
         {
-            try
+            return PostHandler(() =>
             {
                 _orderedItemService.MarkCategoryPreparing(orderID, category);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-            return RedirectToAction("Index");
+                return RedirectToAction("Index");
+            });
         }
 
         [HttpPost("MarkReady")]
         public IActionResult MarkReady(int orderID, Category category)
         {
-            try
+            return PostHandler(() =>
             {
                 _orderedItemService.MarkCategoryReady(orderID, category);
+                return RedirectToAction("Index");
+            });
+        }
+
+        // These two methods (GetHandler and PostHandler) help handle errors for GET and POST requests.
+        // GetHandler retrieves the logged-in user from the session and puts it in ViewData, while both methods take a function (the main logic) as a parameter.
+        // This avoids code repetition and keeps error handling consistent in all actions.
+        IActionResult GetHandler(Func<User?, IActionResult> action, string page, string page2)
+        {
+            try
+            {
+                User? loggedInUser = HttpContext.Session.GetObject<User>("LoggedInUser");
+                if (loggedInUser == null)
+                {
+                    TempData["ErrorMessage"] = "Please login.";
+                    return RedirectToAction("Login", "Users");
+                }
+                ViewData["LoggedInUser"] = loggedInUser;
+                return action(loggedInUser);//pass the loggedInUser to the action parameter
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                Console.WriteLine(ex.Message);
+                TempData["ErrorMessage"] = "An error occurred while retrieving orders or connecting to the database. You might have to login again.";
+                return RedirectToAction(page, page2);
             }
-            return RedirectToAction("Index");
+        }
+
+        IActionResult PostHandler(Func<IActionResult> action)
+        {
+            try
+            {
+                return action();
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                TempData["ErrorMessage"] = "There was an error while changing the status of the selected item(s).";
+                return RedirectToAction("Index");
+            }
         }
     }
 }

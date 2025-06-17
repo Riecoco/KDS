@@ -31,12 +31,12 @@
         <input type="hidden" name="vatHigh" value="@Model.VATHigh" />
 
         <div class="form-group mb-3">
-            <label><strong>Number of People:</strong></label>
+            <label class="light-gray-p" ><strong>Number of People:</strong></label>
             <input type="number" name="numberOfPeople" value="2" class="form-control" min="1" />
         </div>
 
         <div class="form-group mb-3">
-            <label><strong>Tip Amount (€):</strong></label>
+            <label class="light-gray-p"><strong>Tip Amount (€):</strong></label>
             <input type="number" name="tipAmount" value="0" class="form-control" step="0.01" />
         </div>
 
@@ -49,11 +49,11 @@ else
 {
     <!-- STEP 2: Person-by-person payment -->
 
-    <p><strong>Total Amount:</strong> €@Model.TotalAmount.ToString("F2")</p>
-    <p><strong>Tip (if any):</strong> €@(Model.TipAmount?.ToString("F2") ?? "0.00")</p>
-    <p><strong>Total With Tip:</strong> €@totalWithTip.ToString("F2")</p>
-    <p><strong>Already Paid:</strong> €@totalPaid.ToString("F2")</p>
-    <p><strong>Remaining:</strong> €@remaining.ToString("F2")</p>
+    <p class="light-gray-p"><strong>Total Amount:</strong> €@Model.TotalAmount.ToString("F2")</p>
+    <p class="light-gray-p"><strong>Tip (if any):</strong> €@(Model.TipAmount?.ToString("F2") ?? "0.00")</p>
+    <p class="light-gray-p"><strong>Total With Tip:</strong> €@totalWithTip.ToString("F2")</p>
+    <p class="light-gray-p"><strong>Already Paid:</strong> €@totalPaid.ToString("F2")</p>
+    <p class="light-gray-p"><strong>Remaining:</strong> €@remaining.ToString("F2")</p>
 
     <form asp-action="PayNext" method="post">
         <input type="hidden" asp-for="TableID" />
@@ -64,7 +64,7 @@ else
         <input type="hidden" asp-for="OrderID" />
         <input type="hidden" asp-for="NumberOfPeople" />
 
-        <table class="table mt-3">
+        <table class="table mt-3 light-gray-table">
             <thead>
                 <tr>
                     <th>Person</th>

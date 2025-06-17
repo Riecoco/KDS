@@ -67,8 +67,8 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
         public void InsertPayment(PaymentInfo payment, int billId, SqlConnection conn, SqlTransaction transaction)
         {
             using (SqlCommand cmd = new SqlCommand(@"
-            INSERT INTO PAYMENT (BillID, PaymentMethod, TipAmount, PaymentDatetime, PaymentStatus)
-            VALUES (@BillID, @PaymentMethod, @TipAmount, @PaymentDatetime, 'Completed');", conn, transaction))
+            INSERT INTO PAYMENT (BillID, PaymentMethod, TipAmount, PaymentDatetime, PaymentStatus, Feedback)
+            VALUES (@BillID, @PaymentMethod, @TipAmount, @PaymentDatetime, 'Completed', @Feedback);", conn, transaction))
             {
                 cmd.Parameters.AddWithValue("@BillID", billId);
                 cmd.Parameters.AddWithValue("@PaymentMethod", payment.PaymentMethod switch
@@ -80,6 +80,7 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
                 });
                 cmd.Parameters.AddWithValue("@TipAmount", payment.TipAmount ?? 0);
                 cmd.Parameters.AddWithValue("@PaymentDatetime", payment.PaymentDatetime);
+                cmd.Parameters.AddWithValue("@Feedback", payment.Feedback ?? (object)DBNull.Value);
                 cmd.ExecuteNonQuery();
             }
         }

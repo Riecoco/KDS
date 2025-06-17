@@ -1,29 +1,36 @@
-﻿@model Chapeau.Models.LoginModel
+@model Chapeau.Models.LoginModel
 @{
     ViewData["Title"] = "Login";
 }
 <h1>Ready for the shift? Log in now!</h1>
-@if (ViewBag.ErrorMessage != null)
-{
-    <div class="alert alert-danger" role="alert">@ViewBag.ErrorMessage</div>
-}
+
 @*Nana Yaa's code*@
 <partial name="_ErrorMessage" />
 
 @*Back to Fernando's code*@
-<form asp-controller="Users" asp-action="Login" method="post">
-    <div class="form-group py-2">
-        <label for="staffid">Staff ID:</label>
-        <input type="text" id="staffid" name="StaffID" class="form-control" required value="@Model?.StaffID" />
-    </div>
-    <div class="form-group py-2">
-        <label for="Password">Password:</label>
-        <input type="password" id="Password" name="Password" class="form-control" required value="@Model?.Password" />
-        <small><a href="/Users/Login" class="forgot-password">Forgot Password? Reach out to your manager.</a></small>
-    </div>
+<div class="login-container">
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger" role="alert">@ViewBag.ErrorMessage</div>
+    }
+    <div class="login-form-wrapper">
+        <form asp-controller="Users" asp-action="Login" method="post">
+            <div class="login-form-group">
+                <label for="staffid">Staff ID:</label>
+                <input type="text" id="staffid" name="StaffID" class="form-control" required value="@Model?.StaffID" />
+            </div>
+            <div class="login-form-group">
+                <label for="Password">Password:</label>
+                <input type="password" id="Password" name="Password" class="form-control" required value="@Model?.Password" />
+                <small><a href="/Users/Login" class="forgot-password">Forgot Password? Reach out to your manager.</a></small>
+            </div>
 
-    <button type="submit" class="btn btn-dark">Login</button>
-</form>
+            <div class="login-form-actions">
+                <button type="submit" class="btn btn-dark">Login</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

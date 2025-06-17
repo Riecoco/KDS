@@ -10,7 +10,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Net;
-using System.Security.Claims;
 using System.Text.Json;
 
 
@@ -40,43 +39,32 @@ namespace Chapeau.Controllers
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> Login(LoginModel loginModel)
+        public IActionResult Login(LoginModel loginModel)
         {
             if (!ModelState.IsValid)
             {
                 return View(loginModel);
             }
+
             User? user = _usersService.GetByLoginCredentials(loginModel.StaffID, loginModel.Password);
             if (user == null)
             {
                 ViewBag.ErrorMessage = "Invalid username or password. Check your password.";
                 return View(loginModel);
             }
-            else
+
+            // Store user in session
+            HttpContext.Session.SetObject("LoggedInUser", user);
+
+            // Role-based redirect
+            return user.Role switch
             {
-                // Remember user in session
-                HttpContext.Session.SetObject("LoggedInUser", user);
-
-                // Create authentication claims
-                var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.Name, $"{user.Firstname} {user.Lastname}")
-            // Add more claims as needed
-        };
-                var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-                var authProperties = new AuthenticationProperties
-                {
-                    IsPersistent = true
-                };
-
-                // Sign in the user
-                await HttpContext.SignInAsync(
-                    CookieAuthenticationDefaults.AuthenticationScheme,
-                    new ClaimsPrincipal(claimsIdentity),
-                    authProperties);
-
-                return RedirectToAction("Index", "Home");
-            }
+                Role.Waiter => RedirectToAction("ManageTables", "Table"),
+                Role.Chef => RedirectToAction("Index", "Expediter"),
+                Role.Bartender => RedirectToAction("Index", "Expediter"),
+                Role.Manager => RedirectToAction("Index", "Home"),
+                _ => RedirectToAction("Login", "Users")
+            };
         }
         [HttpGet]
         public IActionResult HashAllPasswords()
@@ -88,14 +76,11 @@ namespace Chapeau.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
-            // Clear session data if used
-            HttpContext.Session.Clear();
-
-            // Sign out the user
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-
-            // Redirect to home or login 
-            return RedirectToAction("Login", "Users");
+            {
+                // Clear the session and redirect
+                HttpContext.Session.Clear();
+                return RedirectToAction("Login", "Users");
+            }
         }
     }
 }

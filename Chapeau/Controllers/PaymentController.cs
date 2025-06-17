@@ -52,151 +52,38 @@ namespace Chapeau.Controllers
         [HttpPost]
         public IActionResult SplitBill(SplitPaymentViewModel vm, string? action)
         {
-            // ✅ If user clicks "Apply Number of People", regenerate person list
             if (action == "Regenerate")
-            {
-                decimal tip = vm.TipAmount ?? 0;
-                decimal amountPerPerson = Math.Round((vm.TotalAmount + tip) / vm.NumberOfPeople, 2);
-                vm.PersonPayments = new List<SplitPersonPayment>();
-                for (int i = 0; i < vm.NumberOfPeople; i++)
-                {
-                    vm.PersonPayments.Add(new SplitPersonPayment
-                    {
-                        PersonNumber = i + 1,
-                        Amount = amountPerPerson,
-                        PaymentMethod = PaymentMethod.Cash
-                    });
-                }
+                return RegenerateSplitPeople(vm);
 
-                return View(vm); // Rerender the view with correct number of people
-            }
+            if (!ValidateEqualSplit(vm, out decimal totalPaid, out decimal requiredAmount, out decimal finalTip))
+                return ViewWithValidation(vm, totalPaid, requiredAmount, finalTip);
 
-            // ✅ Normal split payment submission
-            decimal baseAmount = vm.TotalAmount;
-            decimal inputTip = vm.TipAmount ?? 0;
-            decimal requiredAmount = baseAmount + inputTip;
-            decimal totalPaid = vm.PersonPayments.Sum(p => p.Amount);
-            decimal autoTip = totalPaid - requiredAmount;
+            var payments = GenerateEqualSplitPayments(vm, finalTip);
+            _paymentService.CreateAndFinishSplitPayment(payments);
 
-            // Validation: each person must pay at least the fair share
-            for (int i = 0; i < vm.PersonPayments.Count; i++)
-            {
-                var person = vm.PersonPayments[i];
-                decimal expectedMin = Math.Round(requiredAmount / vm.NumberOfPeople, 2);
-                if (person.Amount < expectedMin)
-                {
-                    var shortfall = expectedMin - person.Amount;
-                    ModelState.AddModelError($"PersonPayments[{i}].Amount",
-                        $"Person {i + 1} must pay at least €{expectedMin:F2}. You entered €{person.Amount:F2}. Please add €{shortfall:F2} more.");
-                }
-            }
-
-            if (totalPaid < requiredAmount)
-            {
-                ModelState.AddModelError("", $"Total paid (€{totalPaid:F2}) is less than the required amount (€{requiredAmount:F2}).");
-            }
-
-            // ✅ If validation fails, show the view again
-            if (!ModelState.IsValid)
-            {
-                ViewBag.TotalPaid = totalPaid;
-                ViewBag.RequiredAmount = requiredAmount;
-                ViewBag.Tip = inputTip + (autoTip > 0 ? autoTip : 0);
-                return View(vm);
-            }
-
-            // ✅ If valid, create and store all PaymentInfo objects
-            List<PaymentInfo> allPayments = new();
-            decimal finalTipPerPerson = (inputTip + (autoTip > 0 ? autoTip : 0)) / vm.PersonPayments.Count;
-
-            foreach (var person in vm.PersonPayments)
-            {
-                var payment = new PaymentInfo
-                {
-                    TableID = vm.TableID,
-                    TotalAmount = person.Amount,
-                    TipAmount = finalTipPerPerson,
-                    Feedback = person.Feedback,
-                    PaymentMethod = person.PaymentMethod
-                };
-
-                allPayments.Add(payment);
-            }
-
-            // ✅ Save all to DB and show confirmation
-            _paymentService.CreateAndFinishSplitPayment(allPayments);
-            return View("PaymentConfirmation", allPayments);
+            return View("PaymentConfirmation", payments);
         }
 
         [HttpGet]
         public IActionResult SplitUnEqually(int tableId, decimal totalAmount, decimal vatLow, decimal vatHigh, int numberOfPeople = 0, decimal? tipAmount = 0)
         {
-            if (numberOfPeople == 0)
-            {
-                // ✅ Show the form to enter number of people and tip
-                var summary = _ordersService.GetOrderSummary(tableId);
-                var vm = new SplitPaymentViewModel
-                {
-                    TableID = tableId,
-                    TotalAmount = totalAmount,
-                    VATLow = vatLow,
-                    VATHigh = vatHigh,
-                    TipAmount = 0,
-                    NumberOfPeople = 0
-                };
-                return View("SplitUnEqually", vm);
-            }
-
-            // ✅ After pressing Apply → store setup and go to person-by-person
-            var order = _ordersService.GetOrderSummary(tableId);
-
-            _paymentSetups[tableId] = new SplitPaymentViewModel
-            {
-                TableID = tableId,
-                TotalAmount = totalAmount,
-                VATLow = vatLow,
-                VATHigh = vatHigh,
-                TipAmount = tipAmount ?? 0,
-                NumberOfPeople = numberOfPeople,
-                OrderID = order.OrderID
-            };
-
-            _ongoingPayments[tableId] = new List<PaymentInfo>();
-
-            return RedirectToAction("PayNext", new { tableId });
+            return numberOfPeople == 0
+                ? ShowInitialUnEqualForm(tableId, totalAmount, vatLow, vatHigh)
+                : SetupUnEqualPayment(tableId, totalAmount, vatLow, vatHigh, numberOfPeople, tipAmount);
         }
-
         [HttpPost]
         public IActionResult SplitUnEqually(SplitPaymentViewModel vm)
         {
-            decimal totalEntered = vm.PersonPayments.Sum(p => p.Amount);
-
-            if (totalEntered != vm.TotalAmount)
-            {
-                ModelState.AddModelError("", $"Total paid (€{totalEntered:F2}) must exactly match the total with tip (€{vm.TotalWithTip:F2}).");
+            if (!ValidateUnequalSplit(vm))
                 return View("SplitUnEqually", vm);
-            }
 
-            foreach (var person in vm.PersonPayments)
-            {
-                var payment = new PaymentInfo
-                {
-                    TableID = vm.TableID,
-                    TotalAmount = person.Amount,
-                    TipAmount = 0, // no tip here (unless you add support later)
-                    PaymentDatetime = DateTime.Now,
-                    VATLow = vm.VATLow * (person.Amount / vm.TotalAmount),
-                    VATHigh = vm.VATHigh * (person.Amount / vm.TotalAmount),
-                    Feedback = person.Feedback,
-                    PaymentMethod = person.PaymentMethod,
-                    OrderID = vm.OrderID // assuming you have this set in the view model
-                };
-
+            var payments = GenerateUnequalSplitPayments(vm);
+            foreach (var payment in payments)
                 _paymentService.FinishPayment(payment);
-            }
 
             return RedirectToAction("PaymentConfirmation", new { tableId = vm.TableID });
         }
+
         [HttpGet]
         public IActionResult PayNext(int tableId)
         {
@@ -207,7 +94,7 @@ namespace Chapeau.Controllers
             if (!_ongoingPayments.ContainsKey(tableId))
                 _ongoingPayments[tableId] = new List<PaymentInfo>();
 
-            var alreadyPaid = _ongoingPayments[tableId].Sum(p => p.TotalAmount);
+            var alreadyPaid = _ongoingPayments[tableId].Sum(p => p.TotalAmountToPay);
             var setup = _paymentSetups[tableId];
             var remaining = setup.TotalWithTip - alreadyPaid;
 
@@ -236,64 +123,189 @@ namespace Chapeau.Controllers
         [HttpPost]
         public IActionResult PayNext(SplitPaymentViewModel vm)
         {
-            if (!_ongoingPayments.ContainsKey(vm.TableID))
-                _ongoingPayments[vm.TableID] = new List<PaymentInfo>();
-
-            var previousPayments = _ongoingPayments[vm.TableID];
-            decimal alreadyPaid = previousPayments.Sum(p => p.TotalAmount);
             var setup = _paymentSetups[vm.TableID];
+            var previousPayments = _ongoingPayments[vm.TableID];
+            decimal alreadyPaid = previousPayments.Sum(p => p.TotalAmountToPay);
             decimal remaining = setup.TotalWithTip - alreadyPaid;
 
             var person = vm.PersonPayments.First();
-
-            if (person.Amount <= 0)
-            {
-                ModelState.AddModelError("", "Amount must be greater than €0.");
-            }
-            else if (person.Amount > remaining)
-            {
-                ModelState.AddModelError("", $"This person is trying to overpay. Remaining: €{remaining:F2}");
-            }
-
-            if (!ModelState.IsValid)
+            if (!ValidateNextPersonPayment(person, remaining))
             {
                 ViewBag.Remaining = remaining;
                 ViewBag.TotalPaid = alreadyPaid;
                 return View("SplitUnEqually", vm);
             }
 
-            var payment = new PaymentInfo
-            {
-                TableID = vm.TableID,
-                TotalAmount = person.Amount,
-                TipAmount = setup.TipAmount / setup.NumberOfPeople, // Evenly distribute tip
-
-                Feedback = person.Feedback,
-                PaymentMethod = person.PaymentMethod,
-                VATLow = vm.VATLow * (person.Amount / vm.TotalAmount),
-                VATHigh = vm.VATHigh * (person.Amount / vm.TotalAmount),
-                OrderID = vm.OrderID
-            };
-
+            var payment = CreateNextPayment(person, vm, setup);
             previousPayments.Add(payment);
             alreadyPaid += person.Amount;
 
-            // ✅ If done, finalize payment
             if (alreadyPaid >= setup.TotalWithTip)
             {
-                _paymentService.CreateAndFinishSplitPayment(previousPayments);
-
-                var result = previousPayments.ToList(); // Clone for the view
-                _ongoingPayments.Remove(vm.TableID);
+                _paymentService.CreateAndFinishSplitPayment(previousPayments.ToList());
                 _paymentSetups.Remove(vm.TableID);
-
-                return View("PaymentConfirmation", result); // ✅ Pass payments directly
+                _ongoingPayments.Remove(vm.TableID);
+                return View("PaymentConfirmation", previousPayments);
             }
 
-            // ✅ Otherwise, go to next person
             return RedirectToAction("PayNext", new { tableId = vm.TableID });
         }
 
+        private IActionResult RegenerateSplitPeople(SplitPaymentViewModel vm)
+        {
+            decimal tip = vm.TipAmount ?? 0;
+            decimal amountPerPerson = Math.Round((vm.TotalAmount + tip) / vm.NumberOfPeople, 2);
+            vm.PersonPayments = Enumerable.Range(1, vm.NumberOfPeople)
+                .Select(i => new SplitPersonPayment
+                {
+                    PersonNumber = i,
+                    Amount = amountPerPerson,
+                    PaymentMethod = PaymentMethod.Cash
+                }).ToList();
+
+            return View(vm);
+        }
+
+        private bool ValidateEqualSplit(SplitPaymentViewModel vm, out decimal totalPaid, out decimal requiredAmount, out decimal finalTip)
+        {
+            decimal tip = vm.TipAmount ?? 0;
+            requiredAmount = vm.TotalAmount + tip;
+            totalPaid = vm.PersonPayments.Sum(p => p.Amount);
+            decimal autoTip = totalPaid - requiredAmount;
+            finalTip = tip + (autoTip > 0 ? autoTip : 0);
+
+            for (int i = 0; i < vm.PersonPayments.Count; i++)
+            {
+                var person = vm.PersonPayments[i];
+                decimal expectedMin = Math.Round(requiredAmount / vm.NumberOfPeople, 2);
+                if (person.Amount < expectedMin)
+                {
+                    decimal shortfall = expectedMin - person.Amount;
+                    ModelState.AddModelError($"PersonPayments[{i}].Amount",
+                        $"Person {i + 1} must pay at least €{expectedMin:F2}. You entered €{person.Amount:F2}. Please add €{shortfall:F2} more.");
+                }
+            }
+
+            if (totalPaid < requiredAmount)
+            {
+                ModelState.AddModelError("", $"Total paid (€{totalPaid:F2}) is less than the required amount (€{requiredAmount:F2}).");
+            }
+
+            return ModelState.IsValid;
+        }
+
+        private IActionResult ViewWithValidation(SplitPaymentViewModel vm, decimal totalPaid, decimal requiredAmount, decimal finalTip)
+        {
+            ViewBag.TotalPaid = totalPaid;
+            ViewBag.RequiredAmount = requiredAmount;
+            ViewBag.Tip = finalTip;
+            return View(vm);
+        }
+
+        private List<PaymentInfo> GenerateEqualSplitPayments(SplitPaymentViewModel vm, decimal finalTip)
+        {
+            decimal tipPerPerson = finalTip / vm.NumberOfPeople;
+
+            return vm.PersonPayments.Select(person => new PaymentInfo
+            {
+                TableID = vm.TableID,
+                TotalAmountToPay = person.Amount,
+                TipAmount = tipPerPerson,
+                PaymentMethod = person.PaymentMethod,
+                Feedback = person.Feedback
+            }).ToList();
+        }
+        //helper methods "SplitUnEqually" to make the code cleaner and more readable
+        private IActionResult ShowInitialUnEqualForm(int tableId, decimal totalAmount, decimal vatLow, decimal vatHigh)
+        {
+            var vm = new SplitPaymentViewModel
+            {
+                TableID = tableId,
+                TotalAmount = totalAmount,
+                VATLow = vatLow,
+                VATHigh = vatHigh,
+                TipAmount = 0,
+                NumberOfPeople = 0
+            };
+            return View("SplitUnEqually", vm);
+        }
+
+        private IActionResult SetupUnEqualPayment(int tableId, decimal totalAmount, decimal vatLow, decimal vatHigh, int numberOfPeople, decimal? tipAmount)
+        {
+            var order = _ordersService.GetOrderSummary(tableId);
+
+            _paymentSetups[tableId] = new SplitPaymentViewModel
+            {
+                TableID = tableId,
+                TotalAmount = totalAmount,
+                VATLow = vatLow,
+                VATHigh = vatHigh,
+                TipAmount = tipAmount ?? 0,
+                NumberOfPeople = numberOfPeople,
+                OrderID = order.OrderID
+            };
+
+            _ongoingPayments[tableId] = new List<PaymentInfo>();
+            return RedirectToAction("PayNext", new { tableId });
+        }
+        private bool ValidateUnequalSplit(SplitPaymentViewModel vm)
+        {
+            decimal totalEntered = vm.PersonPayments.Sum(p => p.Amount);
+            if (totalEntered != vm.TotalWithTip)
+            {
+                ModelState.AddModelError("", $"Total paid (€{totalEntered:F2}) must exactly match the total with tip (€{vm.TotalWithTip:F2}).");
+                return false;
+            }
+            return true;
+        }
+
+        private List<PaymentInfo> GenerateUnequalSplitPayments(SplitPaymentViewModel vm)
+        {
+            return vm.PersonPayments.Select(person => new PaymentInfo
+            {
+                TableID = vm.TableID,
+                TotalAmountToPay = person.Amount,
+                TipAmount = 0,
+                PaymentDatetime = DateTime.Now,
+                Feedback = person.Feedback,
+                PaymentMethod = person.PaymentMethod,
+                OrderID = vm.OrderID
+                // VAT will be added later in PaymentService/PrepareSplitPayments
+            }).ToList();
+        }
+
+
+        //helper methods "PayNext" to make the code cleaner and more readable
+        private bool ValidateNextPersonPayment(SplitPersonPayment person, decimal remaining)
+        {
+            if (person.Amount <= 0)
+            {
+                ModelState.AddModelError("", "Amount must be greater than €0.");
+                return false;
+            }
+            if (person.Amount > remaining)
+            {
+                ModelState.AddModelError("", $"This person is trying to overpay. Remaining: €{remaining:F2}");
+                return false;
+            }
+            return true;
+        }
+
+        private PaymentInfo CreateNextPayment(SplitPersonPayment person, SplitPaymentViewModel vm, SplitPaymentViewModel setup)
+        {
+            return new PaymentInfo
+            {
+                TableID = vm.TableID,
+                TotalAmountToPay = person.Amount,
+                TipAmount = setup.TipAmount / setup.NumberOfPeople,
+                PaymentMethod = person.PaymentMethod,
+                Feedback = person.Feedback,
+                VATLow = setup.VATLow * (person.Amount / setup.TotalAmount),
+                VATHigh = setup.VATHigh * (person.Amount / setup.TotalAmount),
+                OrderID = setup.OrderID,
+                PaymentDatetime = DateTime.Now
+            };
+        }
 
     }
 }

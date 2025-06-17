@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Chapeau.ViewModels;
 using Chapeau.Models;
 
@@ -32,7 +32,7 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
         SELECT SCOPE_IDENTITY();", conn, transaction))
             {
                 cmd.Parameters.AddWithValue("@DateTime", payment.PaymentDatetime);
-                cmd.Parameters.AddWithValue("@TotalAmount", payment.TotalAmount);
+                cmd.Parameters.AddWithValue("@TotalAmount", payment.TotalAmountToPay);
                 cmd.Parameters.AddWithValue("@VatAmount", payment.VATLow + payment.VATHigh);
                 cmd.Parameters.AddWithValue("@TipAmount", payment.TipAmount ?? 0);
                 cmd.Parameters.AddWithValue("@OrderID", payment.OrderID);
@@ -44,7 +44,7 @@ namespace Chapeau.Repositories.Payment_and_Bill_Repo
         public int InsertBillMultiplePayments(List<PaymentInfo> payments, SqlConnection conn, SqlTransaction transaction)
         {
             var first = payments.First();
-            decimal totalAmount = payments.Sum(p => p.TotalAmount);
+            decimal totalAmount = payments.Sum(p => p.TotalAmountToPay);
             decimal totalTip = payments.Sum(p => p.TipAmount ?? 0);
             decimal vatTotal = payments.Sum(p => p.VATLow + p.VATHigh);
 

@@ -29,7 +29,7 @@ namespace Chapeau.Controllers
 
             return View(summary);
         }
-        
+
         [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
         {
@@ -52,7 +52,7 @@ namespace Chapeau.Controllers
             return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
         }
 
-
+        //Helper method "finishPayment"
         private bool IsValidOrder(OrderSummary? order)
         {
             return order != null && order.Items != null && order.Items.Any();
@@ -62,8 +62,9 @@ namespace Chapeau.Controllers
         {
             decimal tip = payment.TipAmount ?? 0;
             payment.TotalAmountToPay = order.TotalAmount + tip;
-            payment.VATLow = order.LowVAT;
-            payment.VATHigh = order.HighVAT;
+            var (lowVAT, highVAT) = _paymentService.CalculateVAT(order.Items);
+            payment.VATLow = lowVAT;
+            payment.VATHigh = highVAT;
             payment.PaymentDatetime = DateTime.Now;
             payment.OrderID = order.OrderID;
         }

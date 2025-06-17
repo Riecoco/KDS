@@ -23,6 +23,28 @@ namespace Chapeau.Services
             _paymentRepo = paymentRepo;
             _connectionString = configuration.GetConnectionString("g3project");
         }
+
+        //extractig the VAT portion from a price that already includes VAT : since in the restuarats prices are inclusive of VAT
+        public (decimal lowVAT, decimal highVAT) CalculateVAT(List<OrderItemSummary> items)
+        {
+            decimal low = 0;
+            decimal high = 0;
+
+            foreach (var item in items)
+            {
+                if (item.VATRate == 0.09m)
+                {
+                    low += item.TotalPrice * (0.09m / 1.09m);
+                }
+                else if (item.VATRate == 0.21m)
+                {
+                    high += item.TotalPrice * (0.21m / 1.21m);
+                }
+            }
+
+            return (low, high);
+        }
+
         public bool FinishPayment(PaymentInfo payment)
         {
             payment.PaymentDatetime = DateTime.Now;
@@ -120,7 +142,9 @@ namespace Chapeau.Services
 
                 decimal baseAmount = payment.TotalAmountToPay - (payment.TipAmount ?? 0);
 
-                decimal totalVAT = summary.LowVAT + summary.HighVAT;
+                var (lowVAT, highVAT) = CalculateVAT(summary.Items);
+
+                decimal totalVAT = lowVAT + highVAT;
                 if (totalVAT == 0)
                 {
                     payment.VATLow = 0;
@@ -128,14 +152,21 @@ namespace Chapeau.Services
                 }
                 else
                 {
-                    decimal lowRatio = summary.LowVAT / totalVAT;
-                    decimal highRatio = summary.HighVAT / totalVAT;
+                    decimal lowRatio = lowVAT / totalVAT;
+                    decimal highRatio = highVAT / totalVAT;
 
-                    // ✅ Split base amount by VAT category, then extract each correctly
                     payment.VATLow = (baseAmount * lowRatio) * (0.09m / 1.09m);
                     payment.VATHigh = (baseAmount * highRatio) * (0.21m / 1.21m);
                 }
             }
+        }
+        public (decimal vatLow, decimal vatHigh) GetVATFromTableID(int tableId)
+        {
+            var order = _ordersService.GetOrderSummary(tableId);
+            if (order == null || order.Items == null)
+                throw new Exception("Order not found or has no items.");
+
+            return CalculateVAT(order.Items);
         }
 
 

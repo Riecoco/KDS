@@ -32,7 +32,7 @@
         <div class="table-header">
             Current Table: @selectedTable.TableNr (@selectedTable.Status)
         </div>
-        @if (selectedTable.Status == Status.Occupied && Model.IsEdition == false)
+        @if (selectedTable.Status == Status.Occupied)
         {
             Tabledisabled = true;
         }
@@ -43,8 +43,6 @@
     }
 
     <form method="get" asp-action="StartNewOrder" asp-controller="TaKeOrder" id="tableForm">
-        <input type="hidden" name="orderItemsJson" id="orderItemsJsonTable" value="@Json.Serialize(Model.OrderItems)" />
-
         <select name="TableID" id="TableID" class="form-control" onchange="updateTableForm()">
             <option value="">Select a Table</option>
             @if (Model.Tables != null)
@@ -147,7 +145,6 @@
             });
 
             const orderItemsJson = JSON.stringify(orderItems);
-            document.getElementById("orderItemsJsonTable").value = orderItemsJson;
 
             // Validar que se haya seleccionado una mesa
             const tableSelect = document.getElementById("TableID");

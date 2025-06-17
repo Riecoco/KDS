@@ -26,7 +26,7 @@ namespace Chapeau.Controllers
             {
                 items = _menuCardIetemRepository.GetByCardAndCategory(cardId.Value, category.Value);
             }
-                else if (cardId.HasValue)
+            else if (cardId.HasValue)
             {
                 items = _menuCardIetemRepository.GetByCardID(cardId.Value);
             }

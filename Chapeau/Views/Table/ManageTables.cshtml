@@ -91,31 +91,7 @@
                             </form>
                         </td>
 
-                        <td class="text-center">
-
                         <td class="text-center" data-label="Order">
-
-                            <form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
-
-                        <td class="text-center" data-label="Order">
-                            @*<form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
-
-                        <td class="text-center" data-label="Order">
-                            @*<form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
-
-                                <input type="hidden" name="tableId" value="@table.TableID" />
-                                @{
-                                    var orderStatus = Model.TableOrderStatuses[table.TableID];
-                                    bool hasOrder = table.CurrentOrderStatus != "No Order" && 
-                                                   (orderStatus.HasFood || orderStatus.HasDrinks);
-                                }
-                                <button type="submit" 
-                                        class="btn btn-primary" 
-                                        @(!hasOrder ? "disabled" : "")
-                                        title="@(!hasOrder ? "No order available for this table" : "View payment summary")">
-                                    <i class="bi bi-receipt"></i> Payment Summary
-                                </button>
-                            </form>*@
                             @{
                                 bool hasOrder = table.CurrentOrderStatus != "No Order";
                             }

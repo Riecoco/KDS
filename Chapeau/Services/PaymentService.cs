@@ -86,19 +86,6 @@ namespace Chapeau.Services
             }
         }
 
-        public void PrepareSinglePaymentInfo(PaymentInfo payment, OrderSummary order)
-        {
-            decimal tip = payment.TipAmount ?? 0;
-            payment.TotalAmountToPay = order.TotalAmount + tip;
-
-            var (lowVAT, highVAT) = CalculateVAT(order.Items);
-            payment.VATLow = lowVAT;
-            payment.VATHigh = highVAT;
-
-            payment.PaymentDatetime = DateTime.Now;
-            payment.OrderID = order.OrderID;
-        }
-
 
         // Executes a single payment by inserting the bill, payment, marking the order as completed, and freeing the table.
         private void ExecuteSinglePayment(PaymentInfo payment, SqlConnection conn, SqlTransaction transaction)

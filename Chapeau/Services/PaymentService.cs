@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Chapeau.Models;
-using Chapeau.Repositories;
 using Chapeau.Repositories.Payment_and_Bill_Repo;
 using Chapeau.Services.OrdersServices;
 using Chapeau.ViewModels;

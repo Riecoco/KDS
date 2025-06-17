@@ -266,7 +266,7 @@ namespace Chapeau.Controllers
                 ModelState.AddModelError("", error);
                 ViewBag.Remaining = remaining;
                 ViewBag.TotalPaid = alreadyPaid;
-                ViewBag.ExpectedAmount = Math.Round(remaining, 2);
+                ViewBag.ExpectedAmount = Math.Round(remaining, 2); // Round to 2 decimal places for display
                 return View("SplitUnEqually", vm);
             }
             catch (Exception ex)

@@ -1,6 +1,5 @@
 ﻿using Chapeau.Enums;
 using Chapeau.Models.OrdersModels;
-using Chapeau.Repositories;
 using Chapeau.Repositories.OrdersRepos;
 using Chapeau.ViewModels;
 

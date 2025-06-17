@@ -124,10 +124,6 @@ namespace Chapeau.Repositories
             return filteredItems;
         }
 
-        public void Delete(MenuFilterModel menuItemCard) { }
-        public void Add(MenuFilterModel menuItemCard) { }
-
-        public void Update(MenuFilterModel menuItemCard) { }
 
     }
 }

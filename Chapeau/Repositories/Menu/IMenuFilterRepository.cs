@@ -12,12 +12,6 @@ namespace Chapeau.Repositories
         List<MenuFilterModel> GetByCategory(Category category);
         List<MenuFilterModel> GetByCardAndCategory(int cardId, Category category);
 
-
-        void Delete(MenuFilterModel menuItemCard);
-        void Add(MenuFilterModel menuItemCard);
-
-        void Update(MenuFilterModel menuItemCard);
-
         MenuFilterModel? ReadMenuItemCard(SqlDataReader reader);
     }
 

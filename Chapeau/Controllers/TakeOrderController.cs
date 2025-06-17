@@ -20,38 +20,28 @@ namespace Chapeau.Controllers
         private readonly IMenuItemRepository _menu;
 
         public TakeOrderController(
-            IMenuFilterRepository menuFilter,
+
             ITableRepository tableRepository,
             IOrdersRepo ordersRepo,
             IOrderedItemRepo orderedItemRepo,
             IMenuItemRepository menu)
         {
-            _menuFilter = menuFilter;
+ 
             _tableRepository = tableRepository;
             _ordersRepo = ordersRepo;
             _orderedItemRepo = orderedItemRepo;
             _menu = menu;
         }
 
-        public IActionResult IndexOrder(int? tableId, int? cardId, Category? category, string? orderItemsJson, bool isEdition = false)
+        public IActionResult IndexOrder(int? tableId)
         {
-            var menuItems = _menuFilter.GetAll();
+            var menuItems = _menu.GetAll();
             var tables = _tableRepository.GetAllTables();
 
-            if (cardId.HasValue)
-                menuItems = menuItems.Where(m => m.CardID == cardId.Value).ToList();
-
-            if (category.HasValue)
-                menuItems = menuItems.Where(m => m.Category == category.Value).ToList();
-
-
-            var viewModel = new TakeOrder
+            var OrdeModel = new TakeOrder
             {
                 Tables = tables,
-                MenuItems = menuItems.Select(m => new MenuItemModel(m.ItemID, m.Name, m.Stock, m.Price, m.Category, m.ServingType, m.CardID)).ToList(),
-                IsEdition = isEdition,
-                SelectedCardID = cardId,
-                SelectedCategory = category,
+                MenuItems = menuItems,
                 TableID = tableId ?? 0,
                 OrderedItems = new List<OrderedItem>()
             };
@@ -59,102 +49,13 @@ namespace Chapeau.Controllers
             //If table is selected, and status is not free
             if (tableId.HasValue)
             {
-                viewModel.OrderedItems = _orderedItemRepo.GetByTableId(tableId.Value);
+                OrdeModel.OrderedItems = _orderedItemRepo.GetByTableId(tableId.Value);
             }
-
-            if (!string.IsNullOrEmpty(orderItemsJson))
-            {
-                try
-                {
-                    var orderedItemDtos = JsonSerializer.Deserialize<List<OrderedItemDto>>(orderItemsJson);
-                    if (orderedItemDtos != null)
-                    {
-                        viewModel.OrderedItems = orderedItemDtos.Select(dto => new OrderedItem
-                        {
-                            ItemID = dto.ItemId,
-                            Name = dto.Name,
-                            Price = dto.Price,
-                            Quantity = dto.Quantity,
-                            Note = dto.Note,
-                            CreatedAt = DateTime.Now,
-                            Status = PrepStatus.Ordered
-                        }).ToList();
-                    }
-                }
-                catch
-                {
-                    TempData["ErrorMessage"] = "Failed to restore order state.";
-                }
-            }
-            return View("~/Views/Order/IndexOrder.cshtml", viewModel);
+            return View("~/Views/Order/IndexOrder.cshtml", OrdeModel);
 
         }
 
-        [HttpPost]
-        public IActionResult Add(int tableId, string orderItemsJson)
-        {
-            if (tableId <= 0 || string.IsNullOrEmpty(orderItemsJson))
-            {
-                TempData["ErrorMessage"] = "Please select a table and add at least one item.";
-                return RedirectToAction("IndexOrder");
-            }
-
-            List<OrderedItemDto>? items;
-            try
-            {
-                items = JsonSerializer.Deserialize<List<OrderedItemDto>>(orderItemsJson);
-            }
-            catch
-            {
-                TempData["ErrorMessage"] = "Invalid order data.";
-                return RedirectToAction("IndexOrder");
-            }
-
-            if (items == null || items.Count == 0)
-            {
-                TempData["ErrorMessage"] = "No items in the order.";
-                return RedirectToAction("IndexOrder");
-            }
-
-            foreach (var item in items)
-            {
-                if (item.Quantity <= 0)
-                {
-                    TempData["ErrorMessage"] = $"Invalid quantity for item {item.Name}.";
-                    return RedirectToAction("IndexOrder");
-                }
-            }
-
-            var order = new Orders
-            {
-                TableID = tableId,
-                OrderedAt = DateTime.Now,
-                IsCompleted = false
-            };
-
-            _ordersRepo.StartNewOrder(order);
-
-            foreach (var dto in items)
-            {
-                var orderItem = new OrderedItem
-                {
-                    OrderID = order.OrderID,
-                    ItemID = dto.ItemId,
-                    Quantity = dto.Quantity,
-                    Note = dto.Note,
-                    CreatedAt = DateTime.Now,
-                    Status = PrepStatus.Ordered,
-                    Name = dto.Name,
-                    Price = dto.Price
-                };
-
-                _orderedItemRepo.Add(orderItem);
-            }
-
-            TempData["SuccessMessage"] = "Order saved successfully.";
-            return RedirectToAction("IndexOrder", new { tableId });
-        }
-
+      
         public IActionResult StartNewOrder(int tableId)
         {
             try

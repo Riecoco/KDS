@@ -20,6 +20,8 @@ namespace Chapeau.ViewModels
         // public decimal HighVAT =>
         // Items.Where(i => i.VATRate == 0.21m)
         //  .Sum(i => i.TotalPrice * (0.21m / 1.21m));
+        public decimal LowVAT { get; set; }   
+        public decimal HighVAT { get; set; }
         public PaymentInfo Payment { get; set; }
         public int OrderID { get; set; }
 

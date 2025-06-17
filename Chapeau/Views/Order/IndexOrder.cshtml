@@ -61,7 +61,7 @@
 
     <div class="order-page-container">
         <div class="menu-column">
-            <h2>Menu</h2>
+            <h2 class="menu-title">Menu</h2>
 
             <ul class="menu-list @(Tabledisabled ? "disabled" : "")" id="menuItemsContainer">
                 @if (Model.MenuItems != null)
@@ -89,7 +89,7 @@
         </div>
 
         <div class="order-summary-column">
-            <h2>Order Summary</h2>
+            <h2 class="menu-title">Order Summary</h2>
 
             <ul id="order-summary-list">
                 @if (Model.OrderItems != null && Model.OrderItems.Any())

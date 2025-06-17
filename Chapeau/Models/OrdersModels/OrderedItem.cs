@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Chapeau.Enums;
 
 namespace Chapeau.Models.OrdersModels
 {

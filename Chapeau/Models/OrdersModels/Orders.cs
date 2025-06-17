@@ -1,4 +1,5 @@
-﻿using System.Reflection.Metadata.Ecma335;
+﻿using Chapeau.Enums;
+using System.Reflection.Metadata.Ecma335;
 
 namespace Chapeau.Models.OrdersModels
 {

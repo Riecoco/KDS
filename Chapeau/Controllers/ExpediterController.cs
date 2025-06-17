@@ -2,6 +2,7 @@ using Chapeau.Models.OrdersModels;
 using Chapeau.Services.OrdersServices;
 using Microsoft.AspNetCore.Mvc;
 using Chapeau.Models;
+using Chapeau.Enums;
 
 namespace Chapeau.Controllers
 {
@@ -52,7 +53,7 @@ namespace Chapeau.Controllers
                 var item = _orderedItemService.GetById(orderedItemID);
                 if (item != null)
                 {
-                    item.Status = (Models.OrdersModels.PrepStatus)status;
+                    item.Status = (PrepStatus)status;
                     _orderedItemService.ChangePrepStatus(item);
                 }
                 return RedirectToAction("Index");

@@ -2,6 +2,7 @@
 using Chapeau.Models;
 using Microsoft.Data.SqlClient;
 using Chapeau.ViewModels;
+using Chapeau.Enums;
 
 namespace Chapeau.Repositories.OrdersRepos
 {
@@ -61,7 +62,7 @@ namespace Chapeau.Repositories.OrdersRepos
             string baseQuery = GetBaseQuery();
             string cardFilter = GetCardFilterForRole(role);
             string queryDateClause = QueryByIsCompleted(isCompleted);
-            string endClause = " AND O.IsCompleted = @IsCompleted ORDER BY OrderedAt DESC";
+            string endClause = " AND O.IsCompleted = @IsCompleted ORDER BY OrderedAt";
 
             return baseQuery + cardFilter + queryDateClause + endClause;
         }

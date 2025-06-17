@@ -1,9 +1,13 @@
-﻿@model Chapeau.Models.LoginModel
+@model Chapeau.Models.LoginModel
 @{
     ViewData["Title"] = "Login";
 }
 <h1>Ready for the shift? Log in now!</h1>
 
+@*Nana Yaa's code*@
+<partial name="_ErrorMessage" />
+
+@*Back to Fernando's code*@
 <div class="login-container">
     @if (ViewBag.ErrorMessage != null)
     {

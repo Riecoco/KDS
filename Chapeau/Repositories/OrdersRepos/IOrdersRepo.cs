@@ -9,7 +9,7 @@ public interface IOrdersRepo
     //Nana Yaa's methods
     List<Orders> GetAll();
     List<Orders> GetOrdersByStatusAndRole(bool IsCompleted, Role role);
-    void ChangeOrderStatus(Orders order);
+    void ChangeOrderStatus(int orderID, bool isCompleted);
 
     //Micaela's methods
     Orders? GetByID(int tableId);

@@ -2,6 +2,7 @@
 using Chapeau.Models;
 using Microsoft.Data.SqlClient;
 using Chapeau.ViewModels;
+using Chapeau.Enums;
 
 namespace Chapeau.Repositories.OrdersRepos
 {
@@ -13,13 +14,6 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             //get (database) connectionstring from appsettings
             _connectionString = configuration.GetConnectionString("g3project");
-        }
-
-        List<Orders> ordersList = new List<Orders>();
-
-        public Orders? GetOrderById(int id)
-        {
-            return ordersList.FirstOrDefault(x => x.OrderID == id);
         }
 
         public Orders ReadOrder(SqlDataReader reader)
@@ -34,8 +28,8 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //Nana Yaa's Methods
-        //orders that have lunch or dinner items should not be shown for the bartender
-        private string GetBaseQuery()
+        //if role = bartender get drinks (only) else get food
+        string GetBaseQuery()
         {
             return @"SELECT DISTINCT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback 
              FROM ORDERS AS O 
@@ -45,7 +39,7 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //modern version of a switch-case block, maps the role to the condition. last line means everything else returns food
-        private string? GetCardFilterForRole(Role role)
+        string GetCardFilterForRole(Role role)
         {
             return role switch
             {
@@ -54,22 +48,30 @@ namespace Chapeau.Repositories.OrdersRepos
             };
         }
 
-        private string QueryByRoleAndStatus(Role role)
+        string QueryByIsCompleted(bool isCompleted)
+        {
+            if (isCompleted)
+            {
+                return "AND CAST(OrderedAt AS DATE) = CAST(GETDATE() AS DATE)"; //return orders from today only
+            }
+            return string.Empty;
+        }
+
+        string CombinedQuery(Role role, bool isCompleted)
         {
             string baseQuery = GetBaseQuery();
-            string? cardFilter = GetCardFilterForRole(role);
-            string endClause = " AND O.IsCompleted = @IsCompleted ORDER BY OrderedAt DESC";
+            string cardFilter = GetCardFilterForRole(role);
+            string queryDateClause = QueryByIsCompleted(isCompleted);
+            string endClause = " AND O.IsCompleted = @IsCompleted ORDER BY OrderedAt";
 
-            if (cardFilter == null) return string.Empty;
-            return baseQuery + cardFilter + endClause;
+            return baseQuery + cardFilter + queryDateClause + endClause;
         }
 
         public List<Orders> GetOrdersByStatusAndRole(bool isCompleted, Role role)
         {
             List<Orders> orders = new List<Orders>();
-            string query = QueryByRoleAndStatus(role);
-            if (string.IsNullOrEmpty(query))
-                return orders;
+            string query = CombinedQuery(role, isCompleted);
+
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 SqlCommand command = new SqlCommand(query, connection);
@@ -84,14 +86,14 @@ namespace Chapeau.Repositories.OrdersRepos
             return orders;
         }
 
-        public void ChangeOrderStatus(Orders order)
+        public void ChangeOrderStatus(int orderID, bool isCompleted)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 string query = @"UPDATE ORDERS SET IsCompleted = @IsCompleted WHERE OrderID = @OrderID";
                 SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
-                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
+                cmd.Parameters.AddWithValue("@OrderID", orderID);
+                cmd.Parameters.AddWithValue("@IsCompleted", isCompleted);
                 cmd.Connection.Open();
                 cmd.ExecuteNonQuery();
             }
@@ -163,14 +165,14 @@ namespace Chapeau.Repositories.OrdersRepos
                 }
 
 
-                    return new OrderSummary
-                    {
-                        TableID = tableId,
-                        OrderID = orderId ?? 0,
-                        Items = items
-                    };
-                }
+                return new OrderSummary
+                {
+                    TableID = tableId,
+                    OrderID = orderId ?? 0,
+                    Items = items
+                };
             }
+        }
 
 
         //Micaela's methods

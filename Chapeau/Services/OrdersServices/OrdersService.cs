@@ -16,6 +16,8 @@ namespace Chapeau.Services.OrdersServices
             _ordersRepo = ordersRepo;
             _tableServices = tableServices;
         }
+
+        //Nana Yaa's code
         public List<Orders> GetAll()
         {
             return _ordersRepo.GetAll();
@@ -31,9 +33,9 @@ namespace Chapeau.Services.OrdersServices
             return _ordersRepo.GetOrdersByStatusAndRole(true, role);
         }
 
-        public void ChangeOrderStatus(Orders order)
+        public void ChangeOrderStatus(int orderID, bool isCompleted)
         {
-            _ordersRepo.ChangeOrderStatus(order);
+            _ordersRepo.ChangeOrderStatus(orderID, isCompleted);
         }
 
         //Micaela's methods

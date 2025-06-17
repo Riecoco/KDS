@@ -1,5 +1,6 @@
 ﻿body {
 }
+
 .switch {
     position: relative;
     display: inline-block;
@@ -51,4 +52,14 @@ input:checked + .slider:before {
     -webkit-transform: translateX(166px);
     -ms-transform: translateX(116px);
     transform: translateX(116px);
+}
+
+.card-header {
+    color: white !important;
+    font-weight: bold;
+    background-color: #8089D2 !important;
+}
+
+.card, .card-header, .card-body {
+    outline: 2px solid #8089d2 !important;
 }

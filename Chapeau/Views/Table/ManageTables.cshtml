@@ -36,11 +36,11 @@
                 @foreach (var table in @Model?.AvailableTables)
                     {
                     var orderStatus = Model.TableOrderStatuses[table.TableID]; 
-                    <tr class="@(table.CurrentOrderStatus == "Completed" ? "table-row-served" : "")">
+                    <tr class="@((table.CurrentOrderStatus == "Completed" && (orderStatus.HasFood || orderStatus.HasDrinks)) ? "table-row-served" : "")">
                         <td class="text-center" data-label="Table Number">@table.TableNr</td>
                         <td class="text-center" data-label="Table Status">@table.Status</td>
                         <td class="text-center" data-label="Order Status">
-                            @table.CurrentOrderStatus
+                            @(orderStatus.HasFood || orderStatus.HasDrinks ? table.CurrentOrderStatus : "No Order")
                         </td>
                         @*Making a distintion between drink and food but using the same enum*@
                         <td class="text-center" data-label="Drinks Status">
@@ -74,16 +74,26 @@
                         <td class="text-center" data-label="Update Table">
                             <form asp-action="SetStatus" asp-controller="Table" method="post" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />
-                                <input type="hidden" name="status" value="@(table.Status == Status.Occupied ? "Free" : "Occupied")" />
-                                @* Disable Set free button because there is a running order  *@
                                 @{
-                                    bool hasRunningOrders = (orderStatus.HasDrinks && orderStatus.DrinkStatus != PrepStatus.Ready_to_serve) ||
-                                                            (orderStatus.HasFood && orderStatus.FoodStatus != PrepStatus.Ready_to_serve);
-                                 }
+                                    // Check if table has any orders (either pending or active)
+                                    bool hasActiveOrders = orderStatus.HasDrinks || orderStatus.HasFood;
+                                    
+                                    // If table has no orders at all, it should always be allowed to be set free
+                                    bool canSetFree = !hasActiveOrders || 
+                                                    (orderStatus.HasDrinks && orderStatus.DrinkStatus == PrepStatus.Ready_to_serve) ||
+                                                    (orderStatus.HasFood && orderStatus.FoodStatus == PrepStatus.Ready_to_serve);
+                                    
+                                    // Automatically set status to Free if there are no orders
+                                    string newStatus = !hasActiveOrders ? "Free" : 
+                                                     (table.Status == Status.Occupied ? "Free" : "Occupied");
+                                }
+                                <input type="hidden" name="status" value="@newStatus" />
                                 <button type="submit" 
                                         class="btn @(table.Status == Status.Occupied ? "btn-success" : "btn-warning")"
-                                        @(table.Status == Status.Occupied && hasRunningOrders ? "disabled" : "")
-                                        title="@(hasRunningOrders ? "Cannot free table while orders are being prepared" : "")">
+                                        @(!canSetFree && table.Status == Status.Occupied ? "disabled" : "")
+                                        title="@(!hasActiveOrders ? "Table has no active orders" : 
+                                               (!canSetFree ? "Cannot free table while orders are being prepared" : 
+                                               "Click to change table status"))">
                                     @(table.Status == Status.Occupied ? "Set as Free" : "Set Occupied")
                                 </button>
                             </form>

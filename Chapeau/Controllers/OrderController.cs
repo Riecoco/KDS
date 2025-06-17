@@ -21,35 +21,45 @@ namespace Chapeau.Controllers
         {
             var summary = _ordersService.GetOrderSummary(tableId);
 
-            Console.WriteLine($"DEBUG: Got summary for table {tableId}, item count = {summary.Items?.Count}");
-
             if (summary.Items == null || !summary.Items.Any())
-                return View("ViewTableOrder", summary);
-            // return NotFound("No orders found for this table.");
+                return View("ViewTableOrder", summary); // VATs will remain 0 here
 
-            return View(summary);
+            var (lowVAT, highVAT) = _paymentService.CalculateVAT(summary.Items);
+            summary.LowVAT = lowVAT;
+            summary.HighVAT = highVAT;
+
+            return View("ViewTableOrder", summary);
         }
 
         [HttpPost]
         public IActionResult FinishPayment(PaymentInfo payment)
         {
-            var order = _ordersService.GetOrderSummary(payment.TableID);
-
-            if (!IsValidOrder(order))
-                return RedirectToViewOrderWithError(payment.TableID, "❌ No active order found.");
-
-            PreparePaymentInfo(payment, order);
-
-            bool success = _paymentService.FinishPayment(payment);
-            TempData["Message"] = success ? "✅ Payment completed and table marked as free." : "❌ Payment failed.";
-
-            if (success)
+            try
             {
-                TempData["ShowPaymentModal"] = true;
-                return View("~/Views/Payment/PaymentConfirmation.cshtml", new List<PaymentInfo> { payment });
-            }
+                var order = _ordersService.GetOrderSummary(payment.TableID);
 
-            return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
+                if (!IsValidOrder(order))
+                    return RedirectToViewOrderWithError(payment.TableID, "❌ No active order found.");
+
+                PreparePaymentInfo(payment, order);
+
+                bool success = _paymentService.FinishPayment(payment);
+                TempData["Message"] = success ? "✅ Payment completed and table marked as free." : "❌ Payment failed.";
+
+                if (success)
+                {
+                    TempData["ShowPaymentModal"] = true;
+                    return View("~/Views/Payment/PaymentConfirmation.cshtml", new List<PaymentInfo> { payment });
+                }
+
+                return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("❌ Exception during payment processing: " + ex.Message);
+                TempData["Message"] = "❌ Something went wrong while processing the payment.";
+                return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
+            }
         }
 
         //Helper method "finishPayment"

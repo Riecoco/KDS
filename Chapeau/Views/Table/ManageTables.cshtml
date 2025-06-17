@@ -93,6 +93,22 @@
 
                         <td class="text-center" data-label="Order">
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+                            @{
+                                bool hasOrder = table.CurrentOrderStatus != "No Order";
+                            }
+                            <form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
+=======
+                            @*<form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
+>>>>>>> Stashed changes
+                                <input type="hidden" name="tableId" value="@table.TableID" />
+                                <button type="submit" 
+                                        class="btn btn-primary"
+                                        @(hasOrder ? "" : "disabled")
+                                        title="@(hasOrder ? "View payment summary" : "No order available for this table")">
+                                    <i class="bi bi-receipt"></i> Payment Summary
+                                </button>
+                            </form>*@
                             @{
                                 bool hasOrder = table.CurrentOrderStatus != "No Order";
                             }

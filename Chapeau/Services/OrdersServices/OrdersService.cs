@@ -16,6 +16,8 @@ namespace Chapeau.Services.OrdersServices
             _ordersRepo = ordersRepo;
             _tableServices = tableServices;
         }
+
+        //Nana Yaa's code
         public List<Orders> GetAll()
         {
             return _ordersRepo.GetAll();

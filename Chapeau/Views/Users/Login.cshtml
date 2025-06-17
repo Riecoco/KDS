@@ -7,6 +7,10 @@
 {
     <div class="alert alert-danger" role="alert">@ViewBag.ErrorMessage</div>
 }
+@*Nana Yaa's code*@
+<partial name="_ErrorMessage" />
+
+@*Back to Fernando's code*@
 <form asp-controller="Users" asp-action="Login" method="post">
     <div class="form-group py-2">
         <label for="staffid">Staff ID:</label>

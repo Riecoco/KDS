@@ -15,13 +15,6 @@ namespace Chapeau.Repositories.OrdersRepos
             _connectionString = configuration.GetConnectionString("g3project");
         }
 
-        List<Orders> ordersList = new List<Orders>();
-
-        public Orders? GetOrderById(int id)
-        {
-            return ordersList.FirstOrDefault(x => x.OrderID == id);
-        }
-
         public Orders ReadOrder(SqlDataReader reader)
         {
             int orderID = (int)reader["OrderID"];
@@ -34,7 +27,7 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //Nana Yaa's Methods
-        //orders that have lunch or dinner items should not be shown for the bartender
+        //if role = bartender get drinks (only) else get food
         string GetBaseQuery()
         {
             return @"SELECT DISTINCT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback 
@@ -45,7 +38,7 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //modern version of a switch-case block, maps the role to the condition. last line means everything else returns food
-        private string GetCardFilterForRole(Role role)
+        string GetCardFilterForRole(Role role)
         {
             return role switch
             {
@@ -58,12 +51,12 @@ namespace Chapeau.Repositories.OrdersRepos
         {
             if (isCompleted)
             {
-                return "AND CAST(OrderedAt AS DATE) = CAST(GETDATE() AS DATE)";
+                return "AND CAST(OrderedAt AS DATE) = CAST(GETDATE() AS DATE)"; //return orders from today only
             }
             return string.Empty;
         }
 
-        private string CombinedQuery(Role role, bool isCompleted)
+        string CombinedQuery(Role role, bool isCompleted)
         {
             string baseQuery = GetBaseQuery();
             string cardFilter = GetCardFilterForRole(role);

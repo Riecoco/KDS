@@ -16,7 +16,7 @@ namespace Chapeau.Controllers
             _ordersService = ordersService;
             _paymentService = paymentService;
         }
-
+        [HttpGet]
         public IActionResult ViewTableOrder(int tableId)
         {
             var summary = _ordersService.GetOrderSummary(tableId);
@@ -63,12 +63,14 @@ namespace Chapeau.Controllers
         }
 
         //Helper method "finishPayment" to make the code cleaner and shorter method
-    
+
+        //checks if the order is valid and has items
         private bool IsValidOrder(OrderSummary? order)
         {
             return order != null && order.Items != null && order.Items.Any();
         }
 
+        // Prepares the payment info by calculating total amount, VAT, and setting the order ID.
         private void PreparePaymentInfo(PaymentInfo payment, OrderSummary order)
         {
             decimal tip = payment.TipAmount ?? 0;
@@ -80,7 +82,7 @@ namespace Chapeau.Controllers
             payment.OrderID = order.OrderID;
         }
 
-
+        // Redirects to the ViewTableOrder action with an error message.
         private IActionResult RedirectToViewOrderWithError(int tableId, string message)
         {
             TempData["Message"] = message;

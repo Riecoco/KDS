@@ -153,13 +153,52 @@
 
 <script>
     function markAsServed(event, button) {
-        // Show the success modal
-        const modal = new bootstrap.Modal(document.getElementById('servedConfirmModal'));
-        modal.show();
-        
-        // Automatically hide the modal after 1.5 seconds
-        setTimeout(() => {
-            modal.hide();
-        }, 1900);
+        // Get the table ID from the row
+        const row = button.closest('tr');
+        const tableId = row.querySelector('input[name="tableId"]').value;
+
+        // Make the AJAX call to mark as served
+        fetch(`/Table/MarkReady?tableId=${tableId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                // Show the success modal
+                const modal = new bootstrap.Modal(document.getElementById('servedConfirmModal'));
+                modal.show();
+                
+                // Update the UI
+                const orderStatusCell = row.querySelector('[data-label="Order Status"]');
+                orderStatusCell.textContent = 'Completed';
+                row.classList.add('table-row-served');
+                
+                // Update the status badges
+                const badges = row.querySelectorAll('.badge');
+                badges.forEach(badge => {
+                    if (badge.classList.contains('bg-success')) {
+                        badge.classList.remove('bg-success');
+                        badge.classList.add('bg-secondary');
+                        badge.textContent = badge.textContent + ' (Served)';
+                    }
+                });
+
+                // Disable the served button
+                button.disabled = true;
+                
+                // Automatically hide the modal after 1.5 seconds
+                setTimeout(() => {
+                    modal.hide();
+                }, 1900);
+            } else {
+                alert('Failed to mark order as served. Please try again.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while marking the order as served.');
+        });
     }
 </script>

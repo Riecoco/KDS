@@ -4,7 +4,6 @@
 @using Chapeau.Models.OrdersModels
 @using Chapeau.ViewModels
  
-
 <div class="container mt-4">
     <h1 class="text-center">Tables Overview</h1>
     <div class="text-center">
@@ -90,53 +89,37 @@
                                 </button>
                             </form>
                         </td>
-
                         <td class="text-center" data-label="Order">
-
-                            @{
-                                bool hasOrder = table.CurrentOrderStatus != "No Order";
-                            }
-
-                            
-                            @*<form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
-                                <input type="hidden" name="tableId" value="@table.TableID" />
-                                <button type="submit" 
-                                        class="btn btn-primary"
-                                        @(hasOrder ? "" : "disabled")
-                                        title="@(hasOrder ? "View payment summary" : "No order available for this table")">
-                                    <i class="bi bi-receipt"></i> Payment Summary
-                                </button>
-                            </form>*@
-                        <form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
-                         <input type="hidden" name="tableId" value="@table.TableID" />
-                         <button type="submit" 
-                         class="btn btn-primary"
-                        @(hasOrder ? "" : "disabled")
-                         title="@(hasOrder ? "View payment summary" : "No order available for this table")">
-                         <i class="bi bi-receipt"></i> Payment Summary
-                        </button>
-                        </form>
-
-                        </td>
-                         <td class="text-center" data-label="Update Order Status">
-                            <form asp-controller="Table" asp-action="MarkReady" method="post" style="display:inline;">
+                            <form asp-action="ViewTableOrder" asp-controller="Order" method="get" style="display:inline;">
                                 <input type="hidden" name="tableId" value="@table.TableID" />
                                 @{
-                                    bool allItemsReady = (!orderStatus.HasFood || orderStatus.FoodStatus == PrepStatus.Ready_to_serve) && 
-                                                        (!orderStatus.HasDrinks || orderStatus.DrinkStatus == PrepStatus.Ready_to_serve);
-                                    bool hasNoOrders = !orderStatus.HasFood && !orderStatus.HasDrinks;
+                                    var orderStatus = Model.TableOrderStatuses[table.TableID];
+                                    bool hasOrder = table.CurrentOrderStatus != "No Order" && 
+                                                   (orderStatus.HasFood || orderStatus.HasDrinks);
                                 }
                                 <button type="submit" 
-                                        class="btn btn-primary position-relative hover-effect"
-                                        @(!allItemsReady || hasNoOrders ? "disabled" : "")
-                                        style="transition: all 0.3s ease;"
-                                        onclick="markAsServed(event, this)"
-                                        title="@(!allItemsReady ? "All items must be ready to serve" : "")">
-                                    <i class="bi bi-check2-circle me-1"></i>
-                                    Served
+                                        class="btn btn-primary" 
+                                        @(!hasOrder ? "disabled" : "")
+                                        title="@(!hasOrder ? "No order available for this table" : "View payment summary")">
+                                    <i class="bi bi-receipt"></i> Payment Summary
                                 </button>
-
                             </form>
+                        </td>
+                         <td class="text-center" data-label="Update Order Status">
+                            @{
+                                bool allItemsReady = (!orderStatus.HasFood || orderStatus.FoodStatus == PrepStatus.Ready_to_serve) && 
+                                                    (!orderStatus.HasDrinks || orderStatus.DrinkStatus == PrepStatus.Ready_to_serve);
+                                bool hasNoOrders = !orderStatus.HasFood && !orderStatus.HasDrinks;
+                            }
+                            <button type="button" 
+                                    class="btn btn-primary position-relative hover-effect"
+                                    @(!allItemsReady || hasNoOrders ? "disabled" : "")
+                                    style="transition: all 0.3s ease;"
+                                    onclick="markAsServed(event, this)"
+                                    title="@(!allItemsReady ? "All items must be ready to serve" : "")">
+                                <i class="bi bi-check2-circle me-1"></i>
+                                Served
+                            </button>
                         </td>
                     </tr>
                     }
@@ -149,3 +132,34 @@
         </a>
     </div>
 </div>
+
+<div class="modal fade" id="servedConfirmModal" tabindex="-1" aria-labelledby="servedConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="servedConfirmModalLabel">Success</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                <p class="mt-3">Table is served!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function markAsServed(event, button) {
+        // Show the success modal
+        const modal = new bootstrap.Modal(document.getElementById('servedConfirmModal'));
+        modal.show();
+        
+        // Automatically hide the modal after 1.5 seconds
+        setTimeout(() => {
+            modal.hide();
+        }, 1900);
+    }
+</script>

@@ -1,4 +1,6 @@
-﻿namespace Chapeau.Models
+﻿using Chapeau.Enums;
+
+namespace Chapeau.Models
 {
     public class ServingOptionsModel
     {
@@ -14,11 +16,5 @@
         public int Card { get; set; }
 
     }
-    public enum Serving_Type
-    {
-        Glass,
-        Bottle,
-        None
-
-    }
+   
 }

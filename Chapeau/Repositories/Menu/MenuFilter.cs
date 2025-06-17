@@ -1,18 +1,19 @@
-﻿using Chapeau.Models;
+﻿using Chapeau.Enums;
+using Chapeau.Models;
 using Microsoft.Data.SqlClient;
 
 namespace Chapeau.Repositories
 {
-    public class MenuItemCardViewRepository : IMenuItemCardViewRepository
+    public class MenuFilter : IMenuFilterRepository
     {
         private readonly string? _connectionString;
 
-        public MenuItemCardViewRepository(IConfiguration configuration)
+        public MenuFilter(IConfiguration configuration)
         {
             _connectionString = configuration.GetConnectionString("g3project");
         }
 
-        public MenuItemCardViewModel? ReadMenuItemCard(SqlDataReader reader)
+        public MenuFilterModel? ReadMenuItemCard(SqlDataReader reader)
         {
 
             int ItemID = (int)reader["ItemID"];
@@ -24,13 +25,13 @@ namespace Chapeau.Repositories
             int CardID = (int)reader["CardID"];
             Cards Card = Enum.Parse<Cards>(reader["Card"].ToString());
         
-            return new MenuItemCardViewModel(ItemID, Name, Stock, Category, ServingType, Price, CardID, Card);
+            return new MenuFilterModel(ItemID, Name, Stock, Category, ServingType, Price, CardID, Card);
 
         }
 
-        public List<MenuItemCardViewModel> GetAll()
+        public List<MenuFilterModel> GetAll()
         {
-            List<MenuItemCardViewModel> menuItemCards = new List<MenuItemCardViewModel>();
+            List<MenuFilterModel> menuItemCards = new List<MenuFilterModel>();
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
@@ -50,9 +51,9 @@ namespace Chapeau.Repositories
             return menuItemCards;
         }
 
-        public List<MenuItemCardViewModel> GetByCardID(int cardId)
+        public List<MenuFilterModel> GetByCardID(int cardId)
         {
-            List<MenuItemCardViewModel> filteredMenuItems = new List<MenuItemCardViewModel>();
+            List<MenuFilterModel> filteredMenuItems = new List<MenuFilterModel>();
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
@@ -74,9 +75,9 @@ namespace Chapeau.Repositories
             return filteredMenuItems;
         }
 
-        public List<MenuItemCardViewModel> GetByCategory(Category category)
+        public List<MenuFilterModel> GetByCategory(Category category)
         {
-            List<MenuItemCardViewModel> filteredItems = new List<MenuItemCardViewModel>();
+            List<MenuFilterModel> filteredItems = new List<MenuFilterModel>();
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
@@ -98,9 +99,9 @@ namespace Chapeau.Repositories
             return filteredItems;
         }
 
-        public List<MenuItemCardViewModel> GetByCardAndCategory(int cardId, Category category)
+        public List<MenuFilterModel> GetByCardAndCategory(int cardId, Category category)
         {
-            List<MenuItemCardViewModel> filteredItems = new List<MenuItemCardViewModel>();
+            List<MenuFilterModel> filteredItems = new List<MenuFilterModel>();
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
@@ -123,10 +124,6 @@ namespace Chapeau.Repositories
             return filteredItems;
         }
 
-        public void Delete(MenuItemCardViewModel menuItemCard) { }
-        public void Add(MenuItemCardViewModel menuItemCard) { }
-
-        public void Update(MenuItemCardViewModel menuItemCard) { }
 
     }
 }

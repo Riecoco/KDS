@@ -1,5 +1,5 @@
 ﻿using Chapeau.Models.OrdersModels;
-using Chapeau.Models;
+using Chapeau.Enums;
 
 namespace Chapeau.Services.OrdersServices
 {

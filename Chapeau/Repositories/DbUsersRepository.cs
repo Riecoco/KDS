@@ -2,6 +2,7 @@
 using Chapeau.Models;
 using System.Security.Cryptography; //Experiment to hash passwords
 using System.Text;
+using Chapeau.Enums;
 
 namespace Chapeau.Repositories
 {

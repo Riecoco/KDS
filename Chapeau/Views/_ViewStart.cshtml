@@ -1,5 +1,8 @@
-﻿@using Chapeau.Models
+﻿@using Chapeau.Enums
+@using Chapeau.Models
 @{
+    <link rel="icon" type="image/x-icon" href="~/lib/favicon.ico" />
+
     // First check if user is in session
     var user = Context.Session.GetObject<User>("LoggedInUser");
 

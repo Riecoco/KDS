@@ -1,10 +1,11 @@
 ﻿using System.ComponentModel;
+using Chapeau.Enums;
 
 namespace Chapeau.Models
 {
     public class MenuItemModel
     {
-        public MenuItemModel(int itemID, string name, int stock, decimal price, Category category, ServingType servingType, int isAlcoholic)
+        public MenuItemModel(int itemID, string name, int stock, decimal price, Category category, Serving_Type servingType, int isAlcoholic)
         {
             ItemID = itemID;
             Name = name;
@@ -19,7 +20,7 @@ namespace Chapeau.Models
         public int ItemID { get; set; }
         public int Stock { get; set; }
         public Category Category { get; set; }
-        public ServingType ServingType { get; set; }
+        public Serving_Type ServingType { get; set; }
         public decimal Price { get; set; }
         public int IsAlcoholic { get; set; }
     }

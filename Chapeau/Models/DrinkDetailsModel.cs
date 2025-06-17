@@ -14,9 +14,6 @@
         public int IsAlcoholic { get; set; }
 
 
-        //public MenuItemModel ItemID { get; set; }
-
-        //public ServingOptionsModel ServtypeID { get; set; }
-        //public AlcoholTaxModel IsAcoholic { get;set ;}
+       
     }
 }

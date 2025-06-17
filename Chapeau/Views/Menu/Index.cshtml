@@ -1,0 +1,84 @@
+﻿@using Chapeau.Enums
+@using Chapeau.ViewModels
+
+@model MenuModel
+@{
+    ViewData["Title"] = "Menu";
+}
+<link rel="stylesheet" href="~/css/site.css" />
+
+
+
+<div class="menu-container">
+    <h1 class="menu-title">MENU</h1>
+
+    <form method="get" class="filter-form" id="filterForm">
+        <div class="filters-container">
+            <div class="dropdown-filters">
+                <div>
+                    <label class="subtitle" for="cardId">Card:</label>
+                    <select name="cardId" id="cardId" onchange="this.form.submit()">
+                        <option value="">Select Card</option>
+                        <option value="1" selected="@(Model.SelectedCardID == 1 ? "selected" : null)">Lunch</option>
+                        <option value="2" selected="@(Model.SelectedCardID == 2 ? "selected" : null)">Dinner</option>
+                        <option value="3" selected="@(Model.SelectedCardID == 3 ? "selected" : null)">Drink</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="subtitle" for="category">Category:</label>
+                    <select name="category" id="category" onchange="this.form.submit()">
+                        <option value="">Select Category</option>
+                        <option value="0" selected="@(Model.SelectedCategory == (Category?)0 ? "selected" : null)">Soft Drinks</option>
+                        <option value="1" selected="@(Model.SelectedCategory == (Category?)1 ? "selected" : null)">Coffee or Tea</option>
+                        <option value="2" selected="@(Model.SelectedCategory == (Category?)2 ? "selected" : null)">Spirit</option>
+                        <option value="3" selected="@(Model.SelectedCategory == (Category?)3 ? "selected" : null)">Wines</option>
+                        <option value="4" selected="@(Model.SelectedCategory == (Category?)4 ? "selected" : null)">Beers</option>
+                        <option value="5" selected="@(Model.SelectedCategory == (Category?)5 ? "selected" : null)">Entremet</option>
+                        <option value="6" selected="@(Model.SelectedCategory == (Category?)6 ? "selected" : null)">Dessert</option>
+                        <option value="7" selected="@(Model.SelectedCategory == (Category?)7 ? "selected" : null)">Main</option>
+                        <option value="8" selected="@(Model.SelectedCategory == (Category?)8 ? "selected" : null)">Starter</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button type="button" class="btn btn-outline-secondary" onclick="clearFilters()">Clear Filters</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="items">
+        <h3>Items</h3>
+        @if (Model.MenuItems.Any())
+        {
+            <ul>
+                @foreach (var item in Model.MenuItems)
+                {
+                    string stockClass = item.OutOfStock() ? "out-of-stock" :
+                    item.LowStock() ? "low-stock" : "";
+
+                    <li>
+                        <strong>@item.Name</strong> - €@item.Price.ToString("F2")<br />
+                        <small class="@stockClass">Stock: @item.Stock</small>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <div style="text-align: center; padding: 20px; color: var(--light-text);">
+                No items found matching your filters.
+            </div>
+        }
+    </div>
+
+</div>
+
+<script>
+    function clearFilters() {
+        document.getElementById('cardId').selectedIndex = 0;
+        document.getElementById('category').selectedIndex = 0;
+        document.getElementById('filterForm').submit();
+    }
+</script>

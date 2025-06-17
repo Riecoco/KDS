@@ -80,7 +80,6 @@ body {
     color: var(--text-color) !important;
     border-radius: 4px;
     position: relative;
-<<<<<<< Hanieh---Split-a-bill-equally
 }
 
     .nav-link:hover,
@@ -173,100 +172,6 @@ body {
     }
 }
 
-=======
-}
-
-    .nav-link:hover,
-    .nav-link:focus,
-    .nav-link.active {
-        color: var(--secondary-color) !important;
-        background-color: rgba(74, 107, 175, 0.1);
-    }
-
-    .nav-link i {
-        font-size: 1.1rem;
-    }
-
-    /* Active link indicator */
-    .nav-link::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 0;
-        height: 2px;
-        background-color: var(--secondary-color);
-        transition: var(--transition);
-    }
-
-    .nav-link:hover::after,
-    .nav-link.active::after {
-        width: 70%;
-    }
-
-.navbar-nav .btn {
-    transition: var(--transition);
-}
-
-.navbar-nav .btn-outline-danger {
-    border-color: var(--danger-color);
-    color: var(--danger-color);
-}
-
-    .navbar-nav .btn-outline-danger:hover {
-        background-color: var(--danger-color);
-        color: white;
-    }
-
-.navbar-nav .btn-outline-primary {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
-}
-
-    .navbar-nav .btn-outline-primary:hover {
-        background-color: var(--primary-color);
-        color: white;
-    }
-
-.user-greeting {
-    color: var(--primary-color);
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-    .user-greeting i {
-        font-size: 1.2rem;
-    }
-
-/* Responsive adjustments */
-@media (max-width: 767.98px) {
-    .navbar-collapse {
-        padding-top: 1rem;
-    }
-
-    .nav-item {
-        margin-bottom: 0.5rem;
-    }
-
-    .navbar-nav .btn {
-        width: 100%;
-        margin-top: 0.5rem;
-    }
-
-    .user-greeting {
-        padding: 0.5rem 1rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .nav-link::after {
-        display: none;
-    }
-}
-
->>>>>>> development
 /* Main Content */
 main {
     flex: 1;
@@ -296,31 +201,17 @@ footer {
             color: var(--white);
             text-decoration: underline;
         }
-<<<<<<< Hanieh---Split-a-bill-equally
 
 
-/*headers all over the project*/
 /* /headers all over the project/ */
 h2, h1 {
-    color: white;           /*   !important*/
-=======
-
-
-/headers all over the project/
-h2, h1 {
     color: white; /*   !important*/
->>>>>>> development
     margin-bottom: 1.5rem;
     font-weight: 500;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); /* subtle shadow for better readability */
 }
-<<<<<<< Hanieh---Split-a-bill-equally
-/*Login form style. Fernando*/
-/* /Login form style. Fernando/ */
-=======
 
-/Login form style. Fernando/
->>>>>>> development
+/* /Login form style. Fernando/ */
 .login-container {
     max-width: 500px;
     margin: 0 auto;
@@ -646,13 +537,8 @@ html {
     color: #E8EBED;
 }
 
-
-<<<<<<< Hanieh---Split-a-bill-equally
-/*Menu*/
-/* /Menu/ */
-=======
-/Menu/
->>>>>>> development
+/* 
+/Menu/ */
 
 
 .filter-form {
@@ -682,7 +568,6 @@ html {
 }
 
 select {
-<<<<<<< Hanieh---Split-a-bill-equally
     width: 100%;
     padding: 10px 15px;
     border: 1px solid var(--border-color);
@@ -794,322 +679,10 @@ select {
         font-size: 2rem;
     }
 }
-
-/*Taking orders*/
 
 /* /Taking orders/ */
 
 
-.menu-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    background-color: white;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    padding: 30px;
-}
-
-.menu-title {
-    color: var(--primary-color);
-    color: #4e5698;
-    text-align: center;
-    margin-bottom: 30px;
-    font-weight: 700;
-    font-size: 2.5rem;
-    border-bottom: 2px solid var(--primary-color);
-    padding-bottom: 10px;
-}
-
-.table-header {
-    background-color: var(--primary-color);
-    color: white;
-    padding: 12px 20px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    text-align: center;
-}
-
-.order-page-container {
-    display: flex;
-    gap: 25px;
-    margin-top: 20px;
-}
-
-.menu-column, .order-summary-column {
-    flex: 1;
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
-
-select.form-control {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    margin-bottom: 20px;
-    font-size: 1em;
-}
-
-.menu-list {
-    list-style: none;
-    padding: 0;
-    max-height: 60vh;
-    overflow-y: auto;
-}
-
-    .menu-list li {
-        padding: 15px;
-        border-bottom: 1px solid #eee;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-.add-item-form {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-}
-
-    .add-item-form input[type="number"] {
-        width: 70px;
-        padding: 8px;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-    }
-
-    .add-item-form button {
-        padding: 8px 15px;
-        background-color: var(--primary-color);
-        color: white;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-    }
-
-#order-summary-list {
-    list-style: none;
-    padding: 0;
-    max-height: 55vh;
-    overflow-y: auto;
-}
-
-    #order-summary-list li {
-        padding: 15px;
-        margin-bottom: 10px;
-        background-color: var(--secondary-color);
-        border-radius: 6px;
-    }
-
-.quantity-controls {
-    display: flex;
-    gap: 8px;
-    margin: 12px 0;
-}
-
-    .quantity-controls button {
-        padding: 5px 12px;
-        border: 1px solid var(--border-color);
-        background-color: white;
-        border-radius: 4px;
-        cursor: pointer;
-    }
-
-.note-input {
-    width: 100%;
-    padding: 8px;
-    margin-top: 8px;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-}
-
-#order-buttons {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 25px;
-    gap: 15px;
-}
-
-#cancelButton {
-    background-color: var(--danger-color);
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-#saveButton {
-    background-color: var(--accent-color);
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.notification {
-    padding: 12px 20px;
-    margin-bottom: 20px;
-    border-radius: 6px;
-    font-weight: 500;
-}
-
-    .notification.success {
-        background-color: #d4edda;
-        color: #155724;
-        border: 1px solid #c3e6cb;
-    }
-
-#NoOrder {
-    text-align: center;
-    padding: 20px;
-    color: var(--light-text);
-}
-
-ul.disabled {
-    pointer-events: none; /* clicks disabled */
-    opacity: 0.5; /* lower bright */
-    user-select: none; /* Text cannot be selected */
-}
-/* Hanieh needs it */
-.table.custom-style {
-=======
->>>>>>> development
-    width: 100%;
-    padding: 10px 15px;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    background-color: white;
-    font-size: 1rem;
-    transition: border-color 0.3s;
-}
-
-    select:focus {
-        outline: none;
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 2px rgba(74, 107, 175, 0.2);
-    }
-
-.btn {
-    padding: 10px 20px;
-    border-radius: 6px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s;
-    border: 1px solid transparent;
-}
-
-<<<<<<< Hanieh---Split-a-bill-equally
-.table.custom-style thead th {
-    padding: 12px;
-    text-align: left;
-    border-bottom: 2px solid #2C3F70;
-    color: #E8EBED; 
-=======
-.btn-outline-secondary {
->>>>>>> development
-    background-color: transparent;
-    border-color: var(--border-color);
-    color: var(--light-text);
-}
-
-<<<<<<< Hanieh---Split-a-bill-equally
-.table.custom-style tbody tr td {
-    border-bottom: 1px dashed #E8EBED; 
-    padding: 12px;
-    color: #E8EBED;
-    background-color: transparent;
-=======
-    .btn-outline-secondary:hover {
-        background-color: #e9ecef;
-    }
-
-.items {
-    background-color: white;
-    border-radius: 8px;
-    padding: 20px;
-}
-
-    .items h3 {
-        color: var(--primary-color);
-        margin-top: 0;
-        margin-bottom: 20px;
-        font-size: 1.5rem;
-        border-bottom: 1px solid var(--border-color);
-        padding-bottom: 10px;
-    }
-
-    .items ul {
-        list-style: none;
-        padding: 0;
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 20px;
-    }
-
-    .items li {
-        background-color: var(--secondary-color);
-        padding: 15px;
-        border-radius: 6px;
-        border-left: 4px solid var(--primary-color);
-        transition: transform 0.3s, box-shadow 0.3s;
-    }
-
-        .items li:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-
-    .items strong {
-        font-size: 1.1rem;
-        color: var(--primary-color);
-    }
-
-    .items small {
-        display: block;
-        margin-top: 5px;
-        font-size: 0.9rem;
-    }
-
-.out-of-stock {
-    color: var(--danger-color);
-    font-weight: bold;
-}
-
-.low-stock {
-    color: #ffc107;
-    font-weight: bold;
-}
-
-.menu-footer {
-    margin-top: 30px;
-    text-align: center;
-    color: var(--light-text);
-    font-size: 0.9rem;
-}
-
-@media (max-width: 768px) {
-    .dropdown-filters {
-        grid-template-columns: 1fr;
-    }
-
-    .items ul {
-        grid-template-columns: 1fr;
-    }
-
-    .menu-title {
-        font-size: 2rem;
-    }
-}
-
-/Taking orders/
-
-
 
 .menu-container {
     max-width: 1200px;
@@ -1152,7 +725,6 @@ ul.disabled {
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
->>>>>>> development
 }
 
 select.form-control {
@@ -1318,8 +890,4 @@ ul.disabled {
     margin-bottom: 20px;
     border: 1px solid #ccc;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-<<<<<<< Hanieh---Split-a-bill-equally
 }
-=======
-}
->>>>>>> development

@@ -8,7 +8,9 @@ namespace Chapeau.Services
 {
     public class SplitPaymentService : ISplitPaymentService
     {
-
+       
+        // Generates a list of SplitPersonPayment objects for equal split payments.
+        // Each person pays an equal share of the total amount plus any tip.
         public List<SplitPersonPayment> GenerateSplitPeople(decimal totalAmount, decimal? tip, int numberOfPeople)
         {
             try
@@ -33,7 +35,9 @@ namespace Chapeau.Services
                 return new List<SplitPersonPayment>(); // Return empty list to avoid app crash
             }
         }
+    
 
+        /// /// Checks if each person's payment meets the minimum required amount and if the total paid matches the required amount.
         public bool ValidateEqualSplit(SplitPaymentViewModel vm, out decimal totalPaid, out decimal requiredAmount, out decimal finalTip, out List<string> validationErrors)
         {
             validationErrors = new();
@@ -59,6 +63,9 @@ namespace Chapeau.Services
             return validationErrors.Count == 0;
         }
 
+
+        // Generates a list of PaymentInfo objects for equal split payments.
+        // Each person pays their share of the total amount plus a shared tip.
         public List<PaymentInfo> GenerateEqualSplitPayments(SplitPaymentViewModel vm, decimal finalTip)
         {
             try
@@ -98,6 +105,9 @@ namespace Chapeau.Services
             }
         }
 
+
+        
+        // Called when you just opened the split screen, and haven't collected any inputs yet.
         public SplitPaymentViewModel InitializeUnequalSplit(int tableId, decimal totalAmount, decimal vatLow, decimal vatHigh)
         {
             return new SplitPaymentViewModel
@@ -112,6 +122,9 @@ namespace Chapeau.Services
         }
 
 
+        // Sets up a SplitPaymentViewModel for an unequal split payment.
+        // Initializes the table ID, total amount, number of people, tip amount, VAT rates
+        // Called after form submission (like clicking “Apply”) or when regenerating the payment form.
         public SplitPaymentViewModel SetupUnequalPayment(int tableId, decimal totalAmount, int numberOfPeople, decimal? tipAmount, decimal vatLow, decimal vatHigh, int orderId)
         {
             return new SplitPaymentViewModel
@@ -126,6 +139,8 @@ namespace Chapeau.Services
             };
         }
 
+
+        // Validates the unequal split payment by checking if the total paid matches the total with tip.
         public bool ValidateUnequalSplit(SplitPaymentViewModel vm, out string? errorMessage)
         {
             decimal totalEntered = vm.PersonPayments.Sum(p => p.Amount);
@@ -138,6 +153,8 @@ namespace Chapeau.Services
             return true;
         }
 
+
+        // Converts each person's input from the ViewModel into a PaymentInfo object for unequal split payments.
         public List<PaymentInfo> GenerateUnequalSplitPayments(SplitPaymentViewModel vm)
         {
             try
@@ -162,7 +179,9 @@ namespace Chapeau.Services
                 return new List<PaymentInfo>(); // Fallback: return empty list to avoid crash
             }
         }
+        
 
+        // Checks if the amount is greater than zero and does not exceed the remaining balance.
         public bool ValidateNextPersonPayment(SplitPersonPayment person, decimal remaining, out string? errorMessage)
         {
             if (person.Amount <= 0)
@@ -179,6 +198,9 @@ namespace Chapeau.Services
             return true;
         }
 
+
+        // Creates a PaymentInfo object for the next person in the split payment.
+        // It calculates the tip, VAT, and other details based on the person's payment and the setup.
         public PaymentInfo CreateNextPayment(SplitPersonPayment person, SplitPaymentViewModel setup, int personIndex)
         {
             try
@@ -208,16 +230,23 @@ namespace Chapeau.Services
             }
         }
 
+
+        // Calculates the total amount already paid by summing up the TotalAmountToPay from all payments.
         public decimal GetAlreadyPaid(List<PaymentInfo> payments)
         {
             return payments.Sum(p => p.TotalAmountToPay);
         }
 
+
+        // Retrieves the first person's payment from the SplitPaymentViewModel. 
+        // useful for initializing the payment process or displaying the first entry
         public SplitPersonPayment? GetFirstPersonPayment(SplitPaymentViewModel vm)
         {
             return vm.PersonPayments.FirstOrDefault();
         }
 
+
+        // last person must pay exactly the remaining amount.
         public bool IsLastPersonAndIncorrectAmount(int current, int total, decimal amount, decimal remaining, out string? errorMessage)
         {
             if (current == total && amount != remaining)
@@ -229,6 +258,8 @@ namespace Chapeau.Services
             return false;
         }
 
+        
+        // prevents lasst person from overpaying.
         public bool IsNotLastAndOverpaying(int current, int total, decimal amount, decimal remaining, out string? errorMessage)
         {
             if (current < total && amount > remaining)

@@ -22,13 +22,14 @@ namespace Chapeau.Controllers
             _splitPaymentService = splitPaymentService;
         }
 
+        //splits the bill equally among a specified number of people
         [HttpGet]
         public IActionResult SplitBill(int tableId, decimal totalAmount)
         {
             try
             {
                 var (vatLow, vatHigh) = _paymentService.GetVATFromTableID(tableId);
-                int people = 2;
+                int people = 2; // the default number of people to split the bill
 
                 var viewModel = new SplitPaymentViewModel
                 {
@@ -50,6 +51,8 @@ namespace Chapeau.Controllers
             }
         }
 
+
+        // This method validates the split, generates payments, and processes them.
         [HttpPost]
         public IActionResult SplitBill(SplitPaymentViewModel vm, string? action)
         {
@@ -84,6 +87,9 @@ namespace Chapeau.Controllers
             }
         }
 
+
+        
+        // It sets up the view model and prepares for the next steps.
         [HttpGet]
         public IActionResult SplitUnEqually(int tableId, decimal totalAmount, int numberOfPeople = 0, decimal? tipAmount = 0)
         {
@@ -121,7 +127,8 @@ namespace Chapeau.Controllers
             }
         }
 
-
+        
+        // It validates the input, generates payments, and processes them.
         [HttpPost]
         public IActionResult SplitUnEqually(SplitPaymentViewModel vm)
         {
@@ -147,6 +154,9 @@ namespace Chapeau.Controllers
             }
         }
 
+
+
+        //This method handles the next payment, It retrieves the order summary, checks for ongoing payments, and prepares the view model.
         [HttpGet]
         public IActionResult PayNext(int tableId)
         {
@@ -190,6 +200,8 @@ namespace Chapeau.Controllers
             }
         }
 
+
+        // This method processes the next payment, validates the input, and updates the ongoing payments.
         [HttpPost]
         public IActionResult PayNext(SplitPaymentViewModel vm)
         {
@@ -246,6 +258,7 @@ namespace Chapeau.Controllers
             }
         }
 
+        // This method returns the validation view ,sets the remaining amount and total paid
         private IActionResult ReturnValidationView(SplitPaymentViewModel vm, decimal alreadyPaid, decimal remaining, string error)
         {
             try

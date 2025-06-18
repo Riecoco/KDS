@@ -35,17 +35,25 @@ namespace Chapeau.Repositories.OrdersRepos
 
         public Models.OrdersModels.OrderedItem? GetById(int id)
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            try
             {
-                string query = "SELECT OrderedItemID, OrderID, ItemID, Quantity, PrepStatus, CreatedAt, Note FROM ORDERED_ITEM WHERE OrderedItemID = @OrderedItemID";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@OrderedItemID", id);
-                cmd.Connection.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-                if (reader.Read())
+                using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    return ReadOrderedItems(reader);
+                    string query = "SELECT OrderedItemID, OrderID, ItemID, Quantity, PrepStatus, CreatedAt, Note FROM ORDERED_ITEM WHERE OrderedItemID = @OrderedItemID";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@OrderedItemID", id);
+                    cmd.Connection.Open();
+                    SqlDataReader reader = cmd.ExecuteReader();
+                    if (reader.Read())
+                    {
+                        return ReadOrderedItems(reader);
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw new Exception($"Could not retrieve the ordered item properly: {ex.Message}");
             }
             return null;
         }
@@ -79,30 +87,46 @@ namespace Chapeau.Repositories.OrdersRepos
         public List<Models.OrdersModels.OrderedItem> GetItemsByRole(Role role)
         {
             List<Models.OrdersModels.OrderedItem> items = new List<Models.OrdersModels.OrderedItem>();
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            try
             {
-                SqlCommand command = new SqlCommand(QueryByRole(role), conn);
-                command.Connection.Open();
-                SqlDataReader reader = command.ExecuteReader();
-                while (reader.Read())
+                using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    Models.OrdersModels.OrderedItem item = ReadOrderedItems(reader);
-                    items.Add(item);
+                    SqlCommand command = new SqlCommand(QueryByRole(role), conn);
+                    command.Connection.Open();
+                    SqlDataReader reader = command.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        Models.OrdersModels.OrderedItem item = ReadOrderedItems(reader);
+                        items.Add(item);
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw new Exception($"Could not get items by role: {ex.Message}");
             }
             return items;
         }
 
         public void ChangePrepStatus(Models.OrdersModels.OrderedItem item)
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            try
             {
-                string query = @"UPDATE ORDERED_ITEM SET PrepStatus = @PrepStatus WHERE OrderedItemID = @OrderedItemID";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@PrepStatus", item.Status.ToString());
-                cmd.Parameters.AddWithValue("@OrderedItemID", item.OrderedItemID);
-                cmd.Connection.Open();
-                cmd.ExecuteNonQuery();
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    string query = @"UPDATE ORDERED_ITEM SET PrepStatus = @PrepStatus WHERE OrderedItemID = @OrderedItemID";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@PrepStatus", item.Status.ToString());
+                    cmd.Parameters.AddWithValue("@OrderedItemID", item.OrderedItemID);
+                    cmd.Connection.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw new Exception($"Error interrupted handling the request to change preparation status: {ex.Message}");
             }
         }
 
@@ -119,22 +143,34 @@ namespace Chapeau.Repositories.OrdersRepos
             }
         }
 
+        string GetFCPSQuery()
+        {
+            return @"UPDATE O
+                     SET O.PrepStatus = @Status
+                     FROM ORDERED_ITEM AS O
+                     JOIN MENU_ITEM AS M ON O.ItemID = M.ItemID
+                     WHERE O.OrderID = @OrderID 
+                     AND M.Category = @category";
+        }
         public void ChangeFoodCoursePrepStatus(int orderID, Category category, PrepStatus status)
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            try
             {
-                string query = @"UPDATE O
-                                 SET O.PrepStatus = @Status
-                                 FROM ORDERED_ITEM AS O
-                                 JOIN MENU_ITEM AS M ON O.ItemID = M.ItemID
-                                 WHERE O.OrderID = @OrderID 
-                                 AND M.Category = @category";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Connection.Open();
-                cmd.Parameters.AddWithValue("@Category", category.ToString());
-                cmd.Parameters.AddWithValue("@OrderID", orderID.ToString());
-                cmd.Parameters.AddWithValue("@Status", status.ToString());
-                cmd.ExecuteNonQuery();
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    string query = GetFCPSQuery();
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Connection.Open();
+                    cmd.Parameters.AddWithValue("@Category", category.ToString());
+                    cmd.Parameters.AddWithValue("@OrderID", orderID.ToString());
+                    cmd.Parameters.AddWithValue("@Status", status.ToString());
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw new Exception($"Error interrupted handling the request to change food course preparation status: {ex.Message}");
             }
         }
 
@@ -324,9 +360,9 @@ namespace Chapeau.Repositories.OrdersRepos
                     OrderedItemID = reader.GetInt32(0),
                     OrderID = reader.GetInt32(1),
                     ItemID = reader.GetInt32(2),
-                    Name = reader.GetString(3),  
+                    Name = reader.GetString(3),
                     Price = reader.GetDecimal(4),
-                    Status = Enum.Parse<PrepStatus>(reader.GetString(5)), 
+                    Status = Enum.Parse<PrepStatus>(reader.GetString(5)),
                     CreatedAt = reader.GetDateTime(6),
                     Quantity = reader.GetInt32(7),
                     Note = reader.IsDBNull(8) ? null : reader.GetString(8)

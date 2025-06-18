@@ -74,9 +74,13 @@ namespace Chapeau.Services
                     _usersRepository.UpdatePassword(user.StaffID, hashedPassword);
                 }
             }
-            catch (Exception)
+            catch (NotImplementedException)
             {
-                throw;
+                throw new NotImplementedException("This method should be implemented in the service layer, not repository.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
             }
         }
 

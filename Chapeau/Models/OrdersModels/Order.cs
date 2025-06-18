@@ -2,12 +2,12 @@
 {
     public class Order
     {
-        public Order(int orderID, int tableID, DateTime orderedAt, bool isCompleted, string? feedback)
+        public Order(int orderID, int tableID, bool isCompleted, DateTime orderedAt, string? feedback)
         {
             OrderID = orderID;
             TableID = tableID;
-            OrderedAt = orderedAt;
             IsCompleted = isCompleted;
+            OrderedAt = orderedAt;
             Feedback = feedback;
         }
 

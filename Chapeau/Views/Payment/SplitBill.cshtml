@@ -67,7 +67,7 @@
             <h4>Person @(i + 1)</h4>
 
             <div class="form-group">
-                <label>Amount to Pay: €@amountPerPerson.ToString("F2")</label>
+                <label>Amount to Pay: €@amountPerPerson.ToString("F2", CultureInfo.InvariantCulture)</label>
                 <input name="PersonPayments[@i].Amount" type="number" step="0.01" min="@amountPerPerson"
                     value="@amountPerPerson" class="form-control amount-input" />
                 @Html.ValidationMessage($"PersonPayments[{i}].Amount", "", new { @class = "text-danger" })

@@ -1,4 +1,6 @@
-﻿@model List<Chapeau.Models.PaymentInfo>
+﻿@using System.Globalization
+
+@model List<Chapeau.Models.PaymentInfo>
 @{
     Layout = "_Layout";
 
@@ -12,13 +14,13 @@
         <div class="mb-3">
             <img src="https://cdn-icons-png.flaticon.com/512/845/845646.png" alt="Check" width="50" />
             <h5 class="text-success mt-2">Paid</h5>
-            <h1>€@totalAmount.ToString("F2")</h1>
+            <h1>€@totalAmount.ToString("F2", CultureInfo.InvariantCulture)</h1>
         </div>
 
         <div class="bg-light text-dark rounded p-3 mb-4">
             <h6><strong>Payment Detail</strong></h6>
             <p><strong>Order No.:</strong> @orderId</p>
-            <p><strong>Total:</strong> €@totalAmount.ToString("F2")</p>
+            <p><strong>Total:</strong> €@totalAmount.ToString("F2", CultureInfo.InvariantCulture)</p>
             <p><strong>Date & Time:</strong> @paymentDate.ToString("yyyy/MM/dd – HH:mm:ss")</p>
         </div>
 
@@ -30,8 +32,8 @@
                 <div class="mb-2">
                     <strong>Person @(i + 1):</strong><br />
                     Method: @p.PaymentMethod <br />
-                    Paid: €@p.TotalAmountToPay.ToString("F2")<br />
-                    Tip: €@(p.TipAmount?.ToString("F2") ?? "0.00")
+                    Paid: €@p.TotalAmountToPay.ToString("F2", CultureInfo.InvariantCulture)<br />
+                    Tip: €@(p.TipAmount?.ToString("F2", CultureInfo.InvariantCulture) ?? "0.00")
                 </div>
             }
         </div>

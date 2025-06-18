@@ -4,6 +4,7 @@ using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Services.OrdersServices;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Chapeau.Repositories.Payment_and_Bill_Repo;
+using System.Globalization;
 
 
 namespace Chapeau
@@ -94,10 +95,15 @@ namespace Chapeau
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Users}/{action=Login}/{id?}");
-// <<<<<<< Fer/RestaurantOverview WHY IS THIS HERE? NOT SURE BUT KEPT IT TO RESOLVE THE CONFLICT
-// =======
+            // <<<<<<< Fer/RestaurantOverview WHY IS THIS HERE? NOT SURE BUT KEPT IT TO RESOLVE THE CONFLICT
+            // =======
 
-// >>>>>>> development
+            // >>>>>>> development
+
+            //Mac and windows freindy
+            CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+            CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+
             app.Run();
         }
     }

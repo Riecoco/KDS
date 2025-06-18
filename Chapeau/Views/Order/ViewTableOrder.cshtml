@@ -1,5 +1,6 @@
 ﻿@model Chapeau.ViewModels.OrderSummary
 @using Chapeau.Models
+@using System.Globalization
 
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -36,17 +37,17 @@ else
                 <tr>
                     <td>@item.ItemName</td>
                     <td>@item.Quantity</td>
-                    <td>€@item.UnitPrice.ToString("F2")</td>
-                    <td>€@item.TotalPrice.ToString("F2")</td>
+                    <td>€@item.UnitPrice.ToString("F2", CultureInfo.InvariantCulture)</td>
+                    <td>€@item.TotalPrice.ToString("F2", CultureInfo.InvariantCulture)</td>
                     <td>@((item.VATRate * 100).ToString("0"))%</td>
                 </tr>
             }
         </tbody>
     </table>
     </div>
-    <p class="light-gray-p"><strong>Total Amount: </strong>€@Model.TotalAmount.ToString("F2")</p>
-    <p class="light-gray-p"><strong>Low VAT (9%): </strong>€@Model.LowVAT.ToString("F2")</p>
-    <p class="light-gray-p"><strong>High VAT (21%): </strong>€@Model.HighVAT.ToString("F2")</p>
+    <p class="light-gray-p"><strong>Total Amount: </strong>€@Model.TotalAmount.ToString("F2", CultureInfo.InvariantCulture)</p>
+    <p class="light-gray-p"><strong>Low VAT (9%): </strong>€@Model.LowVAT.ToString("F2", CultureInfo.InvariantCulture)</p>
+    <p class="light-gray-p"><strong>High VAT (21%): </strong>€@Model.HighVAT.ToString("F2", CultureInfo.InvariantCulture)</p>
 
 
 

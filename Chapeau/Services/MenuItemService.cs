@@ -9,7 +9,14 @@ namespace Chapeau.Services
 
         public MenuItemService(IMenuItemRepository menuItemRepository)
         {
-            _menuItemRepository = menuItemRepository;
+            try
+            {
+                _menuItemRepository = menuItemRepository;
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
 
         public List<MenuItemModel> GetAll()
@@ -19,7 +26,14 @@ namespace Chapeau.Services
 
         public void InitializeMenuItem(List<Models.OrdersModels.OrderedItem> orderedItems)
         {
-            _menuItemRepository.InitializeMenuItem(orderedItems);
+            try
+            {
+                _menuItemRepository.InitializeMenuItem(orderedItems);
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
     }
 }

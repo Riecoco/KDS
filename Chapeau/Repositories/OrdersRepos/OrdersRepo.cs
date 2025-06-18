@@ -69,21 +69,28 @@ namespace Chapeau.Repositories.OrdersRepos
 
         public List<Orders> GetOrdersByStatusAndRole(bool isCompleted, Role role)
         {
-            List<Orders> orders = new List<Orders>();
-            string query = CombinedQuery(role, isCompleted);
-
-            using (SqlConnection connection = new SqlConnection(_connectionString))
+            try
             {
-                SqlCommand command = new SqlCommand(query, connection);
-                command.Parameters.AddWithValue("@IsCompleted", isCompleted);
-                command.Connection.Open();
-                SqlDataReader reader = command.ExecuteReader();
-                while (reader.Read())
+                List<Orders> orders = new List<Orders>();
+                string query = CombinedQuery(role, isCompleted);
+                using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
-                    orders.Add(ReadOrder(reader));
+                    SqlCommand command = new SqlCommand(query, connection);
+                    command.Parameters.AddWithValue("@IsCompleted", isCompleted);
+                    command.Connection.Open();
+                    SqlDataReader reader = command.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        orders.Add(ReadOrder(reader));
+                    }
                 }
+                return orders;
             }
-            return orders;
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw new Exception($"Failure in getting the orders by role: {ex.Message}");
+            }
         }
 
         public void ChangeOrderStatus(int orderID, bool isCompleted)
@@ -102,19 +109,26 @@ namespace Chapeau.Repositories.OrdersRepos
         public List<Orders> GetAll()
         {
             List<Orders> orders = new List<Orders>();
-            using (SqlConnection connection = new SqlConnection(_connectionString))
+            try
             {
-                string query = "SELECT OrderID, TableID, IsCompleted, OrderedAt, Feedback FROM ORDERS ORDER BY OrderedAt DESC";
-                SqlCommand command = new SqlCommand(query, connection);
-                connection.Open();
-                SqlDataReader reader = command.ExecuteReader();
-
-                while (reader.Read())
+                using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
-                    Orders order = ReadOrder(reader);
-                    orders.Add(order);
+                    string query = "SELECT OrderID, TableID, IsCompleted, OrderedAt, Feedback FROM ORDERS ORDER BY OrderedAt DESC";
+                    SqlCommand command = new SqlCommand(query, connection);
+                    connection.Open();
+                    SqlDataReader reader = command.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        Orders order = ReadOrder(reader);
+                        orders.Add(order);
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw new Exception($"Failure in retrieving all orders: {ex.Message}");
+            } 
             return orders;
         }
 

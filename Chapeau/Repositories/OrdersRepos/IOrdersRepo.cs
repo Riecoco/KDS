@@ -12,7 +12,6 @@ public interface IOrdersRepo
     void ChangeOrderStatus(int orderID, bool isCompleted);
 
     Orders? GetByID(int tableId);
-    Orders? GetActiveOrderByTable(int tableId);
     void StartNewOrder(Orders order);
 
     //Hanieh's methods

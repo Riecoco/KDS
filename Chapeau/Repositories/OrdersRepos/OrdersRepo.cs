@@ -204,76 +204,7 @@ namespace Chapeau.Repositories.OrdersRepos
             }
         }
 
-        public void Add(Orders order)
-        {
-            try
-            {
-                using (SqlConnection conn = new(_connectionString))
-                {
-                    string query = @"INSERT INTO ORDERS (TableID, Feedback, OrderedAt, IsCompleted)
-                             VALUES (@TableID, @Feedback, @OrderedAt, @IsCompleted)";
-                    SqlCommand cmd = new(query, conn);
-                    cmd.Parameters.AddWithValue("@TableID", order.TableID);
-                    cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
-                    cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                    cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
-
-                    conn.Open();
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error al agregar la orden para la mesa {order.TableID}: {ex.Message}", ex);
-            }
-        }
-
-        public void Update(Orders order)
-        {
-            try
-            {
-                using (SqlConnection conn = new(_connectionString))
-                {
-                    string query = @"UPDATE ORDERS
-                             SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, IsCompleted = @IsCompleted 
-                             WHERE OrderID = @OrderID";
-                    SqlCommand cmd = new(query, conn);
-                    cmd.Parameters.AddWithValue("@TableID", order.TableID);
-                    cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
-                    cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                    cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
-                    cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
-
-                    conn.Open();
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error al actualizar la orden {order.OrderID}: {ex.Message}", ex);
-            }
-        }
-
-        public void Delete(Orders order)
-        {
-            try
-            {
-                using (SqlConnection conn = new(_connectionString))
-                {
-                    string query = "DELETE FROM ORDERS WHERE OrderID = @orderID";
-                    SqlCommand cmd = new(query, conn);
-                    cmd.Parameters.AddWithValue("@orderID", order.OrderID);
-                    conn.Open();
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error al eliminar la orden {order.OrderID}: {ex.Message}", ex);
-            }
-        }
-
-        public void StartNewOrder(Orders order)
+         public void StartNewOrder(Orders order)
         {
             try
             {

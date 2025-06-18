@@ -11,7 +11,6 @@ public interface IOrdersRepo
     List<Orders> GetOrdersByStatusAndRole(bool IsCompleted, Role role);
     void ChangeOrderStatus(int orderID, bool isCompleted);
 
-    //Micaela's methods
     Orders? GetByID(int tableId);
     Orders? GetActiveOrderByTable(int tableId);
     void StartNewOrder(Orders order);

@@ -10,10 +10,6 @@ namespace Chapeau.Repositories
 
         CardModel? GetById(int CardId);
 
-        void Add(CardModel menuCard);
-        void Update(CardModel menuCard);
-        void Delete(CardModel menuCard);
-
         CardModel? ReadMenuCard(SqlDataReader reader);
 
 

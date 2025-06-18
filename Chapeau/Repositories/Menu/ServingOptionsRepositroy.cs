@@ -68,8 +68,6 @@ namespace Chapeau.Repositories.Menu
             }
         }
 
-        public void Add(ServingOptionsModel servingOptions) { }
-        public void Update(ServingOptionsModel servingOptions) { }
-        public void Delete(ServingOptionsModel servingOptions) { }
+
     }
 }

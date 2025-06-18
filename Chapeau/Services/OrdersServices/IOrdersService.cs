@@ -10,10 +10,10 @@ namespace Chapeau.Services.OrdersServices
         List<Orders> GetCompleted(Role role);
         void ChangeOrderStatus(int orderID, bool isCompleted);
 
-        //Micaela's methods
         Orders? GetByID(int tableId);
         //Hanieh's methods
         OrderSummary GetOrderSummary(int tableId);
+        bool IsValidOrder(OrderSummary? order);
         // Fernando's method for drink and food status test
         TableOrderStatus GetTableOrderStatus(int tableId);
     }

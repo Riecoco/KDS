@@ -1,9 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Chapeau.Repositories;
-using Chapeau.Models;
 using Chapeau.ViewModels;
 using System.Text.Json;
-using Chapeau.Services.OrdersServices;
+
 using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Enums;
 using Chapeau.Models.OrdersModels;
@@ -96,7 +95,7 @@ namespace Chapeau.Controllers
                 using (var transaction = new TransactionScope())
                 {
                     // Obtener o crear la orden
-                    var existingOrder = _ordersRepo.GetActiveOrderByTable(tableId);
+                    var existingOrder = _ordersRepo.GetByID(tableId);
                     if (existingOrder == null)
                     {
                         existingOrder = new Orders

@@ -65,9 +65,6 @@ namespace Chapeau.Repositories
             }
         }
 
-        public void Add(CardModel menuCard) { }
-        public void Update(CardModel menuCard) { }
-        public void Delete(CardModel menuCard) { }
-
+ 
     }
 }

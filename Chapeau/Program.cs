@@ -1,6 +1,6 @@
 using Chapeau.Services;
 using Chapeau.Repositories;
-using Chapeau.Repositories.OrdersRepos; 
+using Chapeau.Repositories.OrdersRepos;
 using Chapeau.Services.OrdersServices;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Chapeau.Repositories.Payment_and_Bill_Repo;
@@ -37,6 +37,13 @@ namespace Chapeau
             builder.Services.AddSingleton<IUsersService, UsersService>();
             builder.Services.AddScoped<ITableRepository, DbTableRepository>();
             builder.Services.AddScoped<ITableServices, TableServices>();
+
+            // Add service registrations. This is injection to fix circular dependency issues. Lazy lol
+            builder.Services.AddTransient<Lazy<IOrdersService>>(sp => 
+                new Lazy<IOrdersService>(() => sp.GetRequiredService<IOrdersService>()));
+
+            builder.Services.AddTransient<Lazy<ITableServices>>(sp => 
+                new Lazy<ITableServices>(() => sp.GetRequiredService<ITableServices>()));
 
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>

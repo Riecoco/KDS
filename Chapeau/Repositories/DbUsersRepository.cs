@@ -85,7 +85,6 @@ namespace Chapeau.Repositories
             }
         }
         //Experiment to hash passwords
-
         public User? GetByLoginCredentials(string staffid, string password)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))

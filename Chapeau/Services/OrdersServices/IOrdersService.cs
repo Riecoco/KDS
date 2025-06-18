@@ -18,6 +18,7 @@ namespace Chapeau.Services.OrdersServices
 
         //Hanieh's methods
         OrderSummary GetOrderSummary(int tableId);
+        bool IsValidOrder(OrderSummary? order);
         // Fernando's method for drink and food status test
         TableOrderStatus GetTableOrderStatus(int tableId);
     }

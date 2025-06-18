@@ -203,7 +203,6 @@ namespace Chapeau.Repositories.OrdersRepos
                 throw new Exception($"Error al obtener la orden para la mesa {tableId}: {ex.Message}", ex);
             }
         }
-
          public void StartNewOrder(Orders order)
         {
             try

@@ -57,10 +57,18 @@ namespace Chapeau.Services.OrdersServices
         }
 
         //Hanieh's methods
+        // Checks if the order summary is valid (not null and has items).
         public OrderSummary GetOrderSummary(int tableId)
         {
             return _ordersRepo.GetOrderSummary(tableId);
         }
+        
+         //checks if the order is valid and has items
+        public bool IsValidOrder(OrderSummary? summary)
+        {
+            return summary != null && summary.Items != null && summary.Items.Any();
+        }
+        
         // Fernando's method for drink and food status test
         public TableOrderStatus GetTableOrderStatus(int tableId)
         {

@@ -1,5 +1,6 @@
 @model Chapeau.ViewModels.SplitPaymentViewModel
 @using Chapeau.Models
+@using System.Globalization
 
 @{
     ViewData["Title"] = "Split Payment Unequally";
@@ -13,10 +14,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="mb-0">Split Payment Unequally</h2>
-    <a asp-controller="Order"
-       asp-action="ViewTableOrder"
-       asp-route-tableId="@Model.TableID"
-       class="btn btn-dark">
+    <a asp-controller="Order" asp-action="ViewTableOrder" asp-route-tableId="@Model.TableID" class="btn btn-dark">
         Back to Order
     </a>
 </div>
@@ -31,7 +29,7 @@
         <input type="hidden" name="vatHigh" value="@Model.VATHigh" />
 
         <div class="form-group mb-3">
-            <label class="light-gray-p" ><strong>Number of People:</strong></label>
+            <label class="light-gray-p"><strong>Number of People:</strong></label>
             <input type="number" name="numberOfPeople" value="2" class="form-control" min="1" />
         </div>
 
@@ -41,19 +39,24 @@
         </div>
 
         <button type="submit" class="btn btn-primary">Apply</button>
-        
+
     </form>
-    
+
 }
 else
 {
     <!-- STEP 2: Person-by-person payment -->
 
-    <p class="light-gray-p"><strong>Total Amount:</strong> €@Model.TotalAmount.ToString("F2")</p>
-    <p class="light-gray-p"><strong>Tip (if any):</strong> €@(Model.TipAmount?.ToString("F2") ?? "0.00")</p>
-    <p class="light-gray-p"><strong>Total With Tip:</strong> €@totalWithTip.ToString("F2")</p>
-    <p class="light-gray-p"><strong>Already Paid:</strong> €@totalPaid.ToString("F2")</p>
-    <p class="light-gray-p"><strong>Remaining:</strong> €@remaining.ToString("F2")</p>
+
+
+    <p class="light-gray-p"><strong>Total Amount:</strong> €@Model.TotalAmount.ToString("F2", CultureInfo.InvariantCulture)
+    </p>
+    <p class="light-gray-p"><strong>Tip (if any):</strong> €@(Model.TipAmount?.ToString("F2", CultureInfo.InvariantCulture)
+            ?? "0.00")</p>
+<p class="light-gray-p"><strong>Total With Tip:</strong> €@totalWithTip.ToString("F2", CultureInfo.InvariantCulture)</p>
+<p class="light-gray-p"><strong>Already Paid:</strong> €@totalPaid.ToString("F2", CultureInfo.InvariantCulture)</p>
+<p class="light-gray-p"><strong>Remaining:</strong> €@remaining.ToString("F2", CultureInfo.InvariantCulture)</p>
+
 
     <form asp-action="PayNext" method="post">
         <input type="hidden" asp-for="TableID" />
@@ -74,7 +77,7 @@ else
                 </tr>
             </thead>
             <tbody>
-                @for (int i = 0; i < Model.PersonPayments.Count; i++)
+            @for (int i = 0; i < Model.PersonPayments.Count; i++)
                 {
                     <tr>
                         <td>Person @Model.PersonPayments[i].PersonNumber</td>
@@ -109,6 +112,6 @@ else
 
         <button type="submit" class="btn btn-success">Confirm Payment for This Person</button>
     </form>
-    
+
 
 }

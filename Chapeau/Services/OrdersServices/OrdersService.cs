@@ -58,7 +58,6 @@ namespace Chapeau.Services.OrdersServices
         }
 
         //Hanieh's methods
-        // Checks if the order summary is valid (not null and has items).
         public OrderSummary GetOrderSummary(int tableId)
         {
             return _ordersRepo.GetOrderSummary(tableId);

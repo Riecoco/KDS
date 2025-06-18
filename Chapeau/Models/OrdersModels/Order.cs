@@ -2,6 +2,15 @@
 {
     public class Order
     {
+        public Order(int orderID, int tableID, DateTime orderedAt, bool isCompleted, string? feedback)
+        {
+            OrderID = orderID;
+            TableID = tableID;
+            OrderedAt = orderedAt;
+            IsCompleted = isCompleted;
+            Feedback = feedback;
+        }
+
         public int OrderID { get; set; }
         public int TableID { get; set; }
         public DateTime OrderedAt { get; set; }

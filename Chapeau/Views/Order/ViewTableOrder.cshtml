@@ -1,0 +1,116 @@
+﻿@model Chapeau.ViewModels.OrderSummary
+@using Chapeau.Models
+@using System.Globalization
+
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Order Summary for Table @Model?.TableID</h2>
+    <a asp-controller="Table"
+       asp-action="ManageTables"
+       class="btn btn-dark">
+        Back to table overview
+    </a>
+</div>
+
+
+
+@if (Model?.Items == null || !Model.Items.Any())
+{
+    <p style="color: crimson; font-weight: bold;">No orders found for this table.</p>
+}
+else
+{
+    <div class="table-container">
+    <table class="table custom-style">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+                <th>VAT Rate</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.ItemName</td>
+                    <td>@item.Quantity</td>
+                    <td>€@item.UnitPrice.ToString("F2", CultureInfo.InvariantCulture)</td>
+                    <td>€@item.TotalPrice.ToString("F2", CultureInfo.InvariantCulture)</td>
+                    <td>@((item.VATRate * 100).ToString("0"))%</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+    <p class="light-gray-p"><strong>Total Amount: </strong>€@Model.TotalAmount.ToString("F2", CultureInfo.InvariantCulture)</p>
+    <p class="light-gray-p"><strong>Low VAT (9%): </strong>€@Model.LowVAT.ToString("F2", CultureInfo.InvariantCulture)</p>
+    <p class="light-gray-p"><strong>High VAT (21%): </strong>€@Model.HighVAT.ToString("F2", CultureInfo.InvariantCulture)</p>
+
+
+
+    <hr style="border-top: 2px solid #E8EBED; margin: 30px 0;" />
+    <h2 class="Light-Gray-P">Complete Payment</h2>
+
+    <form asp-action="FinishPayment" method="post" class="mt-3">
+        <input type="hidden" name="TableID" value="@Model.TableID" />
+        <input type="hidden" name="TotalAmount" value="@Model.TotalAmount" />
+
+
+        <div class="form-group">
+            <label class="light-gray-p" for="TipAmountField">Tip Amount (€):</label>
+            <input id="TipAmountField" type="number" step="0.5" name="TipAmount" class="form-control" value="0.00"
+                   oninput="this.value = parseFloat(this.value).toFixed(2)" />
+        </div>
+
+        <div class="form-group">
+            <label class="light-gray-p" for="PaymentMethodField">Payment Method:</label>
+            <select name="PaymentMethod" class="form-control">
+                <option value="Cash">Cash</option>
+                <option value="CreditCard">Credit Card</option>
+                <option value="DebitCard">Debit Card</option>
+            </select>
+
+        </div>
+
+        <div class="form-group">
+            <label class="light-gray-p" for="FeedbackField">Feedback (optional):</label>
+            <textarea id="FeedbackField" name="Feedback" class="form-control" rows="3"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-success mt-2">Finish Order</button>
+    </form>
+    <hr style="border-top: 2px solid #E8EBED; margin: 30px 0;" />
+    <h1>Split the Bill</h1>
+
+    <div class="mb-4">
+        <a asp-action="SplitBill" asp-controller="Payment" asp-route-tableId="@Model.TableID"
+           asp-route-totalAmount="@Model.TotalAmount" asp-route-vatLow="@Model.LowVAT" asp-route-vatHigh="@Model.HighVAT"
+           class="btn btn-primary me-2">
+            Split Equally
+        </a>
+
+        <a asp-controller="Payment" asp-action="SplitUnEqually" asp-route-tableId="@Model.TableID"
+           asp-route-totalAmount="@Model.TotalAmount" asp-route-vatLow="@Model.LowVAT" asp-route-vatHigh="@Model.HighVAT"
+           class="btn btn-warning">
+            Split Unequally
+        </a>
+    </div>
+
+}
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#orderSuccessModal').modal('show');
+            $('#closeAndRedirectBtn').on('click', function () {
+                setTimeout(function () {
+                    window.location.href = '/Table/ManageTables';
+                }, 300);
+            });
+        });
+    </script>
+}

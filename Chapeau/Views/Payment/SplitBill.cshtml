@@ -1,0 +1,139 @@
+﻿@model Chapeau.ViewModels.SplitPaymentViewModel
+@using Chapeau.Models
+@using System.Globalization
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Split Bill</h2>
+    <a asp-controller="Order" asp-action="ViewTableOrder" asp-route-tableId="@Model.TableID" class="btn btn-dark">
+        Back to Order
+    </a>
+</div>
+
+<form asp-action="SplitBill" method="post">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <ul>
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+    <input type="hidden" name="TableID" value="@Model.TableID" />
+    <input type="hidden" name="TotalAmount" value="@Model.TotalAmount" />
+    <input type="hidden" name="VATLow" value="@Model.VATLow" />
+    <input type="hidden" name="VATHigh" value="@Model.VATHigh" />
+
+
+    <div class="bg-light p-3 rounded mb-3 text-dark">
+      
+        <div class="bg-light p-3 rounded mb-3 text-dark">
+            <p><strong>Base Order Total:</strong> €<span id="BaseTotal">@Model.TotalAmount.ToString("F2", CultureInfo.InvariantCulture)</span></p>
+        </div>
+
+        <div class="form-group">
+            <label for="PeopleCount">Number of People:</label>
+            <input id="PeopleCount" name="NumberOfPeople" type="number" min="1" value="@Model.NumberOfPeople"
+                class="form-control" />
+        </div>
+
+        <div class="form-group mt-2">
+            <label for="TipAmount">Add Tip (€):</label>
+            <input id="TipAmount" name="TipAmount" type="number" step="0.5" min="0" class="form-control"
+                value="@Model.TipAmount" />
+        </div>
+
+        <button name="action" value="Regenerate" class="btn btn-primary mt-3">Apply</button>
+
+        <p class="mt-3"><strong>Total to Pay (with tip):</strong> €<span
+                id="TotalWithTip">@Model.TotalWithTip.ToString("F2", CultureInfo.InvariantCulture)</span></p>
+        <p><strong>Amount Per Person:</strong> €<span id="PerPerson">@((Model.TotalWithTip /
+                                Model.NumberOfPeople).ToString("F2", CultureInfo.InvariantCulture))</span></p>
+
+    </div>
+
+
+
+    @{
+        decimal tip = Model.TipAmount ?? 0;
+        decimal amountPerPerson = Math.Round((Model.TotalAmount + tip) / Model.NumberOfPeople, 2);
+    }
+
+    @for (int i = 0; i < Model.PersonPayments.Count; i++)
+    {
+        <div class="card mb-3 p-3">
+            <h4>Person @(i + 1)</h4>
+
+            <div class="form-group">
+                <label>Amount to Pay: €@amountPerPerson.ToString("F2", CultureInfo.InvariantCulture)</label>
+                <input name="PersonPayments[@i].Amount" type="number" step="0.01" min="@amountPerPerson"
+                    value="@amountPerPerson" class="form-control amount-input" />
+                @Html.ValidationMessage($"PersonPayments[{i}].Amount", "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method:</label>
+                <select name="PersonPayments[@i].PaymentMethod" class="form-control">
+                    <option value="Cash">Cash</option>
+                    <option value="CreditCard">Credit Card</option>
+                    <option value="DebitCard">Debit Card</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Feedback:</label>
+                <input name="PersonPayments[@i].Feedback" class="form-control" />
+            </div>
+        </div>
+    }
+
+    @{
+        var totalPaid = (Model.PersonPayments != null) ? Model.PersonPayments.Sum(p => p.Amount) : 0;
+        var required = Model.TotalWithTip;
+        var finalTip = totalPaid - required;
+    }
+    @* test to see if the tip is correct *@
+    @* <div class="bg-info p-3 rounded text-dark"></div>
+        <p><strong>Total Paid:</strong> €@totalPaid.ToString("F2")</p>
+        <p><strong>Required:</strong> €@required.ToString("F2")</p>
+        <p><strong>Final Tip (incl. extra):</strong> €@finalTip.ToString("F2")</p>
+    </div> *@
+
+    <button type="submit" class="btn btn-primary mt-3">Confirm Split Payment</button>
+</form>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const baseTotal = parseFloat(document.getElementById('BaseTotal').innerText.replace(',', '.'));
+            const tipInput = document.getElementById('TipAmount');
+            const totalWithTipSpan = document.getElementById('TotalWithTip');
+            const perPersonSpan = document.getElementById('PerPerson');
+            const peopleCountInput = document.getElementById('PeopleCount');
+            const amountInputs = document.querySelectorAll('.amount-input');
+
+            function updateValues() {
+                const peopleCount = parseInt(peopleCountInput.value);
+                let tip = parseFloat(tipInput.value.replace(',', '.'));
+                if (isNaN(tip)) tip = 0;
+
+                const totalWithTip = baseTotal + tip;
+                const amountPerPerson = totalWithTip / peopleCount;
+
+                totalWithTipSpan.innerText = totalWithTip.toFixed(2);
+                perPersonSpan.innerText = amountPerPerson.toFixed(2);
+
+
+                amountInputs.forEach(input => {
+                    input.value = amountPerPerson.toFixed(2).replace('.', ',');
+                    input.min = amountPerPerson.toFixed(2);
+                });
+            }
+
+            tipInput.addEventListener('input', updateValues);
+            updateValues();
+        });
+    </script>
+}

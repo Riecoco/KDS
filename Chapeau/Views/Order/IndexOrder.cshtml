@@ -1,0 +1,368 @@
+﻿@model Chapeau.ViewModels.TakeOrder
+@using Chapeau.Models
+@using Chapeau.Enums
+@using Chapeau.Models.OrdersModels
+@{
+    ViewData["Title"] = "Order";
+    bool Tabledisabled = false;
+    <link rel="stylesheet" href="~/css/site.css" />
+}
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="notification success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@{
+    var selectedTable = Model.Tables?.FirstOrDefault(t => t.TableID == Model.TableID);
+}
+
+<div class="menu-container">
+    <h1 class="menu-title">Orders</h1>
+
+    @if (selectedTable != null)
+    {
+        <div class="table-header">
+            Current Table: @selectedTable.TableNr (@selectedTable.Status)
+        </div>
+        @if (selectedTable.Status == Status.Occupied)
+        {
+            Tabledisabled = true;
+        }
+    }
+    else
+    {
+        Tabledisabled = true;
+    }
+
+    <form method="get" asp-action="StartNewOrder" asp-controller="TaKeOrder" id="tableForm">
+        <select name="TableID" id="TableID" class="form-control" onchange="updateTableForm()">
+            <option value="">Select a Table</option>
+            @if (Model.Tables != null)
+            {
+                @foreach (var table in Model.Tables)
+                {
+                    <option value="@table.TableID" selected="@(Model.TableID == table.TableID)">
+                        Table @table.TableNr (@table.Status)
+                    </option>
+                }
+            }
+        </select>
+    </form>
+
+    <div class="order-page-container">
+        <div class="menu-column">
+            <h2 class="menu-title">Menu</h2>
+
+            <ul class="menu-list @(Tabledisabled ? "disabled" : "")" id="menuItemsContainer">
+                @if (Model.MenuItems != null)
+                {
+                    @foreach (var item in Model.MenuItems)
+                    {
+                        <li>
+                            <div>
+                                <strong>@item.Name</strong><br>
+                                €@item.Price.ToString("0.00") | Stock: @item.Stock
+                            </div>
+                            <form class="add-item-form"
+                                  data-itemid="@item.ItemID"
+                                  data-name="@item.Name"
+                                  data-price="@item.Price"
+                                  data-stock="@item.Stock"
+                                  onsubmit="return addItem(event)">
+                                <input type="number" name="Quantity" value="1" min="1" max="@item.Stock" />
+                                <button type="submit">Add</button>
+                            </form>
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+
+        <div class="order-summary-column">
+            <h2 class="menu-title">Order Summary</h2>
+
+            <ul id="order-summary-list">
+                @if (Model.OrderItems != null && Model.OrderItems.Any())
+                {
+                    @foreach (var ordered in Model.OrderItems)
+                    {
+                        <li data-itemid="@ordered.ItemID">
+                            <strong>@ordered.Name</strong><br>
+                            Quantity: @ordered.Quantity
+                            @if (!Tabledisabled)
+                            {
+                                <div class="quantity-controls">
+                                    <button type="button" onclick="changeQuantity(@ordered.ItemID, 1)">+</button>
+                                    <button type="button" onclick="changeQuantity(@ordered.ItemID, -1)">-</button>
+                                    <button type="button" onclick="removeItem(@ordered.ItemID)">Remove</button>
+                                </div>
+                            }
+                            <input type="text" class="note-input" placeholder="Add a note..."
+                                   value="@ordered.Note"
+                                   data-item-id="@ordered.ItemID"
+                                   onchange="updateNote(@ordered.ItemID, this.value)"
+                            @(Tabledisabled ? "readonly" : "") />
+                        </li>
+                    }
+                }
+            </ul>
+
+            @if (Model.OrderItems == null || !Model.OrderItems.Any())
+            {
+                <p id="NoOrder">No items in order</p>
+            }
+
+            <div id="order-buttons" style="@(Model.OrderItems != null && Model.OrderItems.Any() ? "display: flex;" : "display: none;")">
+                <button type="button" id="cancelButton" onclick="cancelOrder()" @(Tabledisabled ? "disabled" : "")>Cancel Order</button>
+                <button type="button" id="saveButton" onclick="saveOrder()" @(Tabledisabled ? "disabled" : "")>Save Order</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let orderItems = @Html.Raw(Json.Serialize(Model.OrderedItems ?? new List<OrderedItem>()));
+    const tableDisabled = @(Tabledisabled.ToString().ToLower());
+
+    function updateTableForm() {
+        try {
+            // Sincronizar notas antes de cambiar de mesa
+            document.querySelectorAll('.note-input').forEach(input => {
+                const itemId = parseInt(input.dataset.itemId);
+                const note = input.value;
+                const item = orderItems.find(i => i.itemId === itemId);
+                if (item) {
+                    item.note = note;
+                }
+            });
+
+            const orderItemsJson = JSON.stringify(orderItems);
+
+            // Validar que se haya seleccionado una mesa
+            const tableSelect = document.getElementById("TableID");
+            if (tableSelect.value === "") {
+                Swal.fire('Error', 'Please select a table', 'error');
+                return false;
+            }
+
+            document.getElementById("tableForm").submit();
+        } catch (error) {
+            console.error("Error updating table:", error);
+            Swal.fire('Error', 'An error occurred while changing tables', 'error');
+        }
+    }
+
+    function addItem(event) {
+        event.preventDefault();
+
+        const form = event.target;
+        const itemId = parseInt(form.dataset.itemid);
+        const name = form.dataset.name;
+        const price = parseFloat(form.dataset.price);
+        const stock = parseInt(form.dataset.stock);
+        const quantity = parseInt(form.querySelector('input[name="Quantity"]').value);
+
+        if (quantity <= 0 || quantity > stock) {
+            Swal.fire('Error', 'Invalid quantity', 'error');
+            return false;
+        }
+
+        let existingItem = orderItems.find(i => i.itemId === itemId);
+        if (existingItem) {
+            if (existingItem.quantity + quantity > stock) {
+                Swal.fire('Error', 'Not enough stock', 'error');
+                return false;
+            }
+            existingItem.quantity += quantity;
+        } else {
+            orderItems.push({
+                itemId: itemId,
+                name: name,
+                price: price,
+                quantity: quantity,
+                note: ""
+            });
+        }
+
+        renderOrderSummary();
+        return false;
+    }
+
+    function renderOrderSummary() {
+        const list = document.getElementById("order-summary-list");
+        const noOrderMessage = document.getElementById("NoOrder");
+        const orderButtons = document.getElementById("order-buttons");
+        list.innerHTML = "";
+
+        if (orderItems.length > 0) {
+            orderButtons.style.display = "flex";
+            noOrderMessage.style.display = "none";
+        } else {
+            orderButtons.style.display = "none";
+            noOrderMessage.style.display = "block";
+            return;
+        }
+
+        orderItems.forEach(item => {
+            const li = document.createElement("li");
+            li.setAttribute("data-itemid", item.itemId);
+            let buttonsHTML = '';
+            let noteInputAttributes = '';
+
+            if (!tableDisabled) {
+                buttonsHTML = `
+                    <div class="quantity-controls">
+                    <button type="button" onclick="changeQuantity(${item.itemId}, 1)">+</button>
+                    <button type="button" onclick="changeQuantity(${item.itemId}, -1)">-</button>
+                    <button type="button" onclick="removeItem(${item.itemId})">Remove</button>
+                    </div>
+                    `;
+                noteInputAttributes = `onchange="updateNote(${item.itemId}, this.value)"`;
+            } else {
+                noteInputAttributes = `readonly`;
+            }
+            li.innerHTML = `
+                <strong>${item.name}</strong><br>
+                Quantity: ${item.quantity}
+                ${buttonsHTML}
+                <input type="text" class="note-input" placeholder="Add a note..."
+                       value="${item.note || ''}"
+                       data-item-id="${item.itemId}"
+                       ${noteInputAttributes} />
+            `;
+            list.appendChild(li);
+        });
+    }
+
+    function changeQuantity(itemId, delta) {
+        const item = orderItems.find(i => i.itemId === itemId);
+        if (!item) return;
+
+        const form = document.querySelector(`form[data-itemid="${itemId}"]`);
+        const stock = parseInt(form?.dataset?.stock ?? "0");
+
+        const newQty = item.quantity + delta;
+        if (newQty <= 0) {
+            removeItem(itemId);
+            return;
+        }
+        if (newQty > stock) {
+            Swal.fire('Error', 'Not enough stock available', 'error');
+            return;
+        }
+
+        item.quantity = newQty;
+        renderOrderSummary();
+    }
+
+    function removeItem(itemId) {
+        orderItems = orderItems.filter(i => i.itemId !== itemId);
+        renderOrderSummary();
+    }
+
+    function updateNote(itemId, note) {
+        const item = orderItems.find(i => i.itemId === itemId);
+        if (item) {
+            item.note = note;
+        }
+    }
+
+    function cancelOrder() {
+        if (orderItems.length === 0) {
+            Swal.fire('Error', 'No items to cancel', 'error');
+            return;
+        }
+
+        Swal.fire({
+            title: 'Cancel Order?',
+            text: 'Are you sure you want to cancel this order?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, cancel it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                orderItems = [];
+                renderOrderSummary();
+                Swal.fire('Cancelled!', 'Your order has been cancelled', 'success');
+            }
+        });
+    }
+
+    function saveOrder() {
+        if (orderItems.length === 0) {
+            Swal.fire('Error', 'Cannot save an empty order', 'error');
+            return;
+        }
+
+        // Sincronizar notas
+        document.querySelectorAll('.note-input').forEach(input => {
+            const itemId = parseInt(input.dataset.itemId);
+            const note = input.value;
+            const item = orderItems.find(i => i.itemId === itemId);
+            if (item) {
+                item.note = note;
+            }
+        });
+
+        // Validar que haya una mesa seleccionada
+        const tableSelect = document.getElementById("TableID");
+        if (!tableSelect.value) {
+            Swal.fire('Error', 'Please select a table before saving', 'error');
+            return;
+        }
+
+        // Mostrar resumen de la orden
+        let summary = "<div style='text-align:left;'><h3>Order Summary</h3><ul style='list-style:none;padding:0;'>";
+        let total = 0;
+
+        orderItems.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            summary += `<li><strong>${item.name}</strong><br>`;
+            summary += `${item.quantity} x €${item.price.toFixed(2)} = €${itemTotal.toFixed(2)}`;
+            if (item.note) {
+                summary += `<br><small>Note: ${item.note}</small>`;
+            }
+            summary += `</li><hr style='margin:5px 0;'>`;
+        });
+
+        summary += `</ul><p style='text-align:right;'><strong>Total: €${total.toFixed(2)}</strong></p></div>`;
+
+        Swal.fire({
+            title: 'Confirm Order',
+            html: summary,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Save Order',
+            width: '600px'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById("OrderItemsJson").value = JSON.stringify(orderItems);
+                document.getElementById("saveOrderForm").submit();
+            }
+        });
+    }
+
+    // Inicialización
+    document.addEventListener("DOMContentLoaded", function () {
+        renderOrderSummary();
+    });
+</script>
+
+<!-- Formulario oculto para guardar la orden -->
+<form method="post" asp-action="UpdateOrder" asp-controller="TakeOrder" id="saveOrderForm" style="display: none;">
+    <input type="hidden" name="TableID" value="@Model.TableID" />
+    <input type="hidden" name="OrderItemsJson" id="OrderItemsJson" />
+</form>

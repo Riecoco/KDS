@@ -1,0 +1,56 @@
+﻿using Chapeau.Enums;
+
+namespace Chapeau.Models
+{
+    public class MenuFilterModel
+    {
+      
+        public MenuFilterModel(int? selectedCardID, Category? selectedCategory, List<MenuFilterModel> menuItems)
+        {
+            SelectedCardID = selectedCardID;
+            SelectedCategory = selectedCategory;
+            MenuItems = menuItems;
+        }
+
+        public MenuFilterModel(int itemID, string name, int stock, Category category, Serving_Type servingType, decimal price, int cardID, Cards card)
+        {
+            ItemID = itemID;
+            Name = name;
+            Stock = stock;
+            Category = category;
+            ServingType = servingType;
+            Price = price;
+            CardID = cardID;
+            Card = card;
+           
+        }
+
+        public int ItemID { get; set; }
+        public string Name { get; set; }
+        public int Stock { get; set; }
+        public Category Category { get; set; }
+        public Serving_Type ServingType { get; set; }
+        public decimal Price { get; set; }
+        public int CardID { get; set; }
+        public Cards Card { get; set; }
+
+       
+        public int? SelectedCardID { get; set; }
+        public Category? SelectedCategory { get; set; }
+        public List<MenuFilterModel> MenuItems { get; set; } = new();
+
+        public MenuItemModel CurrentAmount { get; set; }
+
+
+        public bool OutOfStock()
+        {
+            return Stock == 0;
+        }
+
+        public bool LowStock()
+        {
+            return Stock > 0 && Stock <= 10;
+        }
+
+    }
+}

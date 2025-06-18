@@ -1,0 +1,51 @@
+﻿@using System.Globalization
+
+@model List<Chapeau.Models.PaymentInfo>
+@{
+    Layout = "_Layout";
+
+    var totalAmount = Model.Sum(p => p.TotalAmountToPay);
+    var orderId = Model.FirstOrDefault()?.OrderID ?? 0;
+    var paymentDate = Model.FirstOrDefault()?.PaymentDatetime ?? DateTime.Now;
+}
+
+<div class="container mt-5">
+    <div class="mx-auto bg-dark text-white rounded p-5 text-center" style="max-width: 480px;">
+        <div class="mb-3">
+            <img src="https://cdn-icons-png.flaticon.com/512/845/845646.png" alt="Check" width="50" />
+            <h5 class="text-success mt-2">Paid</h5>
+            <h1>€@totalAmount.ToString("F2", CultureInfo.InvariantCulture)</h1>
+        </div>
+
+        <div class="bg-light text-dark rounded p-3 mb-4">
+            <h6><strong>Payment Detail</strong></h6>
+            <p><strong>Order No.:</strong> @orderId</p>
+            <p><strong>Total:</strong> €@totalAmount.ToString("F2", CultureInfo.InvariantCulture)</p>
+            <p><strong>Date & Time:</strong> @paymentDate.ToString("yyyy/MM/dd – HH:mm:ss")</p>
+        </div>
+
+        <h6 class="text-light mb-3">Split Payments</h6>
+        <div class="bg-secondary rounded p-3 text-start mb-4" style="font-size: 0.9rem;">
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                var p = Model[i];
+                <div class="mb-2">
+                    <strong>Person @(i + 1):</strong><br />
+                    Method: @p.PaymentMethod <br />
+                    Paid: €@p.TotalAmountToPay.ToString("F2", CultureInfo.InvariantCulture)<br />
+                    Tip: €@(p.TipAmount?.ToString("F2", CultureInfo.InvariantCulture) ?? "0.00")
+                </div>
+            }
+        </div>
+
+        <form method="get" asp-controller="Table" asp-action="ManageTables">
+            <button class="btn btn-light w-100 mb-2" type="submit">
+                🖨 Print the Bill
+            </button>
+        </form>
+
+        <a href="/Table/ManageTables" class="btn btn-outline-light w-100 mt-2">
+            ❌ Close
+        </a>
+    </div>
+</div>

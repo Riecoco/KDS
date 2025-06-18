@@ -1,3 +1,23 @@
-﻿@{
-    Layout = "_Layout";
+﻿@using Chapeau.Enums
+@using Chapeau.Models
+@{
+    <link rel="icon" type="image/x-icon" href="~/lib/favicon.ico" />
+
+    // First check if user is in session
+    var user = Context.Session.GetObject<User>("LoggedInUser");
+
+    if (user == null)
+    {
+        Layout = "~/Views/Shared/_LayoutEmpty.cshtml";
+        return;
+    }
+
+    Layout = user.Role switch
+    {
+        Role.Waiter => "~/Views/Shared/_LayoutWaiter.cshtml",
+        Role.Chef => "~/Views/Shared/_LayoutKitchen.cshtml",
+        Role.Bartender => "~/Views/Shared/_LayoutBar.cshtml",
+        Role.Manager => "~/Views/Shared/_Layout.cshtml",
+        _ => "~/Views/Shared/_LayoutEmpty.cshtml"
+    };
 }

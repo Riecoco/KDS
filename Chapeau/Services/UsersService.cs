@@ -1,5 +1,7 @@
-﻿using Chapeau.Models;
+﻿using Chapeau.Enums;
+using Chapeau.Models;
 using Chapeau.Repositories;
+using System;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -13,14 +15,31 @@ namespace Chapeau.Services
         {
             _usersRepository = usersRepository;
         }
+
         public List<User> GetAll()
         {
-            return _usersRepository.GetAll();  
+            try
+            {
+                return _usersRepository.GetAll();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
+
         public User? GetById(int staffId)
         {
-            return _usersRepository.GetById(staffId);
+            try
+            {
+                return _usersRepository.GetById(staffId);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
+
         private string HashPassword(string password)
         {
             using (SHA256 sha256 = SHA256.Create())
@@ -29,23 +48,94 @@ namespace Chapeau.Services
                 return Convert.ToBase64String(hasshBytes);
             }
         }
+
         public User? GetByLoginCredentials(string staffId, string password)
         {
-            string hashedPassword = HashPassword(password);
-            return _usersRepository.GetByLoginCredentials(staffId, hashedPassword); //this ued to be staffId, HashPassword(password)
+            try
+            {
+                string hashedPassword = HashPassword(password);
+                return _usersRepository.GetByLoginCredentials(staffId, hashedPassword);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
-        //Experiment to hash existing passwords
+
         public void UpdatePasswords()
         {
-            var users = GetAll();
-
-            foreach (var user in users)
+            try
             {
-                // Hash the existing clear text password
-                string hashedPassword = HashPassword(user.Password);
+                var users = GetAll();
 
-                // Call the custom update method
-                _usersRepository.UpdatePassword(user.StaffID, hashedPassword);
+                foreach (var user in users)
+                {
+                    string hashedPassword = HashPassword(user.Password);
+                    _usersRepository.UpdatePassword(user.StaffID, hashedPassword);
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public LoginResult AuthenticateUser(string staffId, string password)
+        {
+            try
+            {
+                var user = GetByLoginCredentials(staffId, password);
+                
+                if (user == null)
+                {
+                    return new LoginResult
+                    {
+                        IsSuccessful = false,
+                        ErrorMessage = "Invalid username or password. Check your credentials."
+                    };
+                }
+
+                var result = new LoginResult
+                {
+                    IsSuccessful = true,
+                    User = user
+                };
+                
+                DetermineUserNavigation(user, result);
+                
+                return result;
+            }
+            catch (Exception ex)
+            {
+                return new LoginResult
+                {
+                    IsSuccessful = false,
+                    ErrorMessage = $"Authentication error: {ex.Message}"
+                };
+            }
+        }
+
+        private void DetermineUserNavigation(User user, LoginResult result)
+        {
+            switch (user.Role)
+            {
+                case Role.Waiter:
+                    result.RedirectAction = "ManageTables";
+                    result.RedirectController = "Table";
+                    break;
+                case Role.Chef:
+                case Role.Bartender:
+                    result.RedirectAction = "Index";
+                    result.RedirectController = "Expediter";
+                    break;
+                case Role.Manager:
+                    result.RedirectAction = "Index";
+                    result.RedirectController = "Home";
+                    break;
+                default:
+                    result.RedirectAction = "Index";
+                    result.RedirectController = "Home";
+                    break;
             }
         }
     }

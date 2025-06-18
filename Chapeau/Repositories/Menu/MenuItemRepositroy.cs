@@ -100,6 +100,26 @@ namespace Chapeau.Repositories
             return items;
         }
 
+        public void ReduceStockAfterOrder(Orders orders)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string query = @"
+                UPDATE MENU_ITEM
+                SET Stock = Stock - oi.Quantity
+                FROM MENU_ITEM m
+                INNER JOIN ORDERED_ITEM oi ON m.ItemID = oi.ItemID
+                WHERE oi.OrderID = @OrderID";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@OrderID", orders.OrderID);
+                    connection.Open();
+                    command.ExecuteNonQuery();
+                }
+            }
+        }
+
 
         //Nana Yaa's code
         public void InitializeMenuItem (List<Models.OrdersModels.OrderedItem> orderedItems)

@@ -44,8 +44,8 @@ namespace Chapeau.Services
         {
             using (SHA256 sha256 = SHA256.Create())
             {
-                byte[] hasshBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
-                return Convert.ToBase64String(hasshBytes);
+                byte[] hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+                return Convert.ToBase64String(hashBytes);
             }
         }
 

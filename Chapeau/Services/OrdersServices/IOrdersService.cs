@@ -12,10 +12,6 @@ namespace Chapeau.Services.OrdersServices
 
         //Micaela's methods
         Orders? GetByID(int tableId);
-        void Add(Orders order);
-        void Update(Orders order);
-        void Delete(Orders order);
-
         //Hanieh's methods
         OrderSummary GetOrderSummary(int tableId);
         // Fernando's method for drink and food status test

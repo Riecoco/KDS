@@ -150,10 +150,6 @@ namespace Chapeau.Services
                 var order = _lazyOrdersService.Value.GetByID(tableId);
                 if (order != null)
                 {
-                    // Update order completion status
-                    order.IsCompleted = true;
-                    _lazyOrdersService.Value.Update(order);
-
                     // Mark all items as served
                     var orderStatus = _lazyOrdersService.Value.GetTableOrderStatus(tableId);
                     if (orderStatus.HasFood)

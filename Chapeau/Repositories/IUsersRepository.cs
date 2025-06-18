@@ -6,8 +6,7 @@ namespace Chapeau.Repositories
     {
         List<User> GetAll();
         User? GetById(int staffId);
-        User? GetByLoginCredentials(string staffId, string password);
-        public void UpdatePassword(int staffid, string newPassword);
-        void UpdatePasswords();
+        User? GetByLoginCredentials(string staffId, string hashedPassword);
+        void UpdatePassword(int staffid, string newPassword);
     }
 }

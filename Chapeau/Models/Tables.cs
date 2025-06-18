@@ -22,20 +22,10 @@ namespace Chapeau.Models
         public string CurrentOrderStatus { get; set; } //This will show the current order status for the tableID
         public int CurrentAmountPeople { get; set; }
         public int MaxAmountPeople { get; set; }
-
-        public bool Cansit()
-        {
-            if (CurrentAmountPeople >= MaxAmountPeople)
-            {
-                return false;
-            }
-            return true;
-        }
-
-        public bool TableFull()
-        {
-            return CurrentAmountPeople >= MaxAmountPeople;
-        }
+        //public bool TableFull()
+        //{
+        //    return CurrentAmountPeople >= MaxAmountPeople;
+        //}
 
 
     }

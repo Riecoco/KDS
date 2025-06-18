@@ -1,5 +1,4 @@
 ﻿using Chapeau.Models;
-using Microsoft.Data.SqlClient;
 
 namespace Chapeau.Repositories
 {
@@ -12,8 +11,8 @@ namespace Chapeau.Repositories
         void Update(Tables table);
         void Delete(Tables table);
 
-        bool Cansit(int currentAmountPeople);
-        Tables? ReadTable(SqlDataReader reader);
+        //bool Cansit(int currentAmountPeople);
+        //Tables? ReadTable(SqlDataReader reader);
 
         void SetTableStatus(int tableId, Status status);
     }

@@ -13,10 +13,6 @@ public interface IOrdersRepo
 
     //Micaela's methods
     Orders? GetByID(int tableId);
-    void Add(Orders order);
-    void Update(Orders order);
-    void Delete(Orders order);
-
     Orders? GetActiveOrderByTable(int tableId);
     void StartNewOrder(Orders order);
 

@@ -42,21 +42,6 @@ namespace Chapeau.Services.OrdersServices
         {
             return _ordersRepo.GetByID(tableId);
         }
-
-        public void Add(Orders order)
-        {
-            _ordersRepo.Add(order);
-            _tableServices.EnsureTableOccupied(order.TableID); //Added by Fernando to ensure table is marked as occupied when an order is added
-        }
-        public void Update(Orders order)
-        {
-            _ordersRepo.Update(order);
-        }
-        public void Delete(Orders order)
-        {
-            _ordersRepo.Delete(order);
-        }
-
         //Hanieh's methods
         public OrderSummary GetOrderSummary(int tableId)
         {

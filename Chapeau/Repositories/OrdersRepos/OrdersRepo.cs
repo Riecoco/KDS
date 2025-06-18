@@ -175,130 +175,137 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
 
-        //Micaela's methods
+
         public Orders? GetByID(int tableId)
         {
-            using (SqlConnection conn = new(_connectionString))
+            try
             {
-                string query = "SELECT * FROM ORDERS WHERE TableID = @TableID AND IsCompleted = 0";
-                SqlCommand cmd = new(query, conn);
-                cmd.Parameters.AddWithValue("@TableID", tableId);
-                conn.Open();
-
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (SqlConnection conn = new(_connectionString))
                 {
-                    if (reader.Read())
+                    string query = "SELECT * FROM ORDERS WHERE TableID = @TableID AND IsCompleted = 0";
+                    SqlCommand cmd = new(query, conn);
+                    cmd.Parameters.AddWithValue("@TableID", tableId);
+                    conn.Open();
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        return ReadOrder(reader);
+                        if (reader.Read())
+                        {
+                            return ReadOrder(reader);
+                        }
                     }
                 }
+                return null;
             }
-
-            return null;
+            catch (Exception ex)
+            {
+                // Aquí puedes loguear el error o manejarlo según convenga
+                throw new Exception($"Error al obtener la orden para la mesa {tableId}: {ex.Message}", ex);
+            }
         }
 
         public void Add(Orders order)
         {
-            using (SqlConnection conn = new(_connectionString))
+            try
             {
-                string query = @"INSERT INTO ORDERS (TableID, Feedback, OrderedAt, IsCompleted)
-                                 VALUES (@TableID, @Feedback, @OrderedAt, @IsCompleted)";
-                SqlCommand cmd = new(query, conn);
-                cmd.Parameters.AddWithValue("@TableID", order.TableID);
-                cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
-                cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
+                using (SqlConnection conn = new(_connectionString))
+                {
+                    string query = @"INSERT INTO ORDERS (TableID, Feedback, OrderedAt, IsCompleted)
+                             VALUES (@TableID, @Feedback, @OrderedAt, @IsCompleted)";
+                    SqlCommand cmd = new(query, conn);
+                    cmd.Parameters.AddWithValue("@TableID", order.TableID);
+                    cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
+                    cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
+                    cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
 
-                conn.Open();
-                cmd.ExecuteNonQuery();
+                    conn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al agregar la orden para la mesa {order.TableID}: {ex.Message}", ex);
             }
         }
 
         public void Update(Orders order)
         {
-            using (SqlConnection conn = new(_connectionString))
+            try
             {
-                string query = @"UPDATE ORDERS
-                                 SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, IsCompleted = @IsCompleted 
-                                 WHERE OrderID = @OrderID";
-                SqlCommand cmd = new(query, conn);
-                cmd.Parameters.AddWithValue("@TableID", order.TableID);
-                cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
-                cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
-                cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
+                using (SqlConnection conn = new(_connectionString))
+                {
+                    string query = @"UPDATE ORDERS
+                             SET TableID = @TableID, Feedback = @Feedback, OrderedAt = @OrderedAt, IsCompleted = @IsCompleted 
+                             WHERE OrderID = @OrderID";
+                    SqlCommand cmd = new(query, conn);
+                    cmd.Parameters.AddWithValue("@TableID", order.TableID);
+                    cmd.Parameters.AddWithValue("@Feedback", order.Feedback ?? "");
+                    cmd.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
+                    cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
+                    cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
 
-                conn.Open();
-                cmd.ExecuteNonQuery();
+                    conn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al actualizar la orden {order.OrderID}: {ex.Message}", ex);
             }
         }
 
         public void Delete(Orders order)
         {
-            using (SqlConnection conn = new(_connectionString))
+            try
             {
-                string query = "DELETE FROM ORDERS WHERE OrderID = @orderID";
-                SqlCommand cmd = new(query, conn);
-                cmd.Parameters.AddWithValue("@orderID", order.OrderID);
-                conn.Open();
-                cmd.ExecuteNonQuery();
-            }
-        }
-
-        public Orders? GetActiveOrderByTable(int tableId)
-        {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                string query = @"
-            SELECT TOP 1 OrderID, TableID, IsCompleted, OrderedAt, Feedback 
-            FROM ORDERS 
-            WHERE TableID = @TableID AND IsCompleted = 0 
-            ORDER BY OrderedAt DESC";
-
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@TableID", tableId);
-                conn.Open();
-
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (SqlConnection conn = new(_connectionString))
                 {
-                    if (reader.Read())
-                    {
-                        return ReadOrder(reader);
-                    }
+                    string query = "DELETE FROM ORDERS WHERE OrderID = @orderID";
+                    SqlCommand cmd = new(query, conn);
+                    cmd.Parameters.AddWithValue("@orderID", order.OrderID);
+                    conn.Open();
+                    cmd.ExecuteNonQuery();
                 }
             }
-            return null;
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al eliminar la orden {order.OrderID}: {ex.Message}", ex);
+            }
         }
-
-
 
         public void StartNewOrder(Orders order)
         {
-            if (GetByID(order.TableID) != null)
+            try
             {
-                throw new InvalidOperationException("This table already has an order");
-            }
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                string query = @"
-                    INSERT INTO [ORDERS] (TableID, OrderedAt, IsCompleted)
-                    VALUES (@TableID, @OrderedAt, @IsCompleted);
-                    SELECT SCOPE_IDENTITY();";
-
-                using (SqlCommand command = new SqlCommand(query, connection))
+                if (GetByID(order.TableID) != null)
                 {
-                    command.Parameters.AddWithValue("@TableID", order.TableID);
+                    throw new InvalidOperationException("This table already has an order");
+                }
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    string query = @"
+                INSERT INTO [ORDERS] (TableID, OrderedAt, IsCompleted)
+                VALUES (@TableID, @OrderedAt, @IsCompleted);
+                SELECT SCOPE_IDENTITY();";
 
-                    command.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
-                    command.Parameters.AddWithValue("@IsCompleted", 0);
-
-                    connection.Open();
-                    object result = command.ExecuteScalar();
-                    if (result != null && int.TryParse(result.ToString(), out int newOrderId))
+                    using (SqlCommand command = new SqlCommand(query, connection))
                     {
-                        order.OrderID = newOrderId;
+                        command.Parameters.AddWithValue("@TableID", order.TableID);
+                        command.Parameters.AddWithValue("@OrderedAt", order.OrderedAt);
+                        command.Parameters.AddWithValue("@IsCompleted", 0);
+
+                        connection.Open();
+                        object result = command.ExecuteScalar();
+                        if (result != null && int.TryParse(result.ToString(), out int newOrderId))
+                        {
+                            order.OrderID = newOrderId;
+                        }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al iniciar nueva orden para la mesa {order.TableID}: {ex.Message}", ex);
             }
         }
 

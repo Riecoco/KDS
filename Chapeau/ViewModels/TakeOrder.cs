@@ -10,7 +10,6 @@ namespace Chapeau.ViewModels
 
         public int? TableID { get; set; }
 
-
         public List<MenuItemModel> MenuItems { get; set; } = new List<MenuItemModel>();
 
         public List<OrderedItem> OrderItems { get; set; }

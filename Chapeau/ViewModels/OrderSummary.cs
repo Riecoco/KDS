@@ -15,7 +15,7 @@ namespace Chapeau.ViewModels
                 {
                     total += item.TotalPrice;
                 }
-                return total;
+                return total; 
             }
         }
         public decimal LowVAT { get; set; }

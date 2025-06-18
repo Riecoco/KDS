@@ -8,7 +8,6 @@ namespace Chapeau.Models
         public decimal? TipAmount { get; set; }
         public PaymentMethod PaymentMethod { get; set; } // Enum
         public DateTime PaymentDatetime { get; set; } = DateTime.Now;
-
         public decimal TotalAmountToPay { get; set; }
         public decimal VATLow { get; set; }
         public decimal VATHigh { get; set; }

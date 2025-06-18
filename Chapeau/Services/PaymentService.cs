@@ -103,7 +103,7 @@ namespace Chapeau.Services
             try
             {
                 var summary = _ordersService.GetOrderSummary(payment.TableID);
-                if (!IsValidOrder(summary)) return false;
+                if (!_ordersService.IsValidOrder(summary)) return false;
 
                 payment.OrderID = summary.OrderID;
                 payment.PaymentDatetime = DateTime.Now;
@@ -122,7 +122,7 @@ namespace Chapeau.Services
         public bool CreateAndFinishSplitPayment(List<PaymentInfo> payments)
         {
             var summary = _ordersService.GetOrderSummary(payments.First().TableID);
-            if (!IsValidOrder(summary)) return false;
+            if (!_ordersService.IsValidOrder(summary)) return false;
 
             PrepareSplitPayments(payments, summary);
 
@@ -204,13 +204,6 @@ namespace Chapeau.Services
 
             _paymentRepo.MarkOrderCompleted(payments.First(), conn, transaction);
             _paymentRepo.FreeTable(payments.First(), conn, transaction);
-        }
-
-
-        // Checks if the order summary is valid (not null and has items).
-        private bool IsValidOrder(OrderSummary? summary)
-        {
-            return summary != null && summary.Items != null && summary.Items.Any();
         }
     }
 }

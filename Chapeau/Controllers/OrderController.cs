@@ -38,7 +38,7 @@ namespace Chapeau.Controllers
             {
                 var order = _ordersService.GetOrderSummary(payment.TableID);
 
-                if (!IsValidOrder(order))
+                if (!_ordersService.IsValidOrder(order))
                     return RedirectToViewOrderWithError(payment.TableID, "❌ No active order found.");
 
                 _paymentService.PrepareSinglePaymentInfo(payment, order);
@@ -62,15 +62,6 @@ namespace Chapeau.Controllers
             }
         }
 
-        //Helper method "finishPayment" to make the code cleaner and shorter method
-
-        //checks if the order is valid and has items
-        private bool IsValidOrder(OrderSummary? order)
-        {
-            return order != null && order.Items != null && order.Items.Any();
-        }
-
-        // Prepares the payment info by calculating total amount, VAT, and setting the order ID.
     
 
         // Redirects to the ViewTableOrder action with an error message.

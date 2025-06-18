@@ -28,8 +28,10 @@
 
 
     <div class="bg-light p-3 rounded mb-3 text-dark">
-        <p><strong>Base Order Total:</strong> €<span id="BaseTotal">@Model.TotalAmount.ToString("F2",
-                                CultureInfo.InvariantCulture)</span></p>
+      
+        <div class="bg-light p-3 rounded mb-3 text-dark">
+            <p><strong>Base Order Total:</strong> €<span id="BaseTotal">@Model.TotalAmount.ToString("F2", CultureInfo.InvariantCulture)</span></p>
+        </div>
 
         <div class="form-group">
             <label for="PeopleCount">Number of People:</label>

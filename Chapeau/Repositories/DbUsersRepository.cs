@@ -152,11 +152,6 @@ namespace Chapeau.Repositories
             {
                 throw new Exception($"Error updating password for user with ID {staffId}: {ex.Message}", ex);
             }
-        } //Possible future implementation for password updates
-
-        public void UpdatePasswords()
-        {
-            throw new NotImplementedException("This method should be implemented in the service layer, not repository.");
-        }
+        } 
     }
 }

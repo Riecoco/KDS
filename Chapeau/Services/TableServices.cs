@@ -30,7 +30,7 @@ namespace Chapeau.Services
             }
             catch (Exception ex)
             {
-                // Consider logging the exception
+                // Consider logging the exception if I have time lol
                 throw;
             }
         }
@@ -43,7 +43,6 @@ namespace Chapeau.Services
             }
             catch (Exception ex)
             {
-                // Consider logging the exception
                 throw;
             }
         }
@@ -56,7 +55,6 @@ namespace Chapeau.Services
             }
             catch (Exception ex)
             {
-                // Consider logging the exception
                 throw;
             }
         }
@@ -73,7 +71,6 @@ namespace Chapeau.Services
             }
             catch (Exception ex)
             {
-                // Consider logging the exception
                 throw;
             }
         }
@@ -82,18 +79,18 @@ namespace Chapeau.Services
         {
             try
             {
-                // Check for any orders (pending or completed)
+                // Check for any orders (pending or completed)  Using Lazy to avoid circular dependency issues
                 var order = _lazyOrdersService.Value.GetByID(tableId);
                 var orderStatus = _lazyOrdersService.Value.GetTableOrderStatus(tableId);
 
                 bool shouldBeOccupied = false;
 
-                // Case 1: Has any order that's not completed
+                // Has any order that's not completed?
                 if (order != null && !order.IsCompleted)
                 {
                     shouldBeOccupied = true;
                 }
-                // Case 2: Has any drinks or food in any prep status
+                // Has any drinks or food in any prep status?
                 if (orderStatus.HasDrinks || orderStatus.HasFood)
                 {
                     shouldBeOccupied = true;
@@ -113,7 +110,6 @@ namespace Chapeau.Services
             }
             catch (Exception ex)
             {
-                // Consider logging the exception
                 throw;
             }
         }
@@ -164,7 +160,6 @@ namespace Chapeau.Services
             }
             catch (Exception ex)
             {
-                // Consider logging the exception
                 throw;
             }
         }
@@ -185,7 +180,6 @@ namespace Chapeau.Services
             }
             catch (Exception ex)
             {
-                // Consider logging the exception
                 throw;
             }
         }
@@ -210,7 +204,7 @@ namespace Chapeau.Services
                     TableOrderStatuses = new Dictionary<int, TableOrderStatus>()
                 };
 
-                // Process each available table
+                // Process each available tabel
                 foreach (var table in viewModel.AvailableTables)
                 {
                     var orderStatus = _lazyOrdersService.Value.GetTableOrderStatus(table.TableID);
@@ -224,12 +218,11 @@ namespace Chapeau.Services
             }
             catch (Exception ex)
             {
-                // Consider logging the exception
                 throw;
             }
         }
 
-        // Additional helper method to improve the SetStatus method
+        // Additional helper method to improve the SetStatus method, kinda force it
         public bool CanChangeTableStatus(int tableId, Status status)
         {
             // If trying to free a table, check if it can be freed or nein

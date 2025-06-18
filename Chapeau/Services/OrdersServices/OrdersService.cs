@@ -34,7 +34,14 @@ namespace Chapeau.Services.OrdersServices
 
         public void ChangeOrderStatus(int orderID, bool isCompleted)
         {
-            _ordersRepo.ChangeOrderStatus(orderID, isCompleted);
+            try
+            {
+                _ordersRepo.ChangeOrderStatus(orderID, isCompleted);
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
 
         public Orders? GetByID(int tableId)

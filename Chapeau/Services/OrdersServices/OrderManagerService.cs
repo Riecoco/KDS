@@ -22,53 +22,79 @@ namespace Chapeau.Services.OrdersServices
         //takes any list of orders and initializes it with ordered items and menu items.
         private List<Orders> PrepareOrders(List<Orders> orders, Role role)
         {
-            // get the ordered items and initialise the menu items inside them
-            var orderedItems = _orderedItemService.GetItemsByRole(role);
-            _menuItemService.InitializeMenuItem(orderedItems);
+            try
+            {
+                var orderedItems = _orderedItemService.GetItemsByRole(role); // get the ordered items and initialise the menu items inside them
+                _menuItemService.InitializeMenuItem(orderedItems);
 
-            // group the ordered items by order id and assign them to each order in the list of orders
-            var grouped = _orderedItemService.GroupOrderedItemsByOrderId(orderedItems);
+                var grouped = _orderedItemService.GroupOrderedItemsByOrderId(orderedItems); // group the ordered items by order id and assign them to each order in the list of orders
 
-            //categorize the grouped items
-            CategorizeItems(orders, grouped);
-            return orders;
+                CategorizeItems(orders, grouped); //categorize the grouped items
+                return orders;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return orders;
+            }
         }
 
         private void CategorizeItems(List<Orders> orders, Dictionary<int, List<OrderedItem>> orderedItems)
         {
-            foreach (var order in orders)
+            try
             {
-                //check for any ordered items in the list for the particular order if there are store them in items then...
-                if (orderedItems.TryGetValue(order.OrderID, out var items))
+                foreach (var order in orders)
                 {
-                    foreach (var item in items)
+                    //check for any ordered items in the list for the particular order if there are store them in items then...
+                    if (orderedItems.TryGetValue(order.OrderID, out var items))
                     {
-                        var category = item.MenuItem?.Category; //get the category of the menu item
-                        if (category == null) //skip the item if the category doesn't exist
-                            continue;
-
-                        if (!order.CategorizedItems.ContainsKey(category.Value)) //if the dictionary doesn't already have this category as a key
+                        foreach (var item in items)
                         {
-                            order.CategorizedItems[category.Value] = new List<OrderedItem>(); //make a new list of ordered items for that category; .Value used because menuitem is nullable
+                            var category = item.MenuItem?.Category; //get the category of the menu item
+                            if (category == null) //skip the item if the category doesn't exist
+                                continue;
+                            if (!order.CategorizedItems.ContainsKey(category.Value)) //if the dictionary doesn't already have this category as a key
+                            {
+                                order.CategorizedItems[category.Value] = new List<OrderedItem>(); //make a new list of ordered items for that category; .Value used because menuitem is nullable
+                            }
+                            order.CategorizedItems[category.Value].Add(item); //add the item to the category
                         }
-
-                        order.CategorizedItems[category.Value].Add(item); //add the item to the category
                     }
                 }
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
             }
         }
 
 
         public List<Orders> GrabRunningOrders(Role role)
         {
-            var orders = _ordersService.GetRunning(role);
-            return PrepareOrders(orders, role);
+            try
+            {
+                var orders = _ordersService.GetRunning(role);
+                return PrepareOrders(orders, role);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return new List<Orders>();
+            }
         }
 
         public List<Orders> GrabCompletedOrders(Role role)
         {
-            var orders = _ordersService.GetCompleted(role);
-            return PrepareOrders(orders, role);
+            try
+            {
+                var orders = _ordersService.GetCompleted(role);
+                return PrepareOrders(orders, role);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return new List<Orders>();
+            }
         }
     }
 }

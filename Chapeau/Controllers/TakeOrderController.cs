@@ -12,7 +12,6 @@ namespace Chapeau.Controllers
 {
     public class TakeOrderController : Controller
     {
-        private readonly IMenuFilterRepository _menuFilter;
         private readonly ITableRepository _tableRepository;
         private readonly IOrdersRepo _ordersRepo;
         private readonly IOrderedItemRepo _orderedItemRepo;
@@ -59,8 +58,8 @@ namespace Chapeau.Controllers
         {
             try
             {
+                //start new order
                 var newOrder = new Orders(0, tableId, false, DateTime.Now, null);
-                // _ordersRepo.StartNewOrder(newOrder);
 
                 return RedirectToAction("IndexOrder", new { tableId });
             }
@@ -84,6 +83,7 @@ namespace Chapeau.Controllers
                     return RedirectToAction("IndexOrder");
                 }
 
+                //convert to list 
                 var newItems = JsonSerializer.Deserialize<List<OrderedItemDto>>(orderItemsJson);
                 var currentTable = _tableRepository.GetTableById(tableId);
                 if (newItems == null || !newItems.Any())

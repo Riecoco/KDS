@@ -147,13 +147,13 @@ namespace Chapeau.Repositories.OrdersRepos
                 using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
                     string query = @"
-            UPDATE ORDERED_ITEM
-            SET Quantity = @Quantity,
-                Note = @Note,
-                PrepStatus = @PrepStatus,
-                Name = @Name,
-                Price = @Price
-            WHERE OrderedItemID = @OrderedItemID";
+                    UPDATE ORDERED_ITEM
+                    SET Quantity = @Quantity,
+                    Note = @Note,
+                    PrepStatus = @PrepStatus,
+                    Name = @Name,
+                    Price = @Price
+                    WHERE OrderedItemID = @OrderedItemID";
 
                     using (SqlCommand command = new SqlCommand(query, connection))
                     {
@@ -216,7 +216,7 @@ namespace Chapeau.Repositories.OrdersRepos
 
 
 
-
+        //is here cause the controller
         public List<OrderedItem> GetByOrderId(int orderId)
         {
             try
@@ -224,19 +224,19 @@ namespace Chapeau.Repositories.OrdersRepos
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
                     string query = @"
-                SELECT 
-                    oi.OrderedItemID,
-                    oi.OrderID,
-                    oi.ItemID,
-                    mi.Name,
-                    mi.Price,
-                    oi.PrepStatus,
-                    oi.CreatedAt,
-                    oi.Quantity,
-                    oi.Note
-                FROM ORDERED_ITEM oi
-                JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
-                WHERE oi.OrderID = @OrderID";
+                    SELECT 
+                        oi.OrderedItemID,
+                        oi.OrderID,
+                        oi.ItemID,
+                        mi.Name,
+                        mi.Price,
+                        oi.PrepStatus,
+                        oi.CreatedAt,
+                        oi.Quantity,
+                        oi.Note
+                    FROM ORDERED_ITEM oi
+                    JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
+                    WHERE oi.OrderID = @OrderID";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
@@ -270,24 +270,24 @@ namespace Chapeau.Repositories.OrdersRepos
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
                     string query = @"
-                SELECT 
-                    oi.OrderedItemID,
-                    oi.OrderID,
-                    oi.ItemID,
-                    mi.Name,
-                    mi.Price,
-                    oi.PrepStatus,
-                    oi.CreatedAt,
-                    oi.Quantity,
-                    oi.Note
-                FROM ORDERED_ITEM oi
-                JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
-                WHERE oi.OrderID = (
-                    SELECT TOP 1 o.OrderID
-                    FROM ORDERS o
-                    WHERE o.TableID = @TableID AND (o.IsCompleted IS NULL OR o.IsCompleted = 0)
-                    ORDER BY o.OrderedAt DESC
-                )";
+                    SELECT 
+                        oi.OrderedItemID,
+                        oi.OrderID,
+                        oi.ItemID,
+                        mi.Name,
+                        mi.Price,
+                        oi.PrepStatus,
+                        oi.CreatedAt,
+                        oi.Quantity,
+                        oi.Note
+                    FROM ORDERED_ITEM oi
+                    JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
+                    WHERE oi.OrderID = (
+                        SELECT TOP 1 o.OrderID
+                        FROM ORDERS o
+                        WHERE o.TableID = @TableID AND (o.IsCompleted IS NULL OR o.IsCompleted = 0)
+                        ORDER BY o.OrderedAt DESC
+                    )";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
@@ -342,10 +342,10 @@ namespace Chapeau.Repositories.OrdersRepos
                 using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
                     string query = @"
-            INSERT INTO ORDERED_ITEM 
-            (OrderID, ItemID, Quantity, PrepStatus, CreatedAt, Note)
-            VALUES 
-            (@OrderID, @ItemID, @Quantity, @PrepStatus, @CreatedAt, @Note)";
+                INSERT INTO ORDERED_ITEM 
+                (OrderID, ItemID, Quantity, PrepStatus, CreatedAt, Note)
+                VALUES 
+                (@OrderID, @ItemID, @Quantity, @PrepStatus, @CreatedAt, @Note)";
 
                     using (SqlCommand command = new SqlCommand(query, connection))
                     {

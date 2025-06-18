@@ -200,7 +200,7 @@ namespace Chapeau.Repositories.OrdersRepos
             catch (Exception ex)
             {
                 // Aquí puedes loguear el error o manejarlo según convenga
-                throw new Exception($"Error al obtener la orden para la mesa {tableId}: {ex.Message}", ex);
+                throw new Exception($"Error at getting the table {tableId}: {ex.Message}", ex);
             }
         }
          public void StartNewOrder(Orders order)
@@ -226,6 +226,7 @@ namespace Chapeau.Repositories.OrdersRepos
 
                         connection.Open();
                         object result = command.ExecuteScalar();
+                        //q
                         if (result != null && int.TryParse(result.ToString(), out int newOrderId))
                         {
                             order.OrderID = newOrderId;
@@ -235,7 +236,7 @@ namespace Chapeau.Repositories.OrdersRepos
             }
             catch (Exception ex)
             {
-                throw new Exception($"Error al iniciar nueva orden para la mesa {order.TableID}: {ex.Message}", ex);
+                throw new Exception($"Error to start the table {order.TableID}: {ex.Message}", ex);
             }
         }
 

@@ -137,47 +137,8 @@ namespace Chapeau.Repositories.OrdersRepos
                 cmd.ExecuteNonQuery();
             }
         }
-        public void Note(int orderedItemId, string note)
-        {
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                string query = "UPDATE ORDERED_ITEM SET Note = @Note WHERE OrderedItemID = @OrderedItemID";
+   
 
-                using (SqlCommand command = new SqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@Note", note ?? string.Empty);
-                    command.Parameters.AddWithValue("@OrderedItemID", orderedItemId);
-
-                    connection.Open();
-                    command.ExecuteNonQuery();
-                }
-            }
-        }
-
-        public decimal GetPrice(int orderId)
-        {
-            decimal total = 0m;
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                string query = @"
-            SELECT SUM(m.Price * oi.Quantity) AS TotalPrice
-            FROM ORDERED_ITEM oi
-            INNER JOIN MENU_ITEM m ON oi.ItemID = m.ItemID
-            WHERE oi.OrderID = @OrderID";
-
-                using (SqlCommand command = new SqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@OrderID", orderId);
-                    connection.Open();
-                    object result = command.ExecuteScalar();
-                    if (result != DBNull.Value && result != null)
-                    {
-                        total = Convert.ToDecimal(result);
-                    }
-                }
-            }
-            return total;
-        }
 
         public void Update(OrderedItem item)
         {
@@ -224,24 +185,7 @@ namespace Chapeau.Repositories.OrdersRepos
             }
         }
 
-        public void UpdatedQuantity(OrderedItem item)
-        {
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                string insertQuery = @"
-                            INSERT INTO ORDERED_ITEM (OrderID, ItemID, Quantity)
-                            VALUES (@OrderID, @ItemID, @Quantity)";
 
-                using (SqlCommand insertCmd = new SqlCommand(insertQuery, connection))
-                {
-                    insertCmd.Parameters.AddWithValue("@OrderID", item.OrderID);
-                    insertCmd.Parameters.AddWithValue("@ItemID", item.ItemID);
-                    insertCmd.Parameters.AddWithValue("@Quantity", item.Quantity);
-
-                    insertCmd.ExecuteNonQuery();
-                }
-            }
-        }
 
         public List<OrderedItem> GetByOrderId(int orderId)
         {
@@ -356,49 +300,7 @@ namespace Chapeau.Repositories.OrdersRepos
             }
         }
 
-        public void RemoveAllItemsFromOrder(int orderId)
-        {
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                string query = "DELETE FROM ORDERED_ITEM WHERE OrderID = @OrderID";
 
-                using (SqlCommand command = new SqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@OrderID", orderId);
-                    connection.Open();
-                    command.ExecuteNonQuery();
-                }
-            }
-        }
-        public void Add(OrderedItem item)
-        {
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                string checkQuery = @"
-                    SELECT Quantity FROM ORDERED_ITEM 
-                    WHERE OrderID = @OrderID AND ItemID = @ItemID";
-
-                using (SqlCommand checkCmd = new SqlCommand(checkQuery, connection))
-                {
-                    checkCmd.Parameters.AddWithValue("@OrderID", item.OrderID);
-                    checkCmd.Parameters.AddWithValue("@ItemID", item.ItemID);
-
-                    connection.Open();
-                    object result = checkCmd.ExecuteScalar();
-
-                    if (result != null)
-                    {
-                        int currentQty = (int)result;
-                        Update(item);
-                    }
-                    else
-                    {
-                        UpdatedQuantity(item);
-                    }
-                    connection.Close();
-                }
-            }
-        }
 
 
     }

@@ -11,9 +11,7 @@ namespace Chapeau.Repositories.Menu
 
         ServingOptionsModel? GetByID(int ServtypeID);
 
-        void Add(ServingOptionsModel servingOptions);
-        void Update(ServingOptionsModel servingOptions);
-        void Delete(ServingOptionsModel servingOptions);
+  
         ServingOptionsModel? ReadServingOption(SqlDataReader reader);
     }
 

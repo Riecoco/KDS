@@ -70,12 +70,7 @@ namespace Chapeau.Repositories.Menu
         }
 
 
-        public void Add(DrinkDetailsModel drinkDetails) { }
-
-        public void Update(DrinkDetailsModel drinkDetails) { }
-
-
-        public void Delete(DrinkDetailsModel drinkDetails) { }
+    
 
     }
 }

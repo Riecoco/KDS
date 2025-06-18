@@ -99,9 +99,7 @@ namespace Chapeau.Repositories
             }
             return items;
         }
-        public void Add(MenuItemModel menuItem) { }
-        public void Update(MenuItemModel menuItem) { }
-        public void Delecte(MenuItemModel menuItem) { }
+
 
         //Nana Yaa's code
         public void InitializeMenuItem (List<Models.OrdersModels.OrderedItem> orderedItems)

@@ -37,7 +37,6 @@ namespace Chapeau.Services.OrdersServices
             _ordersRepo.ChangeOrderStatus(orderID, isCompleted);
         }
 
-        //Micaela's methods
         public Orders? GetByID(int tableId)
         {
             return _ordersRepo.GetByID(tableId);

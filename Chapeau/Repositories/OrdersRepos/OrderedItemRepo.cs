@@ -320,9 +320,9 @@ namespace Chapeau.Repositories.OrdersRepos
                     OrderedItemID = reader.GetInt32(0),
                     OrderID = reader.GetInt32(1),
                     ItemID = reader.GetInt32(2),
-                    Name = reader.GetString(3),  // mi.Name
-                    Price = reader.GetDecimal(4), // mi.Price
-                    Status = Enum.Parse<PrepStatus>(reader.GetString(5)), // oi.PrepStatus
+                    Name = reader.GetString(3),  
+                    Price = reader.GetDecimal(4),
+                    Status = Enum.Parse<PrepStatus>(reader.GetString(5)), 
                     CreatedAt = reader.GetDateTime(6),
                     Quantity = reader.GetInt32(7),
                     Note = reader.IsDBNull(8) ? null : reader.GetString(8)

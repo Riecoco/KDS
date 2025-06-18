@@ -10,7 +10,6 @@ namespace Chapeau.Services.OrdersServices
         List<Orders> GetCompleted(Role role);
         void ChangeOrderStatus(int orderID, bool isCompleted);
 
-        //Micaela's methods
         Orders? GetByID(int tableId);
         void Add(Orders order);
         void Update(Orders order);

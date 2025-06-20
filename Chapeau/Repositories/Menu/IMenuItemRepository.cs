@@ -1,6 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using Chapeau.Models;
 using Chapeau.Enums;
+using Chapeau.Models.OrdersModels;
 namespace Chapeau.Repositories
 {
     public interface IMenuItemRepository
@@ -9,7 +10,7 @@ namespace Chapeau.Repositories
         MenuItemModel? GetById(int ItemId);
 
         List<MenuItemModel> GetByCategory(Category category);
-
+        void ReduceStockAfterOrder(Orders orders);
 
         MenuItemModel? ReadMenuItem(SqlDataReader reader);
 

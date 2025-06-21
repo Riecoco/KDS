@@ -1,4 +1,6 @@
-﻿namespace Chapeau.Models.OrdersModels
+
+namespace Chapeau.Models.OrdersModels
+using Chapeau.Enums;
 {
     public class Order
     {
@@ -22,6 +24,7 @@
             {
                 TimeSpan waitingTime = OrderedAt - DateTime.Now;
                 return waitingTime.ToString(@"hh\:mm\:ss");//converts timespan to hh:mm:ss format
+
             }
         }
         //I'm leaving these for Hana to figure out
@@ -41,11 +44,15 @@
                         //add the total price to amount
                         amount = amount + totalPricePerItem;
                     }
+                    //add the total price to amount
+                    amount = amount + item.TotalPrice;
+
                 }
                 return amount;
             }
         }
 
-        public List<OrderedItem> Items { get; set; } = new List<OrderedItem>();
+        public List<OrderItem> Items { get; set; } = new List<OrderItem>();
+
     }
 }

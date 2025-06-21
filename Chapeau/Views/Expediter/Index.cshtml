@@ -1,5 +1,5 @@
-﻿@using Chapeau.Enums
-@model IEnumerable<Chapeau.Models.OrdersModels.Orders>
+﻿@using Chapeau.Enums;
+@model Chapeau.ViewModels.OrderViewModel;
 @{
     ViewData["Title"] = "Expediter";
     User? loggedInUser = (User?)ViewData["loggedInUser"];
@@ -22,12 +22,14 @@
 
 @*Display Orders*@
 <div class="container mt-4">
+
     <partial name="_ErrorMessage" />
+
     <div class="row d-flex">
         @{
             if (Model != null)
             {
-                foreach (var order in Model)
+                foreach (var order in Model.Orders)
                 {
                     <div class="col-md-4 mb-3">
                         <div class="card custom-card">
@@ -42,88 +44,67 @@
                             </div>
 
                             <div class="card-body pt-0 px-3 pb-3">
-                                @if (order.IsCompleted == false)
-                                {
-                                    <div class="d-flex justify-content-between my-1">
-                                        <form asp-controller="Expediter" asp-action="ChangeAllToPreparing" method="post" class="d-inline">
-                                            <input type="hidden" name="orderID" value="@order.OrderID" />
-                                            <button class="btn @(order.AllAre(PrepStatus.Preparing))" type="submit">
-                                                Mark All As Preparing
-                                            </button>
-                                        </form>
-                                        <form asp-controller="Expediter" asp-action="ChangeAllToReady" method="post" class="d-inline">
-                                            <input type="hidden" name="orderID" value="@order.OrderID" />
-                                            <button class="btn @(order.AllAre(PrepStatus.Ready_to_serve))" type="submit">
-                                                Mark All As Ready
-                                            </button>
-                                        </form>
-                                    </div>
-                                }
 
-                                @foreach (var group in order.CategorizedItems)
-                                {
-                                    @if (order.IsCompleted == false)
+                                @{
+                                    var itemsByCourse = Model.GetItemsByCourse(order);
+
+                                    foreach (var keyValuePair in itemsByCourse)
                                     {
-                                        <h3 class="mt-4">@group.Key</h3>
-                                        <div class="d-flex justify-content-between my-1">
-                                            <form asp-controller="Expediter" asp-action="MarkInPrep" method="post" class="d-inline">
-                                                <input type="hidden" name="orderID" value="@order.OrderID" />
-                                                <input type="hidden" name="category" value="@group.Key" />
-                                                <button class="btn @(order.CategoryIs(group.Key, PrepStatus.Preparing))" type="submit">
-                                                    Mark As Preparing
-                                                </button>
-                                            </form>
-                                            <form asp-controller="Expediter" asp-action="MarkReady" method="post" class="d-inline">
-                                                <input type="hidden" name="orderID" value="@order.OrderID" />
-                                                <input type="hidden" name="category" value="@group.Key" />
-                                                <button class="btn @(order.CategoryIs(group.Key, PrepStatus.Ready_to_serve))" type="submit">
-                                                    Mark As Ready
-                                                </button>
-                                            </form>
-                                        </div>
-                                    }
-                                    foreach (var item in group.Value)
-                                    {
-                                        <div class="row align-items-start mb-2">
-                                            <div class="col-auto">
-                                                <p>@item.Quantity</p>
+                                        var course = keyValuePair.Key;
+                                        var items = keyValuePair.Value;
+
+                                        @*Order Status Buttons*@
+                                        @if (ViewData["IsCompletedView"] is not true)
+                                        {
+                                            <partial name="_ChangeOrderStatus" model="items" />
+                                        }
+
+                                        <h3 class="mt-4">@course</h3>
+
+                                        @*Course Status Buttons*@
+                                        @if (ViewData["IsCompletedView"] is not true)
+                                        {
+                                            <div class="d-flex justify-content-between my-1">
+                                                <form asp-controller="Expediter" asp-action="MarkInPrep" method="post" class="d-inline">
+                                                    <input type="hidden" name="orderID" value="@order.OrderID" />
+                                                    <input type="hidden" name="category" value="@course" />
+                                                    <button class="btn @(order.Items.Where(i => i.Course == course).All(oi => oi.Status == PrepStatus.Preparing) ? "btn-dark" : "btn-outline-dark")" type="submit">
+                                                        Mark As Preparing
+                                                    </button>
+                                                </form>
+                                                <form asp-controller="Expediter" asp-action="MarkReady" method="post" class="d-inline">
+                                                    <input type="hidden" name="orderID" value="@order.OrderID" />
+                                                    <input type="hidden" name="category" value="@course" />
+                                                    <button class="btn @(order.Items.Where(i => i.Course == course).All(oi => oi.Status == PrepStatus.Ready_to_serve) ? "btn-dark" : "btn-outline-dark")" type="submit">
+                                                        Mark As Ready
+                                                    </button>
+                                                </form>
                                             </div>
-                                            <div class="col">
-                                                <p class="mb-1">@item.MenuItem?.Name</p>
-                                                @if (order.IsCompleted == false)
-                                                {
-                                                    <div class="d-flex justify-content-between mb-1">
-                                                        <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
-                                                            <input type="hidden" name="orderedItemID" value=@item.OrderedItemID />
-                                                            <input type="hidden" name="status" value="0" />
-                                                            <button class="btn @(item.ItemIs(PrepStatus.Ordered))" type="submit">
-                                                                <img src="~/images/sticky-note_17576035.png" alt="note" width="25px" height="25px"/>
-                                                            </button>
-                                                        </form>
-                                                        <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
-                                                            <input type="hidden" name="orderedItemID" value=@item.OrderedItemID />
-                                                            <input type="hidden" name="status" value="1" />
-                                                            <button class="btn @(item.ItemIs(PrepStatus.Preparing))" type="submit">
-                                                                <img src="~/images/chef-hat_5827729.png" alt="note" width="25px" height="25px" />
-                                                            </button>
-                                                        </form>
-                                                        <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
-                                                            <input type="hidden" name="orderedItemID" value=@item.OrderedItemID />
-                                                            <input type="hidden" name="status" value="2" />
-                                                            <button class="btn @(item.ItemIs(PrepStatus.Ready_to_serve))" type="submit">
-                                                                <img src="~/images/restaurant_5092142.png" alt="note" width="25px" height="25px" />
-                                                            </button>
-                                                        </form>
-                                                    </div>
-                                                }
-                                                <p>Status: @item.Status</p>
+                                        }
+                                        foreach (var item in items)
+                                        {
+                                            <div class="row align-items-start mb-2">
+                                                <div class="col-auto">
+                                                    <p>@item.Quantity</p>
+                                                </div>
+                                                <div class="col">
+                                                    <p class="mb-1">@item.MenuItem?.Name</p>
+
+                                                    @*OrderItem Status buttons*@
+                                                    @if (ViewData["IsCompletedView"] is not true)
+                                                    {
+                                                        <partial name="_ChangeItemStatus" model="item" />
+                                                    }
+
+                                                    <p>Status: @item.Status</p>
+                                                </div>
                                             </div>
-                                        </div>
+                                        }
                                     }
                                 }
 
                                 @*Only show the toggle switch for completed orders so that it can be recalled and not completed*@
-                                @if (order.IsCompleted == true)
+                                @if (ViewData["IsCompletedView"] is true)
                                 {
                                     <form asp-controller="Expediter" asp-action="ChangeOrderStatus" method="post">
                                         <label class="switch">

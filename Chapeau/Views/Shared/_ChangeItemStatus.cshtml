@@ -1,0 +1,26 @@
+﻿@model Chapeau.Models.OrdersModels.OrderItem
+@{
+}
+<div class="d-flex justify-content-between mb-1">
+    <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
+        <input type="hidden" name="orderedItemID" value=@Model.OrderedItemID />
+        <input type="hidden" name="status" value="0" />
+        <button class="btn @(Model.Status == Chapeau.Enums.PrepStatus.Ordered ? "btn-dark" : "btn-outline-dark")" type="submit">
+            <img src="~/images/sticky-note_17576035.png" alt="note" width="25px" height="25px" />
+        </button>
+    </form>
+    <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
+        <input type="hidden" name="orderedItemID" value=@Model.OrderedItemID />
+        <input type="hidden" name="status" value="1" />
+        <button class="btn @(Model.Status == Chapeau.Enums.PrepStatus.Preparing ? "btn-dark" : "btn-outline-dark")" type="submit">
+            <img src="~/images/chef-hat_5827729.png" alt="note" width="25px" height="25px" />
+        </button>
+    </form>
+    <form asp-controller="Expediter" asp-action="ChangePrepStatus" method="post">
+        <input type="hidden" name="orderedItemID" value=@Model.OrderedItemID />
+        <input type="hidden" name="status" value="2" />
+        <button class="btn @(Model.Status == Chapeau.Enums.PrepStatus.Ready_to_serve ? "btn-dark" : "btn-outline-dark")" type="submit">
+            <img src="~/images/restaurant_5092142.png" alt="note" width="25px" height="25px" />
+        </button>
+    </form>
+</div>

@@ -167,7 +167,7 @@ namespace Chapeau.Controllers
                 var setup = _paymentSetups[tableId];
                 var remaining = setup.TotalWithTip - alreadyPaid;
 
-                var vm = new SplitPaymentViewModel
+                var vm = new SplitPaymentViewModel // make a new method to call this and makeit shorter, it shoud be a private method
                 {
                     TableID = tableId,
                     TotalAmount = setup.TotalAmount,

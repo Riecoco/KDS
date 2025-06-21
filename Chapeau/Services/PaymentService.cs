@@ -2,7 +2,7 @@ using Chapeau.Models;
 using Chapeau.Repositories.Payment_and_Bill_Repo;
 using Chapeau.Services.OrdersServices;
 using Chapeau.ViewModels;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient; // must be removed from here, onlu repo is connected to databse
 
 
 namespace Chapeau.Services

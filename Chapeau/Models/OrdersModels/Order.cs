@@ -1,6 +1,6 @@
-﻿using Chapeau.Enums;
 
 namespace Chapeau.Models.OrdersModels
+using Chapeau.Enums;
 {
     public class Order
     {
@@ -17,13 +17,14 @@ namespace Chapeau.Models.OrdersModels
         public int TableID { get; set; }
         public DateTime OrderedAt { get; set; }
         public bool IsCompleted { get; set; }
-        public string? Feedback { get; set; }
+        public string? Feedback { get; set; } // must be deleted it belongs to payment
         public string WaitingTime
         {
             get
             {
                 TimeSpan waitingTime = OrderedAt - DateTime.Now;
-                return waitingTime.ToString(@"hh\:mm\:ss");
+                return waitingTime.ToString(@"hh\:mm\:ss");//converts timespan to hh:mm:ss format
+
             }
         }
         //I'm leaving these for Hana to figure out
@@ -36,13 +37,22 @@ namespace Chapeau.Models.OrdersModels
                 decimal amount = 0;
                 foreach(var item in Items)
                 {
+                    //calculate the totalprice of each item
+                    if(item.MenuItem != null)
+                    {
+                        decimal totalPricePerItem = item.MenuItem.Price * item.Quantity;
+                        //add the total price to amount
+                        amount = amount + totalPricePerItem;
+                    }
                     //add the total price to amount
                     amount = amount + item.TotalPrice;
+
                 }
                 return amount;
             }
         }
 
         public List<OrderItem> Items { get; set; } = new List<OrderItem>();
+
     }
 }

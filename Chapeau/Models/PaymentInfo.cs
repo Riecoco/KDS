@@ -9,8 +9,8 @@ namespace Chapeau.Models
         public PaymentMethod PaymentMethod { get; set; } // Enum
         public DateTime PaymentDatetime { get; set; } = DateTime.Now;
         public decimal TotalAmountToPay { get; set; }
-        public decimal VATLow { get; set; }
-        public decimal VATHigh { get; set; }
+        public decimal VATLow { get; set; } // remove use in order
+        public decimal VATHigh { get; set; } //remove use in order
         public string? Feedback { get; set; }
         public int TableID { get; set; }
         public int OrderID { get; set; }

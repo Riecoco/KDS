@@ -26,6 +26,8 @@ namespace Chapeau
             builder.Services.AddScoped<IOrdersService, OrdersService>(); //These three lines went from Singleton to Scoped to ensure proper lifecycle management 
             builder.Services.AddScoped<IOrderedItemService, OrderedItemService>();
             builder.Services.AddScoped<IOrderManagerService, OrderManagerService>();
+            builder.Services.AddSingleton<IOrderService, OrderService>();
+            builder.Services.AddSingleton<IOrderRepository, OrderRepository>();
 
             // ✅ YOUR CODE — Corrected to Scoped
             builder.Services.AddScoped<IPaymentService, PaymentService>();

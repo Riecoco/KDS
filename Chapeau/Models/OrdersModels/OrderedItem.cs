@@ -7,7 +7,6 @@ namespace Chapeau.Models.OrdersModels
     {
         public int OrderedItemID { get; set; }
         public int OrderID { get; set; }
-
         public int ItemID { get; set; }
         public PrepStatus Status { get; set; }
         public DateTime CreatedAt { get; set; }

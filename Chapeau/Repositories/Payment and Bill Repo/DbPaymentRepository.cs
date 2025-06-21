@@ -3,6 +3,7 @@ using Chapeau.Models;
 
 namespace Chapeau.Repositories.Payment_and_Bill_Repo
 {
+    //remove try catch ,  keep it just in controller
     public class DbPaymentRepository : IPaymentRepository
     {
 

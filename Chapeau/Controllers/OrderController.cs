@@ -32,7 +32,7 @@ namespace Chapeau.Controllers
         }
 
         [HttpPost]
-        public IActionResult FinishPayment(PaymentInfo payment)
+        public IActionResult FinishPayment(PaymentInfo payment) // move it to the
         {
             try
             {

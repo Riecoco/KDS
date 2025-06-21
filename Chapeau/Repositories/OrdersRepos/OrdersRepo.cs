@@ -135,55 +135,33 @@ namespace Chapeau.Repositories.OrdersRepos
         //Hanieh Method
         public OrderSummary GetOrderSummary(int tableId)
         {
-            var items = new List<OrderItemSummary>();
-
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 string query = @"
-            SELECT 
-                o.OrderID,
-                mi.Name,
-                oi.Quantity,
-                mi.Price,
-                COALESCE(at.VATRate, 0.00) AS VATRate
-            FROM ORDERS o
-            JOIN ORDERED_ITEM oi ON o.OrderID = oi.OrderID
-            JOIN MENU_ITEM mi ON oi.ItemID = mi.ItemID
-            LEFT JOIN ALCOHOL_TAX at ON mi.IsAlcoholic = at.IsAlcoholic
-            WHERE o.OrderID = (
-                SELECT TOP 1 OrderID
-                FROM ORDERS
-                WHERE TableID = @TableID AND IsCompleted = 0
-                ORDER BY OrderedAt DESC
-            );";
+        SELECT 
+            o.OrderID
+        FROM ORDERS o
+        WHERE o.TableID = @TableID AND o.IsCompleted = 0
+        ORDER BY o.OrderedAt DESC";
 
                 using SqlCommand command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@TableID", tableId);
 
                 connection.Open();
-                int? orderId = null; // <--- new variable to capture the OrderID
+                int? orderId = null;
 
                 using SqlDataReader reader = command.ExecuteReader();
-                while (reader.Read())
+                if (reader.Read())
                 {
-                    if (orderId == null)
-                        orderId = reader.GetInt32(0); // <--- get OrderID from first column
-
-                    items.Add(new OrderItemSummary
-                    {
-                        ItemName = reader.GetString(1),       // shifted by 1
-                        Quantity = reader.GetInt32(2),
-                        UnitPrice = reader.GetDecimal(3),
-                        VATRate = reader.GetDecimal(4)
-                    });
+                    orderId = reader.GetInt32(0);
                 }
-
 
                 return new OrderSummary
                 {
                     TableID = tableId,
                     OrderID = orderId ?? 0,
-                    Items = items
+                    Items = new List<OrderSummary>(), // No item details, just an empty list or as required
+                    // Set other OrderSummary properties as needed
                 };
             }
         }

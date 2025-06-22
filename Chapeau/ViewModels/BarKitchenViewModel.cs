@@ -2,9 +2,9 @@
 using Chapeau.Models.OrdersModels;
 namespace Chapeau.ViewModels
 {
-    public class OrderViewModel
+    public class BarKitchenViewModel
     {
-        public OrderViewModel(List<Order> orders)
+        public BarKitchenViewModel(List<Order> orders)
         {
             Orders = orders;
         }
@@ -18,21 +18,6 @@ namespace Chapeau.ViewModels
                 .GroupBy(i => i.Course)
                 .ToDictionary(g => g.Key, g => g.ToList());
         }
-
-        //public string AllItemsAre()
-        //{
-
-        //}
-
-        //public string CourseIs()
-        //{
-
-        //}
-
-        //public string ItemIs()
-        //{
-
-        //}
         
     }
 }

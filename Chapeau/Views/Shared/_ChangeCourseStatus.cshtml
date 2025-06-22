@@ -1,0 +1,22 @@
+﻿@model Chapeau.ViewModels.CourseStatusViewModel
+@{
+}
+
+<div class="d-flex justify-content-between my-1">
+    <form asp-controller="BarKitchen" asp-action="MarkInPrep" method="post" class="d-inline">
+        <input type="hidden"
+               name="orderID"
+               value="@Model.Order.OrderID" />
+        <input type="hidden" name="category" value="@Model.Course" />
+        <button class="btn @(Model.Order.Items.Where(i => i.Course == Model.Course).All(oi => oi.Status == Chapeau.Enums.PrepStatus.Preparing) ? "btn-dark" : "btn-outline-dark")" type="submit">
+            Mark As Preparing
+        </button>
+    </form>
+    <form asp-controller="BarKitchen" asp-action="MarkReady" method="post" class="d-inline">
+        <input type="hidden" name="orderID" value="@Model.Order.OrderID" />
+        <input type="hidden" name="category" value="@Model.Course" />
+        <button class="btn @(Model.Order.Items.Where(i => i.Course == Model.Course).All(oi => oi.Status == Chapeau.Enums.PrepStatus.Ready_to_serve) ? "btn-dark" : "btn-outline-dark")" type="submit">
+            Mark As Ready
+        </button>
+    </form>
+</div>

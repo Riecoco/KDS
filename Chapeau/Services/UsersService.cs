@@ -130,7 +130,7 @@ namespace Chapeau.Services
                 case Role.Chef:
                 case Role.Bartender:
                     result.RedirectAction = "Index";
-                    result.RedirectController = "Expediter";
+                    result.RedirectController = "BarKitchen";
                     break;
                 case Role.Manager:
                     result.RedirectAction = "Index";

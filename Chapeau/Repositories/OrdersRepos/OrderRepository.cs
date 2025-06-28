@@ -55,8 +55,8 @@ namespace Chapeau.Repositories.OrdersRepos
             ";
             //return drink orders for the bartender, else return food
             string returnOrdersForBarOrKitchen = user.Role == Role.Bartender
-                ? "WHERE MCI.CardID = 3"
-                : "WHERE MCI.CardID IN (1,2)";
+                ? "WHERE MCI.CardID = 3" //get drink
+                : "WHERE MCI.CardID IN (1,2)"; //get food (lunch,dinner)
 
             return selectStatement + " " + returnOrdersForBarOrKitchen + "ORDER BY O.OrderedAt";
         }
@@ -68,7 +68,7 @@ namespace Chapeau.Repositories.OrdersRepos
             int orderId = order.OrderID;
 
             //Find existing order
-            var existingOrder = GetOrderByOrderId(orderId, orders);
+            Order? existingOrder = GetOrderByOrderId(orderId, orders);
             if (existingOrder != null)
             {
                 if (!existingOrder.Items.Any(i => i.OrderedItemID == item.OrderedItemID))
@@ -189,7 +189,7 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
         //THE HELPER METHODS
-        private Models.OrdersModels.Order ReadOrder(SqlDataReader reader)
+        private Order ReadOrder(SqlDataReader reader)
         {
             int orderID = (int)reader["OrderID"];
             int tableID = (int)reader["TableID"];
@@ -200,7 +200,7 @@ namespace Chapeau.Repositories.OrdersRepos
 
         }
 
-        private Models.OrdersModels.OrderItem ReadOrderItem(SqlDataReader reader)
+        private OrderItem ReadOrderItem(SqlDataReader reader)
         {
             int orderedItemID = (int)reader["OrderedItemID"];
             int orderID = (int)reader["OrderID"];

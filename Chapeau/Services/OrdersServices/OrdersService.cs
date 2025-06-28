@@ -49,16 +49,16 @@ namespace Chapeau.Services.OrdersServices
             return _ordersRepo.GetByID(tableId);
         }
         //Hanieh's methods
-        public OrderSummary GetOrderSummary(int tableId)
-        {
-            return _ordersRepo.GetOrderSummary(tableId);
-        }
+        // public OrderSummary GetOrderSummary(int tableId)
+        // {
+        //     return _ordersRepo.GetOrderSummary(tableId);
+        // }
         
          //checks if the order is valid and has items
-        public bool IsValidOrder(OrderSummary? summary)
-        {
-            return summary != null && summary.Items != null && summary.Items.Any();
-        }
+        // public bool IsValidOrder(OrderSummary? summary)
+        // {
+        //     return summary != null && summary.Items != null && summary.Items.Any();
+        // }
         
         // Fernando's method for drink and food status test
         public TableOrderStatus GetTableOrderStatus(int tableId)

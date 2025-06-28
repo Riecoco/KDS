@@ -9,44 +9,85 @@ namespace Chapeau.Controllers
     public class PaymentController : Controller
     {
         private readonly IPaymentService _paymentService;
-        private readonly IOrdersService _ordersService;
+        private readonly IOrderService _orderService;
         private readonly ISplitPaymentService _splitPaymentService;
 
-        private static Dictionary<int, List<PaymentInfo>> _ongoingPayments = new();
-        private static Dictionary<int, SplitPaymentViewModel> _paymentSetups = new();
+        private static readonly Dictionary<int, List<PaymentInfo>> _ongoingPayments = new();
+        private static readonly Dictionary<int, SplitPaymentViewModel> _paymentSetups = new();
 
-        public PaymentController(IPaymentService paymentService, IOrdersService ordersService, ISplitPaymentService splitPaymentService)
+
+        public PaymentController(IPaymentService paymentService, IOrderService orderService, ISplitPaymentService splitPaymentService)
         {
-            _ordersService = ordersService;
+            _orderService = orderService;
             _paymentService = paymentService;
             _splitPaymentService = splitPaymentService;
         }
-
-        //splits the bill equally among a specified number of people
-        [HttpGet]
-        public IActionResult SplitBill(int tableId, decimal totalAmount)
+        [HttpPost]
+        public IActionResult FinishPayment(PaymentInfo payment) // move it to the
         {
             try
             {
-                var (vatLow, vatHigh) = _paymentService.GetVATFromTableID(tableId);
-                int people = 2; // the default number of people to split the bill
+                var order = _orderService.GetOrderWithDetails(payment.TableID);
 
-                var viewModel = new SplitPaymentViewModel
+                if (!_orderService.IsValidOrder(order))
+                    return RedirectToViewOrderWithError(payment.TableID, "❌ No active order found.");
+
+                _paymentService.PrepareSinglePaymentInfo(payment, order);
+
+                string? errorMessage;
+                bool success = _paymentService.FinishPayment(payment, out errorMessage);
+
+                if (success)
                 {
-                    TableID = tableId,
-                    TotalAmount = totalAmount,
-                    VATLow = vatLow,
-                    VATHigh = vatHigh,
-                    NumberOfPeople = people,
-                    PersonPayments = _splitPaymentService.GenerateSplitPeople(totalAmount, 0, people)
-                };
-                return View(viewModel);
+                    TempData["Message"] = "✅ Payment completed and table marked as free.";
+                    TempData["ShowPaymentModal"] = true;
+                    return View("~/Views/Payment/PaymentConfirmation.cshtml", new List<PaymentInfo> { payment });
+                }
+                else
+                {
+                    TempData["Message"] = $"❌ Payment failed: {errorMessage}";
+                    return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
+                }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ Error in SplitBill GET: {ex.Message}");
-                TempData["Message"] = "Something went wrong while preparing the bill split. Please try again.";
-                return RedirectToAction("ViewTableOrder", "Order", new { tableId = tableId });
+                TempData["Message"] = $"❌ Something went wrong while processing the payment: {ex.Message}";
+                return RedirectToAction("ViewTableOrder", new { tableId = payment.TableID });
+            }
+        }
+        // Redirects to the ViewTableOrder action with an error message.
+        private IActionResult RedirectToViewOrderWithError(int tableId, string message)
+        {
+            TempData["Message"] = message;
+            return RedirectToAction("ViewTableOrder", new { tableId });
+        }
+
+
+        [HttpGet]
+        public IActionResult SplitBill(int tableId)
+        {
+            try
+            {
+                var orderSummary = _orderService.GetOrderWithDetails(tableId);
+                if (orderSummary == null)
+                    return RedirectToAction("ViewTableOrder", "Order", new { tableId });
+
+                int people = 2; // Default, can be changed by user
+                var viewModel = _splitPaymentService.SetupSplit(
+                    orderSummary.TableID,
+                    orderSummary.TotalAmount,
+                    orderSummary.LowVAT,
+                    orderSummary.HighVAT,
+                    people,
+                    0,
+                    orderSummary.OrderID
+                );
+                return View("SplitBill", viewModel);
+            }
+            catch (Exception ex)
+            {
+                TempData["Message"] = "Error preparing bill split: " + ex.Message;
+                return RedirectToAction("ViewTableOrder", "Order", new { tableId });
             }
         }
 
@@ -60,7 +101,7 @@ namespace Chapeau.Controllers
                 if (action == "Regenerate")
                 {
                     vm.PersonPayments = _splitPaymentService.GenerateSplitPeople(vm.TotalAmount, vm.TipAmount, vm.NumberOfPeople);
-                    return View(vm);
+                    return View("SplitBill", vm);
                 }
 
                 if (!_splitPaymentService.ValidateEqualSplit(vm, out decimal totalPaid, out decimal requiredAmount, out decimal finalTip, out var errors))
@@ -71,52 +112,59 @@ namespace Chapeau.Controllers
                     ViewBag.TotalPaid = totalPaid;
                     ViewBag.RequiredAmount = requiredAmount;
                     ViewBag.Tip = finalTip;
-                    return View(vm);
+                    return View("SplitBill", vm);
                 }
+
                 var payments = _splitPaymentService.GenerateEqualSplitPayments(vm, finalTip);
                 _paymentService.CreateAndFinishSplitPayment(payments);
                 return View("PaymentConfirmation", payments);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ Error in SplitBill POST: {ex.Message}");
-                ModelState.AddModelError("", "Something went wrong while processing the payment. Please try again.");
-                return View(vm);
+                ModelState.AddModelError("", "Error processing payment: " + ex.Message);
+                return View("SplitBill", vm);
             }
         }
 
 
-
-        // It sets up the view model and prepares for the next steps.
         [HttpGet]
-        public IActionResult SplitUnEqually(int tableId, decimal totalAmount, int numberOfPeople = 0, decimal? tipAmount = 0)
+        public IActionResult SplitUnEqually(int tableId, int numberOfPeople = 0, decimal? tipAmount = 0)
         {
             try
             {
-                var (vatLow, vatHigh) = _paymentService.GetVATFromTableID(tableId);
+                var orderSummary = _orderService.GetOrderWithDetails(tableId);
+                if (orderSummary == null)
+                    return RedirectToAction("ViewTableOrder", "Order", new { tableId });
+
                 if (numberOfPeople == 0)
                 {
-                    var vm = _splitPaymentService.SetupSplit(tableId, totalAmount, vatLow, vatHigh);
+                    var vm = _splitPaymentService.SetupSplit(
+                        orderSummary.TableID,
+                        orderSummary.TotalAmount,
+                        orderSummary.LowVAT,
+                        orderSummary.HighVAT,
+                        0,
+                        0,
+                        orderSummary.OrderID
+                    );
                     return View("SplitUnEqually", vm);
                 }
-                var order = _ordersService.GetOrderSummary(tableId);
 
                 _paymentSetups[tableId] = _splitPaymentService.SetupSplit(
-                tableId,
-                totalAmount,
-                vatLow,
-                vatHigh,
-                numberOfPeople,
-                tipAmount,
-                order.OrderID
+                    orderSummary.TableID,
+                    orderSummary.TotalAmount,
+                    orderSummary.LowVAT,
+                    orderSummary.HighVAT,
+                    numberOfPeople,
+                    tipAmount,
+                    orderSummary.OrderID
                 );
                 _ongoingPayments[tableId] = new List<PaymentInfo>();
                 return RedirectToAction("PayNext", new { tableId });
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ Error in SplitUnEqually GET: {ex.Message}");
-                TempData["Message"] = "Something went wrong while preparing the split payment. Please try again.";
+                TempData["Message"] = "Error preparing split payment: " + ex.Message;
                 return RedirectToAction("ViewTableOrder", "Order", new { tableId });
             }
         }
@@ -136,14 +184,16 @@ namespace Chapeau.Controllers
 
                 var payments = _splitPaymentService.GenerateUnequalSplitPayments(vm);
                 foreach (var payment in payments)
-                    _paymentService.FinishPayment(payment);
+                {
+                    string? errorMessage;
+                    _paymentService.FinishPayment(payment, out errorMessage);
+                }
 
-                return RedirectToAction("PaymentConfirmation", new { tableId = vm.TableID });
+                return View("PaymentConfirmation", payments); 
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ Error in SplitUnEqually POST: {ex.Message}");
-                ModelState.AddModelError("", "Something went wrong while processing the payments. Please try again.");
+                ModelState.AddModelError("", "Error processing payments: " + ex.Message);
                 return View("SplitUnEqually", vm);
             }
         }
@@ -156,8 +206,8 @@ namespace Chapeau.Controllers
         {
             try
             {
-                var summary = _ordersService.GetOrderSummary(tableId);
-                if (summary == null || summary.Items == null || !summary.Items.Any())
+                var orderSummary = _orderService.GetOrderWithDetails(tableId);
+                if (orderSummary == null || orderSummary.Items == null || !orderSummary.Items.Any())
                     return RedirectToAction("ViewTableOrder", "Order", new { tableId });
 
                 if (!_ongoingPayments.ContainsKey(tableId))
@@ -167,7 +217,7 @@ namespace Chapeau.Controllers
                 var setup = _paymentSetups[tableId];
                 var remaining = setup.TotalWithTip - alreadyPaid;
 
-                var vm = new SplitPaymentViewModel // make a new method to call this and makeit shorter, it shoud be a private method
+                var vm = new SplitPaymentViewModel
                 {
                     TableID = tableId,
                     TotalAmount = setup.TotalAmount,
@@ -177,9 +227,9 @@ namespace Chapeau.Controllers
                     OrderID = setup.OrderID,
                     NumberOfPeople = setup.NumberOfPeople,
                     PersonPayments = new List<SplitPersonPayment>
-                {
-                    new SplitPersonPayment { PersonNumber = _ongoingPayments[tableId].Count + 1 }
-                }
+                    {
+                        new SplitPersonPayment { PersonNumber = _ongoingPayments[tableId].Count + 1 }
+                    }
                 };
 
                 ViewBag.Remaining = remaining;
@@ -188,8 +238,7 @@ namespace Chapeau.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ Error in PayNext GET: {ex.Message}");
-                TempData["Message"] = "Something went wrong while loading the next payment. Please try again.";
+                TempData["Message"] = "Error loading next payment: " + ex.Message;
                 return RedirectToAction("ViewTableOrder", "Order", new { tableId });
             }
         }
@@ -244,29 +293,18 @@ namespace Chapeau.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ Error in PayNext POST: {ex.Message}");
-                ModelState.AddModelError("", "Something went wrong while processing this payment. Please try again.");
+                ModelState.AddModelError("", "Error processing this payment: " + ex.Message);
                 return View("SplitUnEqually", vm);
             }
         }
 
-        // This method returns the validation view ,sets the remaining amount and total paid
         private IActionResult ReturnValidationView(SplitPaymentViewModel vm, decimal alreadyPaid, decimal remaining, string error)
         {
-            try
-            {
-                ModelState.AddModelError("", error);
-                ViewBag.Remaining = remaining;
-                ViewBag.TotalPaid = alreadyPaid;
-                ViewBag.ExpectedAmount = Math.Round(remaining, 2); // Round to 2 decimal places for display
-                return View("SplitUnEqually", vm);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"❌ Error in ReturnValidationView: {ex.Message}");
-                TempData["Message"] = "An unexpected error occurred while showing the validation message.";
-                return RedirectToAction("ViewTableOrder", "Order", new { tableId = vm.TableID });
-            }
+            ModelState.AddModelError("", error);
+            ViewBag.Remaining = remaining;
+            ViewBag.TotalPaid = alreadyPaid;
+            ViewBag.ExpectedAmount = Math.Round(remaining, 2);
+            return View("SplitUnEqually", vm);
         }
     }
 }

@@ -15,8 +15,12 @@ namespace Chapeau.Models.OrdersModels
             Note = note;
             Course = course;
         }
+<<<<<<< Updated upstream
 
         public int OrderedItemID { get; set; }
+=======
+         public int OrderedItemID { get; set; }
+>>>>>>> Stashed changes
         public int OrderID { get; set; }
         public int ItemID { get; set; }
         public int Quantity { get; set; }
@@ -26,5 +30,9 @@ namespace Chapeau.Models.OrdersModels
         public MenuItem? MenuItem { get; set; }
         public Course Course { get; set; }
         public decimal TotalPrice => MenuItem.Price * Quantity;
+<<<<<<< Updated upstream
+=======
+        public decimal Price { get; set; }
+>>>>>>> Stashed changes
     }
 }

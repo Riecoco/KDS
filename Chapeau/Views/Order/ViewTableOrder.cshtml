@@ -1,7 +1,6 @@
-﻿@model Chapeau.ViewModels.OrderSummary
+﻿@model Chapeau.Models.OrdersModels.Order;
 @using Chapeau.Models
 @using System.Globalization
-
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="mb-0">Order Summary for Table @Model?.TableID</h2>
@@ -12,7 +11,12 @@
     </a>
 </div>
 
-
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info" role="alert">
+        @TempData["Message"]
+    </div>
+}
 
 @if (Model?.Items == null || !Model.Items.Any())
 {
@@ -21,43 +25,40 @@
 else
 {
     <div class="table-container">
-    <table class="table custom-style">
-        <thead>
-            <tr>
-                <th>Item</th>
-                <th>Quantity</th>
-                <th>Unit Price</th>
-                <th>Total</th>
-                <th>VAT Rate</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model.Items)
-            {
+        <table class="table custom-style">
+            <thead>
                 <tr>
-                    <td>@item.ItemName</td>
-                    <td>@item.Quantity</td>
-                    <td>€@item.UnitPrice.ToString("F2", CultureInfo.InvariantCulture)</td>
-                    <td>€@item.TotalPrice.ToString("F2", CultureInfo.InvariantCulture)</td>
-                    <td>@((item.VATRate * 100).ToString("0"))%</td>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                    <th>VAT Rate</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.MenuItem?.Name</td>
+                        <td>@item.Quantity</td>
+                        <td>€@(item.MenuItem?.Price.ToString("F2", CultureInfo.InvariantCulture))</td>
+                        <td>€@((item.MenuItem?.Price ?? 0 * item.Quantity).ToString("F2", CultureInfo.InvariantCulture))</td>
+                        <td>@((item.MenuItem?.VatRate ?? 0) * 100)%</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
     <p class="light-gray-p"><strong>Total Amount: </strong>€@Model.TotalAmount.ToString("F2", CultureInfo.InvariantCulture)</p>
     <p class="light-gray-p"><strong>Low VAT (9%): </strong>€@Model.LowVAT.ToString("F2", CultureInfo.InvariantCulture)</p>
     <p class="light-gray-p"><strong>High VAT (21%): </strong>€@Model.HighVAT.ToString("F2", CultureInfo.InvariantCulture)</p>
 
-
-
     <hr style="border-top: 2px solid #E8EBED; margin: 30px 0;" />
     <h2 class="Light-Gray-P">Complete Payment</h2>
 
-    <form asp-action="FinishPayment" method="post" class="mt-3">
+    <form asp-controller="Payment" asp-action="FinishPayment" method="post" class="mt-3">
         <input type="hidden" name="TableID" value="@Model.TableID" />
         <input type="hidden" name="TotalAmount" value="@Model.TotalAmount" />
-
 
         <div class="form-group">
             <label class="light-gray-p" for="TipAmountField">Tip Amount (€):</label>
@@ -72,7 +73,6 @@ else
                 <option value="CreditCard">Credit Card</option>
                 <option value="DebitCard">Debit Card</option>
             </select>
-
         </div>
 
         <div class="form-group">
@@ -98,9 +98,7 @@ else
             Split Unequally
         </a>
     </div>
-
 }
-
 
 @section Scripts {
     <script>

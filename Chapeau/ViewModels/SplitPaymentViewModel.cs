@@ -24,6 +24,7 @@ namespace Chapeau.ViewModels
         public decimal Amount { get; set; }
         public PaymentMethod PaymentMethod { get; set; }
         public string? Feedback { get; set; }
+       
         
     }
 }

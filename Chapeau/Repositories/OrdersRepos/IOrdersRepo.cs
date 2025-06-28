@@ -15,7 +15,7 @@ public interface IOrdersRepo
     void StartNewOrder(Orders order);
 
     //Hanieh's methods
-    OrderSummary GetOrderSummary(int tableId);
+    // OrderSummary GetOrderSummary(int tableId);
     //bool ReadyToserve(OrderedStatus orderedStatus);
 
     Orders? ReadOrder(SqlDataReader reader);

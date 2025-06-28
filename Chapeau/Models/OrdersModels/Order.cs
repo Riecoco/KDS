@@ -67,6 +67,6 @@ public class Order
             return amount;
         }
     }
-    public List<OrderedItem> Items { get; set; } = new List<OrderedItem>();
+    public List<OrderItem> Items { get; set; } = new List<OrderItem>();
 
 }

@@ -16,7 +16,7 @@ namespace Chapeau.Controllers
         private readonly IOrdersService _ordersService;
         private const string UnavailableSessionKey = "UnavailableTableIDs";
 
-        public TableController(ITableServices tableServices, IOrdersService ordersService, IOrderedItemService orderedItemService)
+        public TableController(ITableServices tableServices, IOrdersService ordersService, IOrderItemService orderedItemService)
         {
             _tableServices = tableServices;
             _ordersService = ordersService;

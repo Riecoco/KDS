@@ -13,13 +13,13 @@ namespace Chapeau.Services
     {
         private readonly ITableRepository _tableRepository;
         private readonly Lazy<IOrdersService> _lazyOrdersService;
-        private readonly IOrderedItemService _orderedItemService;
+        private readonly IOrderItemService _orderItemService;
 
-        public TableServices(ITableRepository tableRepository, Lazy<IOrdersService> ordersService, IOrderedItemService orderedItemService)
+        public TableServices(ITableRepository tableRepository, Lazy<IOrdersService> ordersService, IOrderItemService orderItemService)
         {
             _tableRepository = tableRepository;
             _lazyOrdersService = ordersService;
-            _orderedItemService = orderedItemService;
+            _orderItemService = orderItemService;
         }
 
         public List<Tables> GetAllTables()
@@ -150,11 +150,11 @@ namespace Chapeau.Services
                     var orderStatus = _lazyOrdersService.Value.GetTableOrderStatus(tableId);
                     if (orderStatus.HasFood)
                     {
-                        _orderedItemService.ChangeFoodCoursePrepStatus(order.OrderID, Category.Main, PrepStatus.Served);
+                        _orderItemService.ChangeFoodCoursePrepStatus(order.OrderID, Category.Main, PrepStatus.Served);
                     }
                     if (orderStatus.HasDrinks)
                     {
-                        _orderedItemService.ChangeFoodCoursePrepStatus(order.OrderID, Category.Soft, PrepStatus.Served);
+                        _orderItemService.ChangeFoodCoursePrepStatus(order.OrderID, Category.Soft, PrepStatus.Served);
                     }
                 }
             }

@@ -22,18 +22,20 @@ namespace Chapeau
             builder.Services.AddSingleton<IMenuItemRepository, MenuItemRepositroy>();
             builder.Services.AddSingleton<IMenuItemService, MenuItemService>();
             builder.Services.AddScoped<IOrdersRepo, OrdersRepo>();  // Change from Singleton to Scoped too
+
             builder.Services.AddSingleton<IOrderedItemRepo, OrderedItemRepo>();
             builder.Services.AddScoped<IOrdersService, OrdersService>(); //These three lines went from Singleton to Scoped to ensure proper lifecycle management 
-            builder.Services.AddScoped<IOrderedItemService, OrderedItemService>();
-            builder.Services.AddScoped<IOrderManagerService, OrderManagerService>();
             builder.Services.AddSingleton<IOrderService, OrderService>();
             builder.Services.AddSingleton<IOrderRepository, OrderRepository>();
+            builder.Services.AddScoped<IOrderItemService, OrderItemService>();
+
 
             // ✅ YOUR CODE — Corrected to Scoped
             builder.Services.AddScoped<IPaymentService, PaymentService>();
             builder.Services.AddScoped<IPaymentRepository, DbPaymentRepository>();
             builder.Services.AddScoped<ISplitPaymentService, SplitPaymentService>();
             builder.Services.AddScoped<IHomeService, HomeService>();
+            builder.Services.AddScoped<IOrderItemRepository, OrderItemRepository>();
 
             // 🔽 Keep classmates' code as-is
             builder.Services.AddSingleton<IUsersRepository, DbUsersRepository>();

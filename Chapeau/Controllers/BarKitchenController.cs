@@ -11,11 +11,12 @@ namespace Chapeau.Controllers
     public class BarKitchenController : Controller
     {
         private readonly IOrderService _orderService;
+        private readonly IOrderItemService _orderItemService;
 
-        public BarKitchenController(IOrderService orderService)
+        public BarKitchenController(IOrderService orderService, IOrderItemService orderItemService)
         {
             _orderService = orderService;
-
+            _orderItemService = orderItemService;
         }
 
         [HttpGet("")]
@@ -42,7 +43,49 @@ namespace Chapeau.Controllers
             });
         }
 
-        public IActionResult GetHandler(Func<User, IActionResult> action)
+        [HttpPost("ChangeItemStatus")]
+        public IActionResult ChangeItemStatus(OrderItem item)
+        {
+            try
+            {
+                _orderItemService.ChangeItemStatus(item);
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"{ex.Message}";
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("ChangeCourseStatus")]
+        public IActionResult ChangeCourseStatus(OrderItem item)
+        {
+            try
+            {
+                _orderItemService.ChangeCourseStatus(item);
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"{ex.Message}";
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("ChangeOrderStatus")]
+        public IActionResult ChangeOrderStatus(OrderItem item)
+        {
+            try
+            {
+                _orderItemService.ChangeOrderStatus(item);
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"{ex.Message}";
+            }
+            return RedirectToAction("Index");
+        }
+
+        private IActionResult GetHandler(Func<User, IActionResult> action)
         {
             User? loggedInUser = HttpContext.Session.GetObject<User>("LoggedInUser");
             if (loggedInUser == null)

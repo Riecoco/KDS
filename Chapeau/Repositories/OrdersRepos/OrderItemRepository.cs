@@ -13,7 +13,7 @@ namespace Chapeau.Repositories.OrdersRepos
             _connectionString = configuration.GetConnectionString("g3project");
         }
 
-        //using a representative OrderItem
+        //using a representative OrderItem for these methods
         public void ChangeItemStatus(OrderItem orderItem)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
@@ -29,46 +29,38 @@ namespace Chapeau.Repositories.OrdersRepos
                 }
             }
         }
-        public void ChangeCourseStatus(OrderItem orderItem, int[] cardIds)
+
+        private void ChangeStatus(OrderItem orderItem, int[] cardIds, string whereClause, string parameterName, object parameterValue)
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using(SqlConnection conn = new SqlConnection(_connectionString))
             {
-                string cardIdList = string.Join(", ", cardIds); // "1, 2" or "3"
-                string query = $@"  UPDATE OI SET PrepStatus = @PrepStatus 
+                string cardIdList = string.Join(", ", cardIds);
+                string query = $@" UPDATE OI SET PrepStatus = @PrepStatus
                                     FROM ORDERED_ITEM AS OI
                                     JOIN MENU_CARD_ITEM AS MCI ON OI.ItemID = MCI.ItemID
-                                    WHERE OI.Course = @Course AND MCI.CardID IN ({cardIdList})";
+                                    WHERE {whereClause} AND MCI.CardID IN ({cardIdList})";
                 SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@PrepStatus", orderItem.Status.ToString());
-                cmd.Parameters.AddWithValue("@Course", orderItem.Course.ToString());
+                cmd.Parameters.AddWithValue(parameterName, parameterValue); //insert parameters (course/orderid) to prevent SQLInjection
+
                 conn.Open();
                 if (cmd.ExecuteNonQuery() < 1)
                 {
-                    throw new Exception($"Unsuccessful status change for {orderItem.Course} to status {orderItem.Status}");
+                    throw new Exception($"Unsuccessful status change for item {orderItem.OrderedItemID}");
                 }
             }
+        }
+
+        public void ChangeCourseStatus(OrderItem orderItem, int[] cardIds)
+        {
+            ChangeStatus(orderItem, cardIds, "OI.Course = @Course", "@Course", orderItem.Course);
         }
 
         public void ChangeOrderStatus(OrderItem orderItem, int[] cardIds)
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                string cardIdList = string.Join(", ", cardIds); // "1, 2" or "3"
-                string query = $@"UPDATE OI SET PrepStatus = @PrepStatus 
-                                     FROM ORDERED_ITEM AS OI 
-                                     JOIN MENU_CARD_ITEM AS MCI ON OI.ItemID = MCI.ItemID 
-                                     WHERE OI.OrderID = @OrderID AND MCI.CardID IN({cardIdList})";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@PrepStatus", orderItem.Status.ToString());
-                cmd.Parameters.AddWithValue("@OrderID", orderItem.OrderID);
-                conn.Open();
-                if (cmd.ExecuteNonQuery() < 1)
-                {
-                    throw new Exception($"Unsuccessful status change for {orderItem.OrderID} to status {orderItem.Status}");
-                }
-            }
+            ChangeStatus(orderItem, cardIds, "OI.OrderID = @OrderID", "@OrderID", orderItem.OrderID);
         }
-
+        
         //FERNANDO'S CODE
         string GetFCPSQuery()
         {

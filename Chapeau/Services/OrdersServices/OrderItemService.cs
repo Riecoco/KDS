@@ -18,11 +18,21 @@ namespace Chapeau.Services.OrdersServices
 
         public void ChangeCourseStatus(OrderItem orderItem)
         {
-            _orderItemRepo.ChangeCourseStatus(orderItem);
+            _orderItemRepo.ChangeCourseStatus(orderItem, ReturnCardIds(orderItem));
         }
         public void ChangeOrderStatus(OrderItem orderItem)
         {
-            _orderItemRepo.ChangeOrderStatus(orderItem);
+            _orderItemRepo.ChangeOrderStatus(orderItem, ReturnCardIds(orderItem));
+        }
+
+        private int[] ReturnCardIds(OrderItem orderItem)
+        {
+            if (orderItem.MenuItem == null)
+                throw new ArgumentNullException("MenuItem is null");
+
+            return orderItem.MenuItem.Card == Cards.Drink
+                ? new[] { 3 } 
+                : new[] { 1, 2 }; // lunch = 1, dinner = 2
         }
 
         //FERNANDO'S CODE

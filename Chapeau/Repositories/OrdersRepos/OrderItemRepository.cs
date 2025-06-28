@@ -4,7 +4,7 @@ using Microsoft.Data.SqlClient;
 
 namespace Chapeau.Repositories.OrdersRepos
 {
-    public class OrderItemRepository :  IOrderItemRepository
+    public class OrderItemRepository : IOrderItemRepository
     {
         private readonly string? _connectionString;
 
@@ -29,51 +29,43 @@ namespace Chapeau.Repositories.OrdersRepos
                 }
             }
         }
-        public void ChangeCourseStatus(OrderItem orderItem)
+        public void ChangeCourseStatus(OrderItem orderItem, int[] cardIds)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                if (orderItem.MenuItem != null)
+                string cardIdList = string.Join(", ", cardIds); // "1, 2" or "3"
+                string query = $@"  UPDATE OI SET PrepStatus = @PrepStatus 
+                                    FROM ORDERED_ITEM AS OI
+                                    JOIN MENU_CARD_ITEM AS MCI ON OI.ItemID = MCI.ItemID
+                                    WHERE OI.Course = @Course AND MCI.CardID IN ({cardIdList})";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@PrepStatus", orderItem.Status.ToString());
+                cmd.Parameters.AddWithValue("@Course", orderItem.Course.ToString());
+                conn.Open();
+                if (cmd.ExecuteNonQuery() < 1)
                 {
-                    string query = @"UPDATE OI SET PrepStatus = @PrepStatus 
-                                 FROM ORDERED_ITEM AS OI 
-                                 JOIN MENU_CARD_ITEM AS MCI ON OI.ItemID = MCI.ItemID 
-                                 WHERE OI.Course = @Course AND MCI.CardID = @Card";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@PrepStatus", orderItem.Status.ToString());
-                    cmd.Parameters.AddWithValue("@Course", orderItem.Course.ToString());
-                    cmd.Parameters.AddWithValue("@Card", (int)orderItem.MenuItem.Card);
-                    conn.Open();
-                    if (cmd.ExecuteNonQuery() < 1)
-                    {
-                        throw new Exception($"Unsuccessful status change for {orderItem.Course} to {orderItem.Status} for {orderItem.MenuItem.Card} items");
-                    }
+                    throw new Exception($"Unsuccessful status change for {orderItem.Course} to status {orderItem.Status}");
                 }
-                else throw new Exception("MenuItem value is null");
             }
         }
 
-        public void ChangeOrderStatus(OrderItem orderItem)
+        public void ChangeOrderStatus(OrderItem orderItem, int[] cardIds)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                if (orderItem.MenuItem != null)
-                {
-                    string query = @"UPDATE OI SET PrepStatus = @PrepStatus 
+                string cardIdList = string.Join(", ", cardIds); // "1, 2" or "3"
+                string query = $@"UPDATE OI SET PrepStatus = @PrepStatus 
                                      FROM ORDERED_ITEM AS OI 
                                      JOIN MENU_CARD_ITEM AS MCI ON OI.ItemID = MCI.ItemID 
-                                     WHERE OI.OrderID = @OrderID AND MCI.CardID = @Card";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@PrepStatus", orderItem.Status.ToString());
-                    cmd.Parameters.AddWithValue("@OrderID", orderItem.OrderID);
-                    cmd.Parameters.AddWithValue("@Card", (int)orderItem.MenuItem.Card);
-                    conn.Open();
-                    if (cmd.ExecuteNonQuery() < 1)
-                    {
-                        throw new Exception($"Unsuccessful status change for {orderItem.OrderID} to {orderItem.Status} for {orderItem.MenuItem.Card} items");
-                    }
+                                     WHERE OI.OrderID = @OrderID AND MCI.CardID IN({cardIdList})";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@PrepStatus", orderItem.Status.ToString());
+                cmd.Parameters.AddWithValue("@OrderID", orderItem.OrderID);
+                conn.Open();
+                if (cmd.ExecuteNonQuery() < 1)
+                {
+                    throw new Exception($"Unsuccessful status change for {orderItem.OrderID} to status {orderItem.Status}");
                 }
-                else throw new Exception("MenuItem value is null");
             }
         }
 

@@ -30,9 +30,19 @@ namespace Chapeau.Repositories.OrdersRepos
             }
         }
 
+        public void ChangeCourseStatus(OrderItem orderItem, int[] cardIds)
+        {
+            ChangeStatus(orderItem, cardIds, "OI.Course = @Course", "@Course", orderItem.Course.ToString());
+        }
+
+        public void ChangeOrderStatus(OrderItem orderItem, int[] cardIds)
+        {
+            ChangeStatus(orderItem, cardIds, "OI.OrderID = @OrderID", "@OrderID", orderItem.OrderID);
+        }
+
         private void ChangeStatus(OrderItem orderItem, int[] cardIds, string whereClause, string parameterName, object parameterValue)
         {
-            using(SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 string cardIdList = string.Join(", ", cardIds);
                 string query = $@" UPDATE OI SET PrepStatus = @PrepStatus
@@ -46,21 +56,11 @@ namespace Chapeau.Repositories.OrdersRepos
                 conn.Open();
                 if (cmd.ExecuteNonQuery() < 1)
                 {
-                    throw new Exception($"Unsuccessful status change for item {orderItem.OrderedItemID}");
+                    throw new Exception($"Unsuccessful status change for item #{orderItem.OrderedItemID}");
                 }
             }
         }
 
-        public void ChangeCourseStatus(OrderItem orderItem, int[] cardIds)
-        {
-            ChangeStatus(orderItem, cardIds, "OI.Course = @Course", "@Course", orderItem.Course);
-        }
-
-        public void ChangeOrderStatus(OrderItem orderItem, int[] cardIds)
-        {
-            ChangeStatus(orderItem, cardIds, "OI.OrderID = @OrderID", "@OrderID", orderItem.OrderID);
-        }
-        
         //FERNANDO'S CODE
         string GetFCPSQuery()
         {

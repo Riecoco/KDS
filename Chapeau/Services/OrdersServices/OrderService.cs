@@ -15,12 +15,12 @@ namespace Chapeau.Services.OrdersServices
         //Nana Yaa's methods
         public List<Order> GetRunning(User user)
         {
-            return GetOrdersByStatus(user, false);
+            return GetOrdersByRoleAndStatus(user, false);
         }
 
         public List<Order> GetCompleted(User user)
         {
-            return GetOrdersByStatus(user, true);
+            return GetOrdersByRoleAndStatus(user, true);
         }
 
         public void CompleteOrRecallAnOrder(Order order)
@@ -29,9 +29,10 @@ namespace Chapeau.Services.OrdersServices
         }
 
         //Helper Method
-        private List<Order> GetOrdersByStatus(User user, bool isCompleted)
+        private List<Order> GetOrdersByRoleAndStatus(User user, bool isCompleted)
         {
-            return _orderRepo.GetOrdersByRole(user)
+            int[] cardIds = user.Role == Enums.Role.Bartender ? new[] { 3 } : new[] { 1, 2 };
+            return _orderRepo.GetOrdersByCard(cardIds)
                 .Where(order => order.IsCompleted == isCompleted)
                 .ToList(); //linq queries are ienummerable so I have to change to list
         }

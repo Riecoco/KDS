@@ -5,8 +5,7 @@ namespace Chapeau.Repositories.OrdersRepos
 {
     public interface IOrderRepository
     {
-        Order? GetOrderByOrderId(int id, List<Order> orders);
-        List<Order> GetOrdersByRole(User user);
+        List<Order> GetOrdersByCard(int[] cardIds);
         void CompleteOrRecallAnOrder(Order order);
         Order? GetOrderWithDetails(int tableId);
     }

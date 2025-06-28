@@ -16,17 +16,12 @@ namespace Chapeau.Repositories.OrdersRepos
             _connectionString = configuration.GetConnectionString("g3project");
         }
 
-        public Order? GetOrderByOrderId(int id, List<Order> orders)
-        {
-            return orders.FirstOrDefault(o => o.OrderID == id);
-        }
-
-        public List<Order> GetOrdersByRole(User user)
+        public List<Order> GetOrdersByCard(int[] cardIds)
         {
             List<Order> orders = new();
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand(GetCombinedQuery(user), conn);
+                SqlCommand cmd = new SqlCommand(GetOrdersOrderItemsAndMenuItems(cardIds), conn);
                 conn.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -39,26 +34,36 @@ namespace Chapeau.Repositories.OrdersRepos
             return orders;
         }
 
-        private string GetCombinedQuery(User user)
+        public void CompleteOrRecallAnOrder(Order order)
         {
-            string selectStatement = @"
-                SELECT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback,
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = @"UPDATE ORDERS SET IsCompleted = @IsCompleted WHERE OrderID = @OrderID";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
+                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
+                cmd.Connection.Open();
+                if (cmd.ExecuteNonQuery() != 1)
+                {
+                    throw new Exception($"Could not change the status of order #{order.OrderID}");
+                }
+            }
+        }
+
+        private string GetOrdersOrderItemsAndMenuItems(int[] cardIds)
+        {
+            string cardIdList = string.Join(", ", cardIds);
+            return $@" SELECT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback,
                        OI.OrderedItemID, OI.OrderID, OI.ItemID, OI.Quantity, OI.PrepStatus, OI.CreatedAt, OI.Note, OI.Course,
                        M.[Name], M.Price, M.Category, 
                        MCI.CardID, 
                        AT.VATRate
-                FROM ORDERS AS O
-                JOIN ORDERED_ITEM AS OI ON O.OrderID = OI.OrderID
-                JOIN MENU_ITEM AS M ON OI.ItemID = M.ItemID
-                JOIN MENU_CARD_ITEM AS MCI ON M.ItemID = MCI.ItemID
-                JOIN ALCOHOL_TAX AS AT ON M.IsAlcoholic = AT.IsAlcoholic
-            ";
-            //return drink orders for the bartender, else return food
-            string returnOrdersForBarOrKitchen = user.Role == Role.Bartender
-                ? "WHERE MCI.CardID = 3" //get drink
-                : "WHERE MCI.CardID IN (1,2)"; //get food (lunch,dinner)
-
-            return selectStatement + " " + returnOrdersForBarOrKitchen + "ORDER BY O.OrderedAt";
+                       FROM ORDERS AS O
+                       JOIN ORDERED_ITEM AS OI ON O.OrderID = OI.OrderID
+                       JOIN MENU_ITEM AS M ON OI.ItemID = M.ItemID
+                       JOIN MENU_CARD_ITEM AS MCI ON M.ItemID = MCI.ItemID
+                       JOIN ALCOHOL_TAX AS AT ON M.IsAlcoholic = AT.IsAlcoholic
+                       WHERE MCI.CardID IN({cardIdList})";
         }
 
         private void FillOrders(SqlDataReader reader, List<Order> orders)
@@ -84,21 +89,9 @@ namespace Chapeau.Repositories.OrdersRepos
                 orders.Add(order);
             }
         }
-
-        public void CompleteOrRecallAnOrder(Order order)
+        private Order? GetOrderByOrderId(int id, List<Order> orders)
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                string query = @"UPDATE ORDERS SET IsCompleted = @IsCompleted WHERE OrderID = @OrderID";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
-                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
-                cmd.Connection.Open();
-                if(cmd.ExecuteNonQuery() != 1)
-                {
-                    throw new Exception($"Could not change the status of order #{order.OrderID}");
-                }
-            }
+            return orders.FirstOrDefault(o => o.OrderID == id);
         }
 
         //Hanieh method

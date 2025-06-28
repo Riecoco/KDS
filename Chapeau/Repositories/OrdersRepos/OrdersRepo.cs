@@ -133,37 +133,37 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
       // Hanieh Method
-public OrderSummary GetOrderSummary(int tableId)
-{
-    using (SqlConnection connection = new SqlConnection(_connectionString))
-    {
-        string query = @"
-            SELECT o.OrderID
-            FROM ORDERS o
-            WHERE o.TableID = @TableID AND o.IsCompleted = 0
-            ORDER BY o.OrderedAt DESC";
+// public OrderSummary GetOrderSummary(int tableId)
+// {
+//     using (SqlConnection connection = new SqlConnection(_connectionString))
+//     {
+//         string query = @"
+//             SELECT o.OrderID
+//             FROM ORDERS o
+//             WHERE o.TableID = @TableID AND o.IsCompleted = 0
+//             ORDER BY o.OrderedAt DESC";
 
-        using SqlCommand command = new SqlCommand(query, connection);
-        command.Parameters.AddWithValue("@TableID", tableId);
+//         using SqlCommand command = new SqlCommand(query, connection);
+//         command.Parameters.AddWithValue("@TableID", tableId);
 
-        connection.Open();
-        int? orderId = null;
+//         connection.Open();
+//         int? orderId = null;
 
-        using SqlDataReader reader = command.ExecuteReader();
-        if (reader.Read())
-        {
-            orderId = reader.GetInt32(0);
-        }
+//         using SqlDataReader reader = command.ExecuteReader();
+//         if (reader.Read())
+//         {
+//             orderId = reader.GetInt32(0);
+//         }
 
-        return new OrderSummary
-        {
-            TableID = tableId,
-            OrderID = orderId ?? 0,
-            Items = new List<OrderItemSummary>(), // No item details, just an empty list or as required
-            // Set other OrderSummary properties as needed
-        };
-    }
-}
+//         return new OrderSummary
+//         {
+//             TableID = tableId,
+//             OrderID = orderId ?? 0,
+//             Items = new List<OrderItemSummary>(), // No item details, just an empty list or as required
+//             // Set other OrderSummary properties as needed
+//         };
+//     }
+// }
 
 
 

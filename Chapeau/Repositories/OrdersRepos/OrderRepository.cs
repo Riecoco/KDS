@@ -86,7 +86,7 @@ namespace Chapeau.Repositories.OrdersRepos
         }
 
 
-        Category ParseCategory(object? value)
+        // Category ParseCategory(object? value) // Nana Yaa Had it , I commented it out because it was duplicated in the ReadMenuItem method
 
         private Models.OrdersModels.Order ReadOrder(SqlDataReader reader)
         {

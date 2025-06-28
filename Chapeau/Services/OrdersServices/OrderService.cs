@@ -12,7 +12,7 @@ namespace Chapeau.Services.OrdersServices
         {
             _orderRepo = orderRepo;
         }
-
+        //Nana Yaa's methods
         public List<Order> GetRunning(User user)
         {
             return GetOrdersByStatus(user, false);
@@ -28,6 +28,7 @@ namespace Chapeau.Services.OrdersServices
             _orderRepo.CompleteOrRecallAnOrder(order);
         }
 
+        //Helper Method
         private List<Order> GetOrdersByStatus(User user, bool isCompleted)
         {
             return _orderRepo.GetOrdersByRole(user)

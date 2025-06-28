@@ -223,24 +223,21 @@ namespace Chapeau.Repositories.OrdersRepos
 
             return new MenuItem(name, price, vatRate, category, card);
         }
-        private Category ParseCategory(object? value)
-        {
-            Enum.TryParse(value?.ToString(), out Category category);
-            return category;
-        }
 
-        private PrepStatus ParsePrepStatus(object? value)
-        {
-            Enum.TryParse(value?.ToString(), out PrepStatus status);
-            return status;
-        }
-
-        private Course ParseCourse(object? value)
+        //Convert an enum and throw an exception if value is null
+        private static TEnum ParseEnum<TEnum>(object? value, bool throwIfNull = false) where TEnum : struct
         {
             if (value is null)
-                throw new Exception("Value of course is null");
-            Enum.TryParse(value.ToString(), out Course course);
-            return course;
+            {
+                if (throwIfNull)
+                    throw new Exception($"Value of {typeof(TEnum).Name} is null");
+                return default;
+            }
+            Enum.TryParse(value.ToString(), out TEnum result);
+            return result;
         }
+        private Category ParseCategory(object? value) => ParseEnum<Category>(value);
+        private PrepStatus ParsePrepStatus(object? value) => ParseEnum<PrepStatus>(value);
+        private Course ParseCourse(object? value) => ParseEnum<Course>(value, throwIfNull: true);
     }
 }

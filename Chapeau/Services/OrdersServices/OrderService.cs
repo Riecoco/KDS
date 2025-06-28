@@ -29,6 +29,16 @@ namespace Chapeau.Services.OrdersServices
                 .Where(order => order.IsCompleted == isCompleted)
                 .ToList(); //linq queries are ienummerable so I have to change to list
         }
+        
+        //Hanieh's methods
+        public Order? GetOrderWithDetails(int tableId)
+        {
+            return _orderRepo.GetOrderWithDetails(tableId);
+        }
+        public bool IsValidOrder(Order? order)
+        {
+            return order != null && order.Items != null && order.Items.Any();
+        }
 
     }
 }

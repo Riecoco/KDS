@@ -1,4 +1,5 @@
-﻿using Chapeau.Enums;
+﻿
+using Chapeau.Enums;
 using Chapeau.Models.OrdersModels;
 using Chapeau.ViewModels;
 namespace Chapeau.Services.OrdersServices
@@ -12,8 +13,8 @@ namespace Chapeau.Services.OrdersServices
 
         Orders? GetByID(int tableId);
         //Hanieh's methods
-        OrderSummary GetOrderSummary(int tableId);
-        bool IsValidOrder(OrderSummary? order);
+        // OrderSummary GetOrderSummary(int tableId);
+        // bool IsValidOrder(OrderSummary? order);
         // Fernando's method for drink and food status test
         TableOrderStatus GetTableOrderStatus(int tableId);
     }

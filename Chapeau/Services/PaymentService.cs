@@ -2,39 +2,40 @@ using Chapeau.Models;
 using Chapeau.Repositories.Payment_and_Bill_Repo;
 using Chapeau.Services.OrdersServices;
 using Chapeau.ViewModels;
-using Microsoft.Data.SqlClient; // must be removed from here, onlu repo is connected to databse
-
+using Chapeau.Models.OrdersModels;
 
 namespace Chapeau.Services
 {
     public class PaymentService : IPaymentService
     {
         private readonly IPaymentRepository _paymentRepo;
-        private readonly string _connectionString;
-        private readonly IOrdersService _ordersService;
+        private readonly IOrderService _orderService;
 
-        public PaymentService(IPaymentRepository paymentRepo, IConfiguration configuration, IOrdersService ordersService)
+        public PaymentService(IPaymentRepository paymentRepo, IConfiguration configuration, IOrderService orderService)
         {
-            _ordersService = ordersService;
+            _orderService = orderService;
             _paymentRepo = paymentRepo;
-            _connectionString = configuration.GetConnectionString("g3project");
         }
 
-        //extractig the VAT portion from a price that already includes VAT : since in the restuarats prices are inclusive of VAT
-        public (decimal lowVAT, decimal highVAT) CalculateVAT(List<OrderItemSummary> items)
+        // Extracts the VAT portion from a price that already includes VAT.
+        public (decimal lowVAT, decimal highVAT) CalculateVAT(List<OrderItem> items)
         {
             decimal low = 0;
             decimal high = 0;
 
             foreach (var item in items)
             {
-                if (item.VATRate == 0.09m)
+                var vatRate = item.MenuItem?.VatRate ?? 0m;
+                var price = item.MenuItem?.Price ?? 0m;
+                var total = price * item.Quantity;
+
+                if (vatRate == 0.09m)
                 {
-                    low += item.TotalPrice * (0.09m / 1.09m);
+                    low += total * (0.09m / 1.09m);
                 }
-                else if (item.VATRate == 0.21m)
+                else if (vatRate == 0.21m)
                 {
-                    high += item.TotalPrice * (0.21m / 1.21m);
+                    high += total * (0.21m / 1.21m);
                 }
             }
 
@@ -42,7 +43,7 @@ namespace Chapeau.Services
         }
 
         // Prepares the payment info by calculating total amount, VAT, and setting the order ID.
-        public void PrepareSinglePaymentInfo(PaymentInfo payment, OrderSummary order)
+        public void PrepareSinglePaymentInfo(PaymentInfo payment, Order order)
         {
             decimal tip = payment.TipAmount ?? 0;
             payment.TotalAmountToPay = order.TotalAmount + tip;
@@ -55,29 +56,15 @@ namespace Chapeau.Services
             payment.OrderID = order.OrderID;
         }
 
-        // Finalizes a payment by inserting the bill and payment details into the database, marking the order as completed, and freeing the table.
+        // Finalizes a payment by inserting the bill and payment details, marking the order as completed, and freeing the table.
         public bool FinishPayment(PaymentInfo payment)
         {
             payment.PaymentDatetime = DateTime.Now;
 
             try
             {
-                using var conn = new SqlConnection(_connectionString);
-                conn.Open();
-                var transaction = conn.BeginTransaction();
-
-                try
-                {
-                    ExecuteSinglePayment(payment, conn, transaction);
-                    transaction.Commit();
-                    return true;
-                }
-                catch (Exception ex)
-                {
-                    transaction.Rollback();
-                    Console.WriteLine("❌ FinishPayment transaction error: " + ex.Message);
-                    return false;
-                }
+                _paymentRepo.FinishPayment(payment);
+                return true;
             }
             catch (Exception ex)
             {
@@ -86,29 +73,34 @@ namespace Chapeau.Services
             }
         }
 
-
-        // Executes a single payment by inserting the bill, payment, marking the order as completed, and freeing the table.
-        private void ExecuteSinglePayment(PaymentInfo payment, SqlConnection conn, SqlTransaction transaction)
+        // Finalizes a payment by inserting the bill and payment details, marking the order as completed, and freeing the table.
+        public bool FinishPayment(PaymentInfo payment, out string? errorMessage)
         {
-            int billId = _paymentRepo.InsertBill(payment, conn, transaction);
-            _paymentRepo.InsertPayment(payment, billId, conn, transaction);
-            _paymentRepo.MarkOrderCompleted(payment, conn, transaction);
-            _paymentRepo.FreeTable(payment, conn, transaction);
+            try
+            {
+                bool result = _paymentRepo.FinishPayment(payment);
+                errorMessage = result ? null : "Repository failed to save payment.";
+                return result;
+            }
+            catch (Exception ex)
+            {
+                errorMessage = ex.Message;
+                return false;
+            }
         }
 
-
-        //// Fills in missing payment details (like OrderID and datetime) and finalizes a single payment.
+        // Fills in missing payment details (like OrderID and datetime) and finalizes a single payment.
         public bool CreateAndFinishPayment(PaymentInfo payment)
         {
             try
             {
-                var summary = _ordersService.GetOrderSummary(payment.TableID);
-                if (!_ordersService.IsValidOrder(summary)) return false;
+                var summary = _orderService.GetOrderWithDetails(payment.TableID);
+                if (!_orderService.IsValidOrder(summary)) return false;
 
                 payment.OrderID = summary.OrderID;
                 payment.PaymentDatetime = DateTime.Now;
 
-                return FinishPayment(payment);
+                return _paymentRepo.FinishPayment(payment);
             }
             catch (Exception ex)
             {
@@ -118,42 +110,29 @@ namespace Chapeau.Services
         }
 
         // Creates and finalizes a split payment for multiple people at the same table.
-        // It prepares the payment details for each person, calculates VAT, and executes the payments in
         public bool CreateAndFinishSplitPayment(List<PaymentInfo> payments)
         {
-            var summary = _ordersService.GetOrderSummary(payments.First().TableID);
-            if (!_ordersService.IsValidOrder(summary)) return false;
+            if (payments == null || payments.Count == 0)
+                return false;
+
+            var summary = _orderService.GetOrderWithDetails(payments[0].TableID);
+            if (!_orderService.IsValidOrder(summary)) return false;
 
             PrepareSplitPayments(payments, summary);
 
             try
             {
-                using var conn = new SqlConnection(_connectionString);
-                conn.Open();
-                var transaction = conn.BeginTransaction();
-
-                try
-                {
-                    ExecuteMultiplePayments(payments, conn, transaction);
-                    transaction.Commit();
-                    return true;
-                }
-                catch (Exception ex)
-                {
-                    transaction.Rollback();
-                    Console.WriteLine("❌ SplitPayment transaction error: " + ex.Message);
-                    return false;
-                }
+                return _paymentRepo.FinishSplitPayments(payments);
             }
             catch (Exception ex)
             {
-                Console.WriteLine("❌ SplitPayment connection error: " + ex.Message);
+                Console.WriteLine("❌ SplitPayment error: " + ex.Message);
                 return false;
             }
         }
 
-        //Fills in VATLow and VATHigh for each person.
-        private void PrepareSplitPayments(List<PaymentInfo> payments, OrderSummary summary)
+        // Fills in VATLow and VATHigh for each person.
+        private void PrepareSplitPayments(List<PaymentInfo> payments, Order summary)
         {
             foreach (var payment in payments)
             {
@@ -184,26 +163,11 @@ namespace Chapeau.Services
         // Retrieves VAT from the order summary of a specific table.
         public (decimal vatLow, decimal vatHigh) GetVATFromTableID(int tableId)
         {
-            var order = _ordersService.GetOrderSummary(tableId);
+            var order = _orderService.GetOrderWithDetails(tableId);
             if (order == null || order.Items == null)
                 throw new Exception("Order not found or has no items.");
 
             return CalculateVAT(order.Items);
-        }
-
-
-        // Executes multiple payments in a transaction, inserting bills and marking orders as completed.
-        private void ExecuteMultiplePayments(List<PaymentInfo> payments, SqlConnection conn, SqlTransaction transaction)
-        {
-            int billId = _paymentRepo.InsertBillMultiplePayments(payments, conn, transaction);
-
-            foreach (var payment in payments)
-            {
-                _paymentRepo.InsertPayment(payment, billId, conn, transaction);
-            }
-
-            _paymentRepo.MarkOrderCompleted(payments.First(), conn, transaction);
-            _paymentRepo.FreeTable(payments.First(), conn, transaction);
         }
     }
 }

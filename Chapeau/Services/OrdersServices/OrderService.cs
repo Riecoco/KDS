@@ -13,12 +13,12 @@ namespace Chapeau.Services.OrdersServices
             _orderRepo = orderRepo;
         }
         //Nana Yaa's methods
-        public List<Order> GetRunning(User user)
+        public List<Order> GetRunningOrders(User user)
         {
             return GetOrdersByRoleAndStatus(user, false);
         }
 
-        public List<Order> GetCompleted(User user)
+        public List<Order> GetCompletedOrders(User user)
         {
             return GetOrdersByRoleAndStatus(user, true);
         }
@@ -29,9 +29,9 @@ namespace Chapeau.Services.OrdersServices
         }
 
         //Helper Method
-        private List<Order> GetOrdersByRoleAndStatus(User user, bool isCompleted)
+        private List<Order> GetOrdersByRoleAndStatus(User user, bool isCompleted) //true = completed, false = running
         {
-            int[] cardIds = user.Role == Enums.Role.Bartender ? new[] { 3 } : new[] { 1, 2 };
+            int[] cardIds = user.Role == Enums.Role.Bartender ? new[] { 3 } : new[] { 1, 2 }; //if bartender, cardid 3(drinks) else lucnch/dinner (1,2)
             return _orderRepo.GetOrdersByCard(cardIds)
                 .Where(order => order.IsCompleted == isCompleted)
                 .ToList(); //linq queries are ienummerable so I have to change to list

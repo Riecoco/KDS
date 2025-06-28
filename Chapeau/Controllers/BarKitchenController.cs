@@ -24,7 +24,7 @@ namespace Chapeau.Controllers
         {
             return GetHandler(loggedInUser =>
             {
-                List<Order> runningOrders = _orderService.GetRunning(loggedInUser);
+                List<Order> runningOrders = _orderService.GetRunningOrders(loggedInUser);
                 ViewData["IsCompletedView"] = false;
                 BarKitchenViewModel bKVM = new BarKitchenViewModel(runningOrders);
                 return View(bKVM);
@@ -36,7 +36,7 @@ namespace Chapeau.Controllers
         {
             return GetHandler(loggedInUser =>
             {
-                List<Order> completedOrders = _orderService.GetCompleted(loggedInUser);
+                List<Order> completedOrders = _orderService.GetCompletedOrders(loggedInUser);
                 ViewData["IsCompletedView"] = true;
                 BarKitchenViewModel bKVM = new BarKitchenViewModel(completedOrders);
                 return View("Index", bKVM);

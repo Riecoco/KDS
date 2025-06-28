@@ -109,9 +109,6 @@
                                 }
                             }
 
-                            @*Only show the toggle switch for completed orders so that it can be recalled and not completed*@
-                            @if (seeCompleted == true)
-                            {
                                 <form asp-controller="BarKitchen" asp-action="ChangeOrderStatus" method="post">
                                     <label class="switch">
                                         <input type="hidden" name="OrderID" value="@order.OrderID" />
@@ -119,7 +116,6 @@
                                         <span class="slider"></span>
                                     </label>
                                 </form>
-                            }
                         </div>
                     </div>
                 }

@@ -15,7 +15,7 @@ namespace Chapeau.Models.OrdersModels
             Note = note;
             Course = course;
         }
-
+        public OrderItem () { }
         public int OrderedItemID { get; set; }
         public int OrderID { get; set; }
         public int ItemID { get; set; }
@@ -25,6 +25,6 @@ namespace Chapeau.Models.OrdersModels
         public string? Note { get; set; }
         public MenuItem? MenuItem { get; set; }
         public Course Course { get; set; }
-        public decimal TotalPrice => MenuItem.Price * Quantity;
+        public decimal TotalPrice => (MenuItem?.Price ?? 0) * Quantity;
     }
 }

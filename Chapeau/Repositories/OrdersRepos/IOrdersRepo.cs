@@ -6,11 +6,6 @@ using Chapeau.Enums;
 namespace Chapeau.Repositories.OrdersRepos;
 public interface IOrdersRepo
 {
-    //Nana Yaa's methods
-    List<Orders> GetAll();
-    List<Orders> GetOrdersByStatusAndRole(bool IsCompleted, Role role);
-    void ChangeOrderStatus(int orderID, bool isCompleted);
-
     Orders? GetByID(int tableId);
     void StartNewOrder(Orders order);
 

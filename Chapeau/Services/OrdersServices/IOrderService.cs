@@ -6,6 +6,7 @@ namespace Chapeau.Services.OrdersServices
     {
         List<Order> GetCompleted(User user);
         List<Order> GetRunning(User user);
+        void CompleteOrRecallAnOrder(Order order);
         Order? GetOrderWithDetails(int tableId);
         bool IsValidOrder(Order? summary);
     }

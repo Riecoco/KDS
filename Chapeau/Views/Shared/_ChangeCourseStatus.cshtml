@@ -1,23 +1,29 @@
-﻿@model Chapeau.ViewModels.CourseStatusViewModel
-@{
-    var item = Model.Order.Items.FirstOrDefault(); //all the items in a course have the same course so it's safe to just get the first one
-}
+﻿@model Chapeau.ViewModels.CourseStatusViewModel  
+@{  
+    var item = Model.Order.Items.FirstOrDefault(); // all the items in a course have the same course so it's safe to just get the first one  
+}  
 
-<div class="d-flex justify-content-between my-1">
-    <form asp-controller="BarKitchen" asp-action="ChangeCourseStatus" method="post" class="d-inline">
-        <input type="hidden" name="MenuItem.Card" value="@item.MenuItem.Card" />
-        <input type="hidden" name="Status" value="1" />
-        <input type="hidden" name="Course" value="@Model.Course" />
-        <button class="btn @(Model.Order.Items.Where(i => i.Course == Model.Course).All(oi => oi.Status == Chapeau.Enums.PrepStatus.Preparing) ? "btn-dark" : "btn-outline-dark")" type="submit">
-            Mark As Preparing
-        </button>
-    </form>
-    <form asp-controller="BarKitchen" asp-action="ChangeCourseStatus" method="post" class="d-inline">
-        <input type="hidden" name="MenuItem.Card" value="@item.MenuItem.Card" />
-        <input type="hidden" name="Status" value="2" />
-        <input type="hidden" name="Course" value="@Model.Course" />
-        <button class="btn @(Model.Order.Items.Where(i => i.Course == Model.Course).All(oi => oi.Status == Chapeau.Enums.PrepStatus.Ready_to_serve) ? "btn-dark" : "btn-outline-dark")" type="submit">
-            Mark As Ready
-        </button>
-    </form>
+<div class="d-flex justify-content-between my-1">  
+    <form asp-controller="BarKitchen" asp-action="ChangeCourseStatus" method="post" class="d-inline">  
+        @if (item?.MenuItem?.Card != null)  
+        {  
+            <input type="hidden" name="MenuItem.Card" value="@item.MenuItem.Card" />  
+        }  
+        <input type="hidden" name="Status" value="1" />  
+        <input type="hidden" name="Course" value="@Model.Course" />  
+        <button class="btn @(Model.Order.Items.Where(i => i.Course == Model.Course).All(oi => oi.Status == Chapeau.Enums.PrepStatus.Preparing) ? "btn-dark" : "btn-outline-dark")" type="submit">  
+            Mark As Preparing  
+        </button>  
+    </form>  
+    <form asp-controller="BarKitchen" asp-action="ChangeCourseStatus" method="post" class="d-inline">  
+        @if (item?.MenuItem?.Card != null)  
+        {  
+            <input type="hidden" name="MenuItem.Card" value="@item.MenuItem.Card" />  
+        }  
+        <input type="hidden" name="Status" value="2" />  
+        <input type="hidden" name="Course" value="@Model.Course" />  
+        <button class="btn @(Model.Order.Items.Where(i => i.Course == Model.Course).All(oi => oi.Status == Chapeau.Enums.PrepStatus.Ready_to_serve) ? "btn-dark" : "btn-outline-dark")" type="submit">  
+            Mark As Ready  
+        </button>  
+    </form>  
 </div>

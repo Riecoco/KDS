@@ -6,10 +6,6 @@ namespace Chapeau.Services.OrdersServices
 {
     public interface IOrdersService
     {
-        List<Orders> GetAll();
-        List<Orders> GetRunning(Role role);
-        List<Orders> GetCompleted(Role role);
-        void ChangeOrderStatus(int orderID, bool isCompleted);
 
         Orders? GetByID(int tableId);
         //Hanieh's methods

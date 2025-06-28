@@ -58,7 +58,7 @@ namespace Chapeau.Repositories.OrdersRepos
                 ? "WHERE MCI.CardID = 3"
                 : "WHERE MCI.CardID IN (1,2)";
 
-            return selectStatement + " " + returnOrdersForBarOrKitchen;
+            return selectStatement + " " + returnOrdersForBarOrKitchen + "ORDER BY O.OrderedAt";
         }
 
         private void FillOrders(SqlDataReader reader, List<Order> orders)
@@ -85,61 +85,20 @@ namespace Chapeau.Repositories.OrdersRepos
             }
         }
 
-
-        // Category ParseCategory(object? value) // Nana Yaa Had it , I commented it out because it was duplicated in the ReadMenuItem method
-
-        private Models.OrdersModels.Order ReadOrder(SqlDataReader reader)
+        public void CompleteOrRecallAnOrder(Order order)
         {
-            int orderID = (int)reader["OrderID"];
-            int tableID = (int)reader["TableID"];
-            bool isCompleted = (bool)reader["IsCompleted"];
-            DateTime orderedAt = (DateTime)reader["OrderedAt"];
-            string? feedback = reader["Feedback"] as string;
-            return new Order(orderID, tableID, isCompleted, orderedAt);
-
-        }
-
-        private Models.OrdersModels.OrderItem ReadOrderItem(SqlDataReader reader)
-        {
-            int orderedItemID = (int)reader["OrderedItemID"];
-            int orderID = (int)reader["OrderID"];
-            int itemID = (int)reader["ItemID"];
-            int quantity = (int)reader["Quantity"];
-            var status = ParsePrepStatus(reader["PrepStatus"]);
-            DateTime createdAt = (DateTime)reader["CreatedAt"];
-            string? note = reader["Note"] == DBNull.Value ? null : (string)reader["Note"];
-            var course = ParseCourse(reader["Course"]);
-            return new Models.OrdersModels.OrderItem(orderedItemID, orderID, itemID, quantity, status, createdAt, note, course);
-        }
-
-        private MenuItem ReadMenuItem(SqlDataReader reader)
-        {
-            string name = (string)reader["Name"];
-            Category category = ParseCategory(reader["Category"]);
-            Cards card = (Cards)(int)reader["CardID"];
-            decimal price = (decimal)reader["Price"];
-            decimal vatRate = (decimal)reader["VATRate"];
-
-            return new MenuItem(name, price, vatRate, category, card);
-        }
-        private Category ParseCategory(object? value)
-        {
-            Enum.TryParse(value?.ToString(), out Category category);
-            return category;
-        }
-
-        private PrepStatus ParsePrepStatus(object? value)
-        {
-            Enum.TryParse(value?.ToString(), out PrepStatus status);
-            return status;
-        }
-
-        private Course ParseCourse(object? value)
-        {
-            if (value is null)
-                throw new Exception("Value of course is null");
-            Enum.TryParse(value.ToString(), out Course course);
-            return course;
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = @"UPDATE ORDERS SET IsCompleted = @IsCompleted WHERE OrderID = @OrderID";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
+                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
+                cmd.Connection.Open();
+                if(cmd.ExecuteNonQuery() != 1)
+                {
+                    throw new Exception($"Could not change the status of order #{order.OrderID}");
+                }
+            }
         }
 
         //Hanieh method
@@ -229,5 +188,59 @@ namespace Chapeau.Repositories.OrdersRepos
             }
         }
 
+        //THE HELPER METHODS
+        private Models.OrdersModels.Order ReadOrder(SqlDataReader reader)
+        {
+            int orderID = (int)reader["OrderID"];
+            int tableID = (int)reader["TableID"];
+            bool isCompleted = (bool)reader["IsCompleted"];
+            DateTime orderedAt = (DateTime)reader["OrderedAt"];
+            string? feedback = reader["Feedback"] as string;
+            return new Order(orderID, tableID, isCompleted, orderedAt);
+
+        }
+
+        private Models.OrdersModels.OrderItem ReadOrderItem(SqlDataReader reader)
+        {
+            int orderedItemID = (int)reader["OrderedItemID"];
+            int orderID = (int)reader["OrderID"];
+            int itemID = (int)reader["ItemID"];
+            int quantity = (int)reader["Quantity"];
+            var status = ParsePrepStatus(reader["PrepStatus"]);
+            DateTime createdAt = (DateTime)reader["CreatedAt"];
+            string? note = reader["Note"] == DBNull.Value ? null : (string)reader["Note"];
+            var course = ParseCourse(reader["Course"]);
+            return new Models.OrdersModels.OrderItem(orderedItemID, orderID, itemID, quantity, status, createdAt, note, course);
+        }
+
+        private MenuItem ReadMenuItem(SqlDataReader reader)
+        {
+            string name = (string)reader["Name"];
+            Category category = ParseCategory(reader["Category"]);
+            Cards card = (Cards)(int)reader["CardID"];
+            decimal price = (decimal)reader["Price"];
+            decimal vatRate = (decimal)reader["VATRate"];
+
+            return new MenuItem(name, price, vatRate, category, card);
+        }
+        private Category ParseCategory(object? value)
+        {
+            Enum.TryParse(value?.ToString(), out Category category);
+            return category;
+        }
+
+        private PrepStatus ParsePrepStatus(object? value)
+        {
+            Enum.TryParse(value?.ToString(), out PrepStatus status);
+            return status;
+        }
+
+        private Course ParseCourse(object? value)
+        {
+            if (value is null)
+                throw new Exception("Value of course is null");
+            Enum.TryParse(value.ToString(), out Course course);
+            return course;
+        }
     }
 }

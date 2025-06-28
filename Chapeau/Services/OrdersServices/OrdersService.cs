@@ -16,34 +16,6 @@ namespace Chapeau.Services.OrdersServices
             _tableServices = tableServices;
         }
 
-        //Nana Yaa's code
-        public List<Orders> GetAll()
-        {
-            return _ordersRepo.GetAll();
-        }
-
-        public List<Orders> GetRunning(Role role)
-        {
-            return _ordersRepo.GetOrdersByStatusAndRole(false, role);
-        }
-
-        public List<Orders> GetCompleted(Role role)
-        {
-            return _ordersRepo.GetOrdersByStatusAndRole(true, role);
-        }
-
-        public void ChangeOrderStatus(int orderID, bool isCompleted)
-        {
-            try
-            {
-                _ordersRepo.ChangeOrderStatus(orderID, isCompleted);
-            }
-            catch(Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-
         public Orders? GetByID(int tableId)
         {
             return _ordersRepo.GetByID(tableId);

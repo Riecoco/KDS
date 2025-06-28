@@ -4,9 +4,6 @@ namespace Chapeau.Repositories.OrdersRepos
 {
     public interface IOrderedItemRepo
     {
-        Models.OrdersModels.OrderedItem? GetById(int id);
-
-
         void Delete(OrderedItem item);
         void Update(OrderedItem item);
         void AddNewItem(OrderedItem item);

@@ -23,7 +23,12 @@ namespace Chapeau.Services.OrdersServices
             return GetOrdersByStatus(user, true);
         }
 
-        List<Order> GetOrdersByStatus(User user, bool isCompleted)
+        public void CompleteOrRecallAnOrder(Order order)
+        {
+            _orderRepo.CompleteOrRecallAnOrder(order);
+        }
+
+        private List<Order> GetOrdersByStatus(User user, bool isCompleted)
         {
             return _orderRepo.GetOrdersByRole(user)
                 .Where(order => order.IsCompleted == isCompleted)

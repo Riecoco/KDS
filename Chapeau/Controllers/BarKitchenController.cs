@@ -39,7 +39,7 @@ namespace Chapeau.Controllers
                 List<Order> completedOrders = _orderService.GetCompleted(loggedInUser);
                 ViewData["IsCompletedView"] = true;
                 BarKitchenViewModel bKVM = new BarKitchenViewModel(completedOrders);
-                return View("Index",bKVM);
+                return View("Index", bKVM);
             });
         }
 
@@ -79,6 +79,20 @@ namespace Chapeau.Controllers
                 _orderItemService.ChangeOrderStatus(item);
             }
             catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"{ex.Message}";
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("CompleteOrRecallAnOrder")]
+        public IActionResult CompleteOrRecallAnOrder(Order order)
+        {
+            try
+            {
+                _orderService.CompleteOrRecallAnOrder(order);
+            }
+            catch(Exception ex)
             {
                 TempData["ErrorMessage"] = $"{ex.Message}";
             }

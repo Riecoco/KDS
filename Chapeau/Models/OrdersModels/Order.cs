@@ -5,6 +5,7 @@ using Chapeau.Enums;
 
 public class Order
 {
+    public Order() { }
     public Order(int orderID, int tableID, bool isCompleted, DateTime orderedAt)
     {
         OrderID = orderID;
@@ -22,7 +23,7 @@ public class Order
         get
         {
             TimeSpan waitingTime = OrderedAt - DateTime.Now;
-            return waitingTime.ToString(@"hh\:mm\:ss");//converts timespan to hh:mm:ss format
+            return waitingTime.ToString(@"hh\:mm\:ss");
 
         }
     }

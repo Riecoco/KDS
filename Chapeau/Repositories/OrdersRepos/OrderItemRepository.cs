@@ -20,9 +20,9 @@ namespace Chapeau.Repositories.OrdersRepos
             {
                 string query = "UPDATE ORDERED_ITEM SET PrepStatus = @PrepStatus WHERE OrderedItemID = @OrderedItemID";
                 SqlCommand cmd = new SqlCommand(query, conn);
-                conn.Open();
                 cmd.Parameters.AddWithValue("@PrepStatus", orderItem.Status.ToString());
                 cmd.Parameters.AddWithValue("@OrderedItemID", orderItem.OrderedItemID);
+                conn.Open();
                 if (cmd.ExecuteNonQuery() != 1)
                 {
                     throw new Exception($"Could not change the preparation status for item #{orderItem.OrderedItemID}");
@@ -40,10 +40,10 @@ namespace Chapeau.Repositories.OrdersRepos
                                  JOIN MENU_CARD_ITEM AS MCI ON OI.ItemID = MCI.ItemID 
                                  WHERE OI.Course = @Course AND MCI.CardID = @Card";
                     SqlCommand cmd = new SqlCommand(query, conn);
-                    conn.Open();
                     cmd.Parameters.AddWithValue("@PrepStatus", orderItem.Status.ToString());
                     cmd.Parameters.AddWithValue("@Course", orderItem.Course.ToString());
                     cmd.Parameters.AddWithValue("@Card", (int)orderItem.MenuItem.Card);
+                    conn.Open();
                     if (cmd.ExecuteNonQuery() < 1)
                     {
                         throw new Exception($"Unsuccessful status change for {orderItem.Course} to {orderItem.Status} for {orderItem.MenuItem.Card} items");
@@ -64,10 +64,10 @@ namespace Chapeau.Repositories.OrdersRepos
                                      JOIN MENU_CARD_ITEM AS MCI ON OI.ItemID = MCI.ItemID 
                                      WHERE OI.OrderID = @OrderID AND MCI.CardID = @Card";
                     SqlCommand cmd = new SqlCommand(query, conn);
-                    conn.Open();
                     cmd.Parameters.AddWithValue("@PrepStatus", orderItem.Status.ToString());
                     cmd.Parameters.AddWithValue("@OrderID", orderItem.OrderID);
                     cmd.Parameters.AddWithValue("@Card", (int)orderItem.MenuItem.Card);
+                    conn.Open();
                     if (cmd.ExecuteNonQuery() < 1)
                     {
                         throw new Exception($"Unsuccessful status change for {orderItem.OrderID} to {orderItem.Status} for {orderItem.MenuItem.Card} items");

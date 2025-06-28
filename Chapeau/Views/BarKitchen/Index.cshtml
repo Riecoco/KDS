@@ -66,7 +66,6 @@
 
                             @{
                                 Dictionary<Course, List<OrderItem>> itemsByCourse = Model.GetItemsByCourse(order);
-
                                 foreach (var keyValuePair in itemsByCourse)
                                 {
                                     Course course = keyValuePair.Key;
@@ -77,7 +76,7 @@
                                     @*Course Status Buttons*@
                                     @if (seeCompleted == false)
                                     {
-                                        var courseStatusViewModel = new CourseStatusViewModel
+                                        CourseStatusViewModel courseStatusViewModel = new CourseStatusViewModel
                                         {
                                             Order = order,
                                             Course = course
@@ -109,7 +108,7 @@
                                 }
                             }
 
-                                <form asp-controller="BarKitchen" asp-action="ChangeOrderStatus" method="post">
+                                <form asp-controller="BarKitchen" asp-action="CompleteOrRecallAnOrder" method="post">
                                     <label class="switch">
                                         <input type="hidden" name="OrderID" value="@order.OrderID" />
                                         <input type="checkbox" name="IsCompleted" value="true" @(order.IsCompleted ? "checked" : "") onchange="this.form.submit();" />

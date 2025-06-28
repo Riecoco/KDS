@@ -160,7 +160,7 @@ namespace Chapeau.Repositories.OrdersRepos
                 {
                     TableID = tableId,
                     OrderID = orderId ?? 0,
-                    Items = new List<OrderSummary>(), // No item details, just an empty list or as required
+                    Items = new List<OrderItemSummary>(), // No item details, just an empty list or as required
                     // Set other OrderSummary properties as needed
                 };
             }

@@ -1,6 +1,11 @@
 ﻿body {
 }
 
+:root {
+    --card_width: 250px;
+    --row_increment: 10px;
+}
+
 .switch {
     position: relative;
     display: inline-block;
@@ -8,11 +13,11 @@
     height: 34px;
 }
 
-    .switch input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-    }
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
 
 .slider {
     position: absolute;
@@ -55,11 +60,15 @@ input:checked + .slider:before {
 }
 
 .custom-card {
+    display: inline-block;
+    width: 100%; /* inside the column */
+    margin-bottom: 2rem;
+    break-inside: avoid;
     border-radius: 0.7rem;
     overflow: hidden;
-    background-color: #ffffff; /* Body background */
+    background-color: #ffffff;
     border: 2px solid #8089D2;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Optional shadow */
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
@@ -94,6 +103,14 @@ input:checked + .slider:before {
     background-color: white;
 }
 
-.card{
+.card {
     outline: 2px solid #8089D2;
+}
+
+.order-cards-container {
+    column-width: 295px;
+    column-gap: 2rem;
+    max-width: 100vw;
+    margin-left: -1rem;
+    box-sizing: border-box;
 }

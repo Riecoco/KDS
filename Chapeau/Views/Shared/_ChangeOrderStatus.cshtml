@@ -1,17 +1,21 @@
 ﻿@model IEnumerable<Chapeau.Models.OrdersModels.OrderItem>
 @{
-    var orderId = Model.FirstOrDefault()?.OrderID ?? 0; //all the items have the same orderid so it's safe to just get the first one
+    var item = Model.FirstOrDefault();  //all the items have the same orderid so it's safe to just get the first one
 }
 
 <div class="d-flex justify-content-between my-1">
-    <form asp-controller="Expediter" asp-action="ChangeAllToPreparing" method="post" class="d-inline">
-        <input type="hidden" name="orderID" value="@orderId" />
+    <form asp-controller="BarKitchen" asp-action="ChangeOrderStatus" method="post" class="d-inline">
+        <input type="hidden" name="OrderID" value="@item.OrderID" />
+        <input type="hidden" name="MenuItem.Card" value="@item.MenuItem.Card" />
+        <input type="hidden" name="Status" value="1" />
         <button class="btn @(Model.All(i => i.Status == Chapeau.Enums.PrepStatus.Preparing) ? "btn-success" : "btn-outline-dark")" type="submit">
             Mark All As Preparing
         </button>
     </form>
-    <form asp-controller="Expediter" asp-action="ChangeAllToReady" method="post" class="d-inline">
-        <input type="hidden" name="orderID" value="@orderId" />
+    <form asp-controller="BarKitchen" asp-action="ChangeOrderStatus" method="post" class="d-inline">
+        <input type="hidden" name="OrderID" value="@item.OrderID" />
+        <input type="hidden" name="MenuItem.Card" value="@item.MenuItem.Card" />
+        <input type="hidden" name="Status" value="2" />
         <button class="btn @(Model.All(i => i.Status == Chapeau.Enums.PrepStatus.Ready_to_serve) ? "btn-success" : "btn-outline-dark")" type="submit">
             Mark All As Ready
         </button>

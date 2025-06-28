@@ -86,7 +86,7 @@ namespace Chapeau.Repositories.OrdersRepos
                 }
                 return orders;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
                 throw new Exception($"Failure in getting the orders by role: {ex.Message}");
@@ -128,55 +128,42 @@ namespace Chapeau.Repositories.OrdersRepos
             {
                 Console.WriteLine(ex.Message);
                 throw new Exception($"Failure in retrieving all orders: {ex.Message}");
-            } 
+            }
             return orders;
         }
 
-        //Hanieh Method
-<<<<<<< Updated upstream
-        public OrderSummary GetOrderSummary(int tableId)
+      // Hanieh Method
+public OrderSummary GetOrderSummary(int tableId)
+{
+    using (SqlConnection connection = new SqlConnection(_connectionString))
+    {
+        string query = @"
+            SELECT o.OrderID
+            FROM ORDERS o
+            WHERE o.TableID = @TableID AND o.IsCompleted = 0
+            ORDER BY o.OrderedAt DESC";
+
+        using SqlCommand command = new SqlCommand(query, connection);
+        command.Parameters.AddWithValue("@TableID", tableId);
+
+        connection.Open();
+        int? orderId = null;
+
+        using SqlDataReader reader = command.ExecuteReader();
+        if (reader.Read())
         {
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                string query = @"
-        SELECT 
-            o.OrderID
-        FROM ORDERS o
-        WHERE o.TableID = @TableID AND o.IsCompleted = 0
-        ORDER BY o.OrderedAt DESC";
-=======
-        // public OrderSummary GetOrderSummary(int tableId)
-        // {
-        //     using (SqlConnection connection = new SqlConnection(_connectionString))
-        //     {
-        //         string query = @"
-        //                          SELECT o.OrderID
-        //                          FROM ORDERS o
-        //                          WHERE o.TableID = @TableID AND o.IsCompleted = 0
-        //                          ORDER BY o.OrderedAt DESC";
->>>>>>> Stashed changes
+            orderId = reader.GetInt32(0);
+        }
 
-        //         using SqlCommand command = new SqlCommand(query, connection);
-        //         command.Parameters.AddWithValue("@TableID", tableId);
-
-        //         connection.Open();
-        //         int? orderId = null;
-
-        //         using SqlDataReader reader = command.ExecuteReader();
-        //         if (reader.Read())
-        //         {
-        //             orderId = reader.GetInt32(0);
-        //         }
-
-        //         return new OrderSummary
-        //         {
-        //             TableID = tableId,
-        //             OrderID = orderId ?? 0,
-        //             Items = new List<OrderItemSummary>(), // No item details, just an empty list or as required
-        //             // Set other OrderSummary properties as needed
-        //         };
-        //     }
-        // }
+        return new OrderSummary
+        {
+            TableID = tableId,
+            OrderID = orderId ?? 0,
+            Items = new List<OrderItemSummary>(), // No item details, just an empty list or as required
+            // Set other OrderSummary properties as needed
+        };
+    }
+}
 
 
 
@@ -207,7 +194,7 @@ namespace Chapeau.Repositories.OrdersRepos
                 throw new Exception($"Error at getting the table {tableId}: {ex.Message}", ex);
             }
         }
-         public void StartNewOrder(Orders order)
+        public void StartNewOrder(Orders order)
         {
             try
             {

@@ -16,50 +16,14 @@ namespace Chapeau.Repositories.OrdersRepos
             _connectionString = configuration.GetConnectionString("g3project");
         }
 
-        List<Order> orders = new();
-
-        Models.OrdersModels.Order ReadOrder(SqlDataReader reader)
-        {
-            int orderID = (int)reader["OrderID"];
-            int tableID = (int)reader["TableID"];
-            bool isCompleted = (bool)reader["IsCompleted"];
-            DateTime orderedAt = (DateTime)reader["OrderedAt"];
-            string? feedback = reader["Feedback"] as string;
-            return new Order(orderID, tableID, isCompleted, orderedAt, feedback);
-        }
-
-        Models.OrdersModels.OrderItem ReadOrderItem(SqlDataReader reader)
-        {
-            int orderedItemID = (int)reader["OrderedItemID"];
-            int orderID = (int)reader["OrderID"];
-            int itemID = (int)reader["ItemID"];
-            int quantity = (int)reader["Quantity"];
-            var status = ParsePrepStatus(reader["PrepStatus"]);
-            DateTime createdAt = (DateTime)reader["CreatedAt"];
-            string? note = reader["Note"] == DBNull.Value ? null : (string)reader["Note"];
-            var course = ParseCourse(reader["Course"]);
-            return new Models.OrdersModels.OrderItem(orderedItemID, orderID, itemID, quantity, status, createdAt, note, course);
-        }
-
-        MenuItem ReadMenuItem(SqlDataReader reader)
-        {
-            string name = (string)reader["Name"];
-            Category category = ParseCategory(reader["Category"]);
-            Cards card = (Cards)(int)reader["CardID"];
-            decimal price = (decimal)reader["Price"];
-            decimal vatRate = (decimal)reader["VATRate"];
-
-            return new MenuItem(name, price, vatRate, category, card);
-        }
-
-        public Order? GetOrderById(int id, List<Order> orders)
+        public Order? GetOrderByOrderId(int id, List<Order> orders)
         {
             return orders.FirstOrDefault(o => o.OrderID == id);
         }
 
         public List<Order> GetOrdersByRole(User user)
         {
-            var orders = new List<Order>();
+            List<Order> orders = new();
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 SqlCommand cmd = new SqlCommand(GetCombinedQuery(user), conn);
@@ -75,9 +39,8 @@ namespace Chapeau.Repositories.OrdersRepos
             return orders;
         }
 
-        string GetCombinedQuery(User user)
+        private string GetCombinedQuery(User user)
         {
-            // Replace the SELECT statement in GetCombinedQuery with the corrected version
             string selectStatement = @"
                 SELECT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback,
                        OI.OrderedItemID, OI.OrderID, OI.ItemID, OI.Quantity, OI.PrepStatus, OI.CreatedAt, OI.Note, OI.Course,
@@ -105,7 +68,7 @@ namespace Chapeau.Repositories.OrdersRepos
             int orderId = order.OrderID;
 
             //Find existing order
-            var existingOrder = GetOrderById(orderId, orders);
+            var existingOrder = GetOrderByOrderId(orderId, orders);
             if (existingOrder != null)
             {
                 if (!existingOrder.Items.Any(i => i.OrderedItemID == item.OrderedItemID))
@@ -122,9 +85,9 @@ namespace Chapeau.Repositories.OrdersRepos
             }
         }
 
-<<<<<<< Updated upstream
+
         Category ParseCategory(object? value)
-=======
+
         private Models.OrdersModels.Order ReadOrder(SqlDataReader reader)
         {
             int orderID = (int)reader["OrderID"];
@@ -133,6 +96,7 @@ namespace Chapeau.Repositories.OrdersRepos
             DateTime orderedAt = (DateTime)reader["OrderedAt"];
             string? feedback = reader["Feedback"] as string;
             return new Order(orderID, tableID, isCompleted, orderedAt);
+
         }
 
         private Models.OrdersModels.OrderItem ReadOrderItem(SqlDataReader reader)
@@ -159,19 +123,18 @@ namespace Chapeau.Repositories.OrdersRepos
             return new MenuItem(name, price, vatRate, category, card);
         }
         private Category ParseCategory(object? value)
->>>>>>> Stashed changes
         {
             Enum.TryParse(value?.ToString(), out Category category);
             return category;
         }
 
-        PrepStatus ParsePrepStatus(object? value)
+        private PrepStatus ParsePrepStatus(object? value)
         {
             Enum.TryParse(value?.ToString(), out PrepStatus status);
             return status;
         }
 
-        Course ParseCourse(object? value)
+        private Course ParseCourse(object? value)
         {
             if (value is null)
                 throw new Exception("Value of course is null");

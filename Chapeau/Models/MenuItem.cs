@@ -14,6 +14,8 @@ namespace Chapeau.Models
         public Cards Card { get; set; }
         public decimal VatRate { get; set; }
 
+        public MenuItem() { }
+
         //full menu item
         public MenuItem(int itemID, string name, int stock, decimal price, Category category, Serving_Type servingType, int isAlcoholic, Cards card, decimal vatRate)
         {

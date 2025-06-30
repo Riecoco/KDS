@@ -11,6 +11,7 @@
         }  
         <input type="hidden" name="Status" value="1" />  
         <input type="hidden" name="Course" value="@Model.Course" />  
+        <input type="hidden" name="OrderID" value="@Model.Order.OrderID" />  
         <button class="btn @(Model.Order.Items.Where(i => i.Course == Model.Course).All(oi => oi.Status == Chapeau.Enums.PrepStatus.Preparing) ? "btn-dark" : "btn-outline-dark")" type="submit">  
             Mark As Preparing  
         </button>  
@@ -21,7 +22,8 @@
             <input type="hidden" name="MenuItem.Card" value="@item.MenuItem.Card" />  
         }  
         <input type="hidden" name="Status" value="2" />  
-        <input type="hidden" name="Course" value="@Model.Course" />  
+        <input type="hidden" name="Course" value="@Model.Course" />
+        <input type="hidden" name="OrderID" value="@Model.Order.OrderID" />
         <button class="btn @(Model.Order.Items.Where(i => i.Course == Model.Course).All(oi => oi.Status == Chapeau.Enums.PrepStatus.Ready_to_serve) ? "btn-dark" : "btn-outline-dark")" type="submit">  
             Mark As Ready  
         </button>  

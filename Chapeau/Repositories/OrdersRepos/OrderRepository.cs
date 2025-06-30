@@ -21,7 +21,10 @@ namespace Chapeau.Repositories.OrdersRepos
             List<Order> orders = new();
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand(GetOrdersOrderItemsAndMenuItems(cardIds), conn);
+                SqlCommand cmd = new SqlCommand(BuildGetOrdersByCardQuery(cardIds), conn);
+                //add parameters for each card
+                for (int i = 0; i < cardIds.Length; i++)
+                    cmd.Parameters.AddWithValue($"@CardId{i}", cardIds[i]);
                 conn.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -34,25 +37,11 @@ namespace Chapeau.Repositories.OrdersRepos
             return orders;
         }
 
-        public void CompleteOrRecallAnOrder(Order order)
+        //get everything: orders, orderItems and menuItems. Make a string array of card parameters to add to the whereClause
+        private string BuildGetOrdersByCardQuery(int[] cardIds)
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                string query = @"UPDATE ORDERS SET IsCompleted = @IsCompleted WHERE OrderID = @OrderID";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
-                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
-                cmd.Connection.Open();
-                if (cmd.ExecuteNonQuery() != 1)
-                {
-                    throw new Exception($"Could not change the status of order #{order.OrderID}");
-                }
-            }
-        }
-
-        private string GetOrdersOrderItemsAndMenuItems(int[] cardIds)
-        {
-            string cardIdList = string.Join(", ", cardIds);
+            string[] cardIdParameters = cardIds.Select((id, i) => $"@CardId{i}").ToArray();
+            string inClause = string.Join(", ", cardIdParameters);
             return $@" SELECT O.OrderID, O.TableID, O.IsCompleted, O.OrderedAt, O.Feedback,
                        OI.OrderedItemID, OI.OrderID, OI.ItemID, OI.Quantity, OI.PrepStatus, OI.CreatedAt, OI.Note, OI.Course,
                        M.[Name], M.Price, M.Category, 
@@ -63,7 +52,7 @@ namespace Chapeau.Repositories.OrdersRepos
                        JOIN MENU_ITEM AS M ON OI.ItemID = M.ItemID
                        JOIN MENU_CARD_ITEM AS MCI ON M.ItemID = MCI.ItemID
                        JOIN ALCOHOL_TAX AS AT ON M.IsAlcoholic = AT.IsAlcoholic
-                       WHERE MCI.CardID IN({cardIdList})";
+                       WHERE MCI.CardID IN({inClause})";
         }
 
         private void FillOrders(SqlDataReader reader, List<Order> orders)
@@ -92,6 +81,22 @@ namespace Chapeau.Repositories.OrdersRepos
         private Order? GetOrderByOrderId(int id, List<Order> orders)
         {
             return orders.FirstOrDefault(o => o.OrderID == id);
+        }
+
+        public void CompleteOrRecallAnOrder(Order order)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = @"UPDATE ORDERS SET IsCompleted = @IsCompleted WHERE OrderID = @OrderID";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
+                cmd.Parameters.AddWithValue("@IsCompleted", order.IsCompleted);
+                cmd.Connection.Open();
+                if (cmd.ExecuteNonQuery() != 1)
+                {
+                    throw new Exception($"Could not change the status of order #{order.OrderID}");
+                }
+            }
         }
 
         //Hanieh method
@@ -203,7 +208,7 @@ namespace Chapeau.Repositories.OrdersRepos
             DateTime createdAt = (DateTime)reader["CreatedAt"];
             string? note = reader["Note"] == DBNull.Value ? null : (string)reader["Note"];
             var course = ParseCourse(reader["Course"]);
-            return new Models.OrdersModels.OrderItem(orderedItemID, orderID, itemID, quantity, status, createdAt, note, course);
+            return new OrderItem(orderedItemID, orderID, itemID, quantity, status, createdAt, note, course);
         }
 
         private MenuItem ReadMenuItem(SqlDataReader reader)
@@ -213,7 +218,6 @@ namespace Chapeau.Repositories.OrdersRepos
             Cards card = (Cards)(int)reader["CardID"];
             decimal price = (decimal)reader["Price"];
             decimal vatRate = (decimal)reader["VATRate"];
-
             return new MenuItem(name, price, vatRate, category, card);
         }
 

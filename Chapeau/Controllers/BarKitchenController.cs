@@ -8,7 +8,7 @@ using Chapeau.ViewModels;
 namespace Chapeau.Controllers
 {
     [Route("BarKitchen")]
-    public class BarKitchenController : Controller
+    public class BarKitchenController : BaseController
     {
         private readonly IOrderService _orderService;
         private readonly IOrderItemService _orderItemService;
@@ -22,25 +22,33 @@ namespace Chapeau.Controllers
         [HttpGet("")]
         public IActionResult Index()
         {
-            return GetHandler(loggedInUser =>
+            User? loggedInUser = LoggedInUser;
+            if (loggedInUser == null)
             {
-                List<Order> runningOrders = _orderService.GetRunningOrders(loggedInUser);
-                ViewData["IsCompletedView"] = false;
-                BarKitchenViewModel bKVM = new BarKitchenViewModel(runningOrders);
-                return View(bKVM);
-            });
+                TempData["ErrorMessage"] = "Please login.";
+                return RedirectToAction("Login", "Users");
+            }
+            ViewData["LoggedInUser"] = loggedInUser;
+            List<Order> runningOrders = _orderService.GetRunningOrders(loggedInUser);
+            ViewData["IsCompletedView"] = false;
+            BarKitchenViewModel bKVM = new BarKitchenViewModel(runningOrders);
+            return View(bKVM);
         }
 
         [HttpGet("GetCompleted")]
         public IActionResult GetCompleted()
         {
-            return GetHandler(loggedInUser =>
+            User? loggedInUser = LoggedInUser;
+            if (loggedInUser == null)
             {
-                List<Order> completedOrders = _orderService.GetCompletedOrders(loggedInUser);
-                ViewData["IsCompletedView"] = true;
-                BarKitchenViewModel bKVM = new BarKitchenViewModel(completedOrders);
-                return View("Index", bKVM);
-            });
+                TempData["ErrorMessage"] = "Please login.";
+                return RedirectToAction("Login", "Users");
+            }
+            ViewData["LoggedInUser"] = loggedInUser;
+            List<Order> completedOrders = _orderService.GetCompletedOrders(loggedInUser);
+            ViewData["IsCompletedView"] = true;
+            BarKitchenViewModel bKVM = new BarKitchenViewModel(completedOrders);
+            return View("Index", bKVM);
         }
 
         [HttpPost("ChangeItemStatus")]
@@ -92,23 +100,11 @@ namespace Chapeau.Controllers
             {
                 _orderService.CompleteOrRecallAnOrder(order);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 TempData["ErrorMessage"] = $"{ex.Message}";
             }
             return RedirectToAction("Index");
-        }
-
-        private IActionResult GetHandler(Func<User, IActionResult> action)
-        {
-            User? loggedInUser = HttpContext.Session.GetObject<User>("LoggedInUser");
-            if (loggedInUser == null)
-            {
-                TempData["ErrorMessage"] = "Please login.";
-                return RedirectToAction("Login", "Users");
-            }
-            ViewData["LoggedInUser"] = loggedInUser;
-            return action(loggedInUser);
         }
     }
 }

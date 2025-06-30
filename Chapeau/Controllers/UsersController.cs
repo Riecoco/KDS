@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Chapeau.Controllers
 {
-    public class UsersController : Controller
+    public class UsersController : BaseController
     {
         private readonly IUsersService _usersService;
 
@@ -19,8 +19,7 @@ namespace Chapeau.Controllers
         {
             try
             {
-                User? loggedInUser = HttpContext.Session.GetObject<User>("LoggedInUser");
-                ViewData["LoggedInUser"] = loggedInUser;
+                ViewData["LoggedInUser"] = LoggedInUser;
 
                 var users = _usersService.GetAll();
                 return View(users);
